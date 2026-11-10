@@ -131,3 +131,18 @@ Android local sigue pendiente por falta de SDK. Oracle real, permisos TCPS,
 emulador/dispositivo y modelos continúan pendientes aunque el CI compile.
 El historial nuevo tendrá un único commit raíz; no se importa el historial
 del proyecto anterior. Ver README para ramas y clonación por integrante.
+
+## Ajuste del primer CI remoto
+
+La primera ejecución remota del commit inicial 5a34e1d aprobó Vaadin, pero
+Android se detuvo durante setup-android antes de compilar o ejecutar pruebas:
+`sdkmanager` no encontró el paquete `tools`, incluido por defecto en esa acción.
+Se configuró explícitamente `packages: platform-tools` y se conservan SDK 36,
+Build Tools 35.0.0 y Java 21. No se elimina el job Android ni se omiten pruebas.
+La entrada packages está definida en el [action.yml oficial](https://github.com/android-actions/setup-android/blob/v3/action.yml).
+Los textos extensos de licencias se silencian en el log, sin cambiar el flujo
+de preparación del SDK. Este ajuste requiere una ejecución nueva del CI; no
+se declara aprobado anticipadamente. El historial independiente conserva el
+commit raíz y añade la corrección mediante avance normal, sin force push.
+El resultado definitivo se consulta en Actions. Android local sigue sin SDK;
+emulador/dispositivo y Oracle real continúan pendientes incluso si CI aprueba.

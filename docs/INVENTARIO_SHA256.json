@@ -9,7 +9,7 @@
   },
   {
     "path": ".github/workflows/ci.yml",
-    "sha256": "2b832d0fa02b30f52074210b138ff58163f5a03260982de1c02068002a4d4425"
+    "sha256": "a9229137dcb9476361ab2c8a017e132a06c6bae129f72dc83912d3dfd35f3d71"
   },
   {
     "path": ".gitignore",
@@ -257,11 +257,11 @@
   },
   {
     "path": "docs/VERIFICACION.json",
-    "sha256": "26c30ae5812e113f85abc1ba37a2d6390e2949fbaf76b8a08d81d0b495636acd"
+    "sha256": "28dd8ab75a495fba2810f875ac1faec86d1f6d4f7d6b26299db1cd3f913f6ddf"
   },
   {
     "path": "docs/VERIFICACION.md",
-    "sha256": "4ea871645c3cd3b8ae95e64821c119ab7c4afb18a8acf986f76072ca07b02723"
+    "sha256": "ff7e4d5048b5331cef3c18f76fc9e33416af9ad7229fa0033c64bfaeccdbcb55"
   },
   {
     "path": "docs/WRAPPERS_PROCEDENCIA.md",

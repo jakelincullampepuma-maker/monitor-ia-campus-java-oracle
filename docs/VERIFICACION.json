@@ -201,5 +201,14 @@
     },
     "runtime_sources_changed_since_java21_validation": false,
     "ci_configuration": "push, pull_request, workflow_dispatch; jvm, vaadin, android; no database credentials or SQL execution"
+  },
+  "initial_remote_ci_followup": {
+    "initial_commit": "5a34e1db72e938d00e8990651aa21eaf88d9ef00",
+    "initial_run": "https://github.com/jakelincullampepuma-maker/monitor-ia-campus-java-oracle/actions/runs/42905692160",
+    "android_setup_failure": "sdkmanager: Failed to find package 'tools'",
+    "android_tests_executed_in_failed_job": 0,
+    "correction": "Explicit setup-android packages: platform-tools; keep SDK 36 and Build Tools 35.0.0",
+    "result_at_followup_commit": "REQUIRES_NEW_CI_RUN",
+    "java_runtime_sources_changed": false
   }
 }
