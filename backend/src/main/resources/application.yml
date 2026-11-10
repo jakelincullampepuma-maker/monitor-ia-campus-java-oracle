@@ -1,0 +1,14 @@
+server:
+  address: 127.0.0.1
+  port: 8080
+spring:
+  application:
+    name: monitor-campus-backend
+  main:
+    banner-mode: off
+  sql:
+    init:
+      mode: never
+logging:
+  level:
+    org.springframework.security: WARN

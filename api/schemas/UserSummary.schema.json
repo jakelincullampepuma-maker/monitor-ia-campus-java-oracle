@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "id",
+    "username",
+    "email",
+    "nombres",
+    "apellidos",
+    "rol",
+    "estado"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "username": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "nombres": {
+      "type": "string"
+    },
+    "apellidos": {
+      "type": "string"
+    },
+    "rol": {
+      "enum": [
+        "admin",
+        "profesor",
+        "estudiante"
+      ]
+    },
+    "estado": {
+      "enum": [
+        "pendiente",
+        "activo",
+        "inactivo"
+      ]
+    }
+  }
+}

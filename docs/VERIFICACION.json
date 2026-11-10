@@ -1,0 +1,205 @@
+{
+  "date": "2026-11-10",
+  "stage": "LOCAL_JAVA21_BUILD_VERIFIED_NOT_RELEASE",
+  "jdk": {
+    "vendor": "Microsoft OpenJDK",
+    "version": "21.0.13.0.2",
+    "portable": true,
+    "archive_sha256": "c5706a9cf482ef1a0622a86eea5b13d557b07f04554572af061e2d02b58c0f99",
+    "sha256_verified": true,
+    "java_and_javac_verified": true,
+    "java_home_process_only": true,
+    "system_java_changed": false,
+    "persistent_java_home_set": false
+  },
+  "maven": {
+    "version": "3.9.16",
+    "goal": "verify",
+    "result": "SUCCESS",
+    "modules": [
+      {
+        "module": "contracts",
+        "build": "SUCCESS",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "module": "domain",
+        "build": "SUCCESS",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "module": "application",
+        "build": "SUCCESS",
+        "tests": 0,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "module": "oracle-adapter",
+        "build": "SUCCESS",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "module": "ml",
+        "build": "SUCCESS",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "module": "dl",
+        "build": "SUCCESS",
+        "tests": 0,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "module": "backend",
+        "build": "SUCCESS",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "module": "web",
+        "build": "SUCCESS",
+        "tests": 0,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ]
+  },
+  "jvm_tests": {
+    "prepared": 18,
+    "executed": 18,
+    "passed": 18,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "source": "Surefire TEST-*.xml"
+  },
+  "gradle": {
+    "version": "8.13",
+    "launcher_jdk": "21.0.13.0.2",
+    "version_command": "SUCCESS"
+  },
+  "android": {
+    "agp": "8.13.2",
+    "compile_sdk": 36,
+    "build_tools": "35.0.0",
+    "sdk_available": false,
+    "assemble": "PENDING_SDK",
+    "tests": {
+      "prepared": 4,
+      "executed": 0,
+      "status": "PENDING_SDK"
+    },
+    "lint": "PENDING_SDK",
+    "emulator": "NOT_RUN",
+    "physical_device": "NOT_RUN"
+  },
+  "vaadin_production_build": {
+    "version": "25.3.5",
+    "flow_version": "25.3.7",
+    "command": "mvnw.cmd -B -Pproduction -pl web -am package",
+    "result": "SUCCESS",
+    "production_mode_in_jar": true,
+    "bundle": "PRECOMPILED_REUSED",
+    "custom_npm_bundle_build": "NOT_RUN",
+    "browser_validation": "NOT_RUN",
+    "contract_tests_repeated": 2,
+    "additional_unique_tests": 0
+  },
+  "oracle_execution": "NOT_RUN",
+  "database_connections": "NONE",
+  "remote_ci": "NOT_RUN_NO_REMOTE",
+  "secret_audit": {
+    "current": {
+      "result": "PASS_STATIC_SCAN",
+      "files_scanned": 89,
+      "findings": 0,
+      "checks": [
+        "private file extensions and environment files",
+        "private key blocks",
+        "GitHub/AWS/Slack/JWT signatures",
+        "embedded credentials in service URLs"
+      ],
+      "limitation": "Heuristic source-tree scan; not SCA/CVE or a security certification. Build outputs and generated resources excluded.",
+      "reviewed_placeholders": [
+        {
+          "path": "android/app/src/test/java/pe/monitorcampus/android/EndpointPolicyTest.java",
+          "reason": "Negative test explicitly rejects a placeholder URL on reserved example.invalid; not a real credential"
+        }
+      ]
+    },
+    "initial_2026_11_09_known_values_compared": 124,
+    "initial_findings": 0
+  },
+  "original_repository_unchanged": true,
+  "independent_legacy_repository_unchanged": true,
+  "git_initialized": false,
+  "remote_created": false,
+  "commit": false,
+  "push": false,
+  "limitations": [
+    "Android SDK, APK and four tests pending",
+    "Oracle SQL/TCPS/permissions not executed",
+    "Vaadin browser/manual checks pending",
+    "ML/DL inference, training and native engines not validated",
+    "Only preparation status endpoint is implemented"
+  ],
+  "structure_checks_passed": 18,
+  "legacy_integrity_evidence": {
+    "original": {
+      "head_unchanged": true,
+      "index_unchanged": true,
+      "status_unchanged": true,
+      "diff_unchanged": true,
+      "all_refs_fingerprint_unchanged": false,
+      "current_user_refs": "main at unchanged HEAD",
+      "internal_codex_refs_present": true,
+      "limitation": "All-ref fingerprint differs; refs/codex capture present. Baseline did not preserve individual ref values. No Git mutation command was executed in this review."
+    },
+    "independent": {
+      "head_unchanged": true,
+      "index_unchanged": true,
+      "status_unchanged": true,
+      "diff_unchanged": true,
+      "all_refs_fingerprint_unchanged": true
+    }
+  },
+  "publication_preflight": {
+    "status": "LOCAL_VERIFICATION_BEFORE_INITIAL_COMMIT",
+    "maven_verify_repeated_at": "2026-11-10T14:37:52.8025177-05:00",
+    "maven_exit_code": 0,
+    "remote_status_at_commit": "NOT_YET_CREATED",
+    "android_local": "PENDING_SDK",
+    "oracle": "NOT_RUN",
+    "note": "Historical preparation fields describe the earlier local review. Remote CI must be checked on GitHub after publication.",
+    "source_scan_files": 89,
+    "secret_findings": 0,
+    "reviewed_negative_test_placeholders": 1,
+    "junit": {
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "runtime_sources_changed_since_java21_validation": false,
+    "ci_configuration": "push, pull_request, workflow_dispatch; jvm, vaadin, android; no database credentials or SQL execution"
+  }
+}

@@ -1,0 +1,6 @@
+# Manual opt-in only. OracleConfiguration requires all three private environment variables.
+# ORACLE_JDBC_URL must use TCPS; configure truststore/wallet privately outside Git.
+spring:
+  sql:
+    init:
+      mode: never

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "usuario_id",
+    "idioma",
+    "notificaciones"
+  ],
+  "properties": {
+    "usuario_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "idioma": {
+      "type": "string",
+      "maxLength": 10
+    },
+    "notificaciones": {
+      "type": "boolean"
+    }
+  }
+}

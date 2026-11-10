@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "id",
+    "curso_id",
+    "estudiante_id",
+    "titulo",
+    "explicacion",
+    "origen"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "curso_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "estudiante_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "titulo": {
+      "type": "string"
+    },
+    "explicacion": {
+      "type": "string"
+    },
+    "origen": {
+      "enum": [
+        "REGLA",
+        "EXPERIMENTAL"
+      ]
+    },
+    "recurso_uri": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uri"
+    },
+    "modelo_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

@@ -1,0 +1,354 @@
+[
+  {
+    "path": ".gitattributes",
+    "sha256": "e851ebbf1a703d29bc0516ec5c1f77bf049109175351db25e350114465e67a4c"
+  },
+  {
+    "path": ".github/CODEOWNERS",
+    "sha256": "5573118f711d91dd35f8e25aeea33ec12185428e7174e715cfc5677f4e7c1936"
+  },
+  {
+    "path": ".github/workflows/ci.yml",
+    "sha256": "2b832d0fa02b30f52074210b138ff58163f5a03260982de1c02068002a4d4425"
+  },
+  {
+    "path": ".gitignore",
+    "sha256": "64b81c061c0b3dd7e624212e9207f429372c28cb10cf31272a129f1464ad0e43"
+  },
+  {
+    "path": ".mvn/wrapper/maven-wrapper.properties",
+    "sha256": "51b221ede4e074d19bb44d6d485bb7b298e77874572a09697aba0a9e234e0745"
+  },
+  {
+    "path": "android/app/build.gradle",
+    "sha256": "bfa7c2682129e8922e4639c5139c67cc250c07be2ba51ac25f7b26560a2e5c18"
+  },
+  {
+    "path": "android/app/src/debug/res/xml/network_security_config.xml",
+    "sha256": "2625674df3b33a6df4f5441695fd11677e924ee50b812c43479f45804376bb93"
+  },
+  {
+    "path": "android/app/src/main/AndroidManifest.xml",
+    "sha256": "0d2108a12dd80a1f5651cabdf91f3f2554df095e44f27002f77b8c4bbb136ca4"
+  },
+  {
+    "path": "android/app/src/main/java/pe/monitorcampus/android/MainActivity.java",
+    "sha256": "c0093fea03f22ce08bc78420eb873eff892ac7fabd5086ad2aa88c113f133c42"
+  },
+  {
+    "path": "android/app/src/main/java/pe/monitorcampus/android/StatusClient.java",
+    "sha256": "a96f81c195e9ff99f8503a74311b1f2191649baa5647c92a1566cdb70e1c18ba"
+  },
+  {
+    "path": "android/app/src/main/res/xml/network_security_config.xml",
+    "sha256": "4977359e8fdf18f62a65aba35143dd0651cd28a3e2230a54f94b7953c435f580"
+  },
+  {
+    "path": "android/app/src/test/java/pe/monitorcampus/android/EndpointPolicyTest.java",
+    "sha256": "5cd22c3ad2416f388358c554945ddcb23cddf67b09702f14001b072bf84e6c62"
+  },
+  {
+    "path": "android/build.gradle",
+    "sha256": "96a33edb21d173da2c36f5312f50cdfb9f71d9f5078c081c81f2d029547f6cb9"
+  },
+  {
+    "path": "android/gradle/wrapper/gradle-wrapper.jar",
+    "sha256": "81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f"
+  },
+  {
+    "path": "android/gradle/wrapper/gradle-wrapper.properties",
+    "sha256": "2a233ab707b01bf16275346bd840be17ed0f876288dba76f95ec96dfbb2dc632"
+  },
+  {
+    "path": "android/gradle.properties",
+    "sha256": "b331e3e3df27b8f664de897cdc2856e0e73a1a41a1c5741e018423dc167927c0"
+  },
+  {
+    "path": "android/gradlew",
+    "sha256": "c76f16038b4e70b84ed0b3b9e08e82a8ecaf66ec0efdfdecdece92520fa3cecb"
+  },
+  {
+    "path": "android/gradlew.bat",
+    "sha256": "0f3ed8f03b50934cb8c48b15a470d5c20a30a5385825e48b55bcc8ea3d8f8e18"
+  },
+  {
+    "path": "android/README.md",
+    "sha256": "c31ec0dc5065098f4c061ea77c532b47c86801cc49a2f63d17221804297e36ec"
+  },
+  {
+    "path": "android/settings.gradle",
+    "sha256": "75be6b806c880782bbd78528056b90d77f937b955482d07baacf8047b0739998"
+  },
+  {
+    "path": "api/examples/status.json",
+    "sha256": "6bc840f1469d5483b3b36e807466361d6bf1ee6848605090cd8a7b78180e0f2f"
+  },
+  {
+    "path": "api/openapi.json",
+    "sha256": "968c92cd16151e9b4081d5dec0e0ec00663928492ea59e71a754071bfce6561a"
+  },
+  {
+    "path": "api/README.md",
+    "sha256": "68ba898f2450dbf1cd8cd9be85535845f7afa190605c072f969129294bd0b65b"
+  },
+  {
+    "path": "api/schemas/Alert.schema.json",
+    "sha256": "9a66743f99869922c1a1a4de5124f03e33d34bec181a034b3de97bc7156ac35a"
+  },
+  {
+    "path": "api/schemas/ApiStatus.schema.json",
+    "sha256": "4fcb1208f24531e817425521ee3ea530a4a3853822f589b24acb6ca5195de0a8"
+  },
+  {
+    "path": "api/schemas/ChatMessage.schema.json",
+    "sha256": "f855c140370274b51e2a1d5dc1ee478e905ff0fc74411a0db8d36d22dd347866"
+  },
+  {
+    "path": "api/schemas/ChatResponse.schema.json",
+    "sha256": "eaf0f28f23a5c8a26f7beceab7f86385002a58143599fbbf5418027bf057c85d"
+  },
+  {
+    "path": "api/schemas/Course.schema.json",
+    "sha256": "ad039491927c96a1f28057b5253479847ebdfbd1abc6861b43ec07d7d160572f"
+  },
+  {
+    "path": "api/schemas/Error.schema.json",
+    "sha256": "c2b4b2d9878aaf1054febdb0f8a0c8a5f9b2215380785107a55b3f845326fcd7"
+  },
+  {
+    "path": "api/schemas/LoginRequest.schema.json",
+    "sha256": "396fbe1a88a716155c235f95d35ab0d75dd950f67f5510b264b857a396569c18"
+  },
+  {
+    "path": "api/schemas/MyGrades.schema.json",
+    "sha256": "af9b12b58f47c57255fc9bc7672ed07bdad52e8a6fb033379d32b27a5c8843d3"
+  },
+  {
+    "path": "api/schemas/Preference.schema.json",
+    "sha256": "01e9faf506b2626d6651c36041870f022db338590126d9cb7874dc589c5506c4"
+  },
+  {
+    "path": "api/schemas/Recommendation.schema.json",
+    "sha256": "7b2f4d2d65bf5fb3fdc5f613e0d294a93ee40c0a8cf59d7b7b1dd62508114023"
+  },
+  {
+    "path": "api/schemas/TokenResponse.schema.json",
+    "sha256": "b9d6bcdef6bfcd74c9871cdecadb02c3c5939c3bebb9a282ddfb9dcf23217a00"
+  },
+  {
+    "path": "api/schemas/UserSummary.schema.json",
+    "sha256": "10fe1c01cdd3101b2d0c7c7d8e522ed638d6dd8225f201d05fcf81a129b83eb2"
+  },
+  {
+    "path": "application/pom.xml",
+    "sha256": "f5f983841aa2e256c0e4bd5d1f1be268afea391673bcb5246f166575aecd63fa"
+  },
+  {
+    "path": "application/src/main/java/pe/monitorcampus/application/CourseQueries.java",
+    "sha256": "691b6325a8c1145afcf7fcfba1d5f9d1fddb1dc5a1ca34fbdcb9bb4eb473f503"
+  },
+  {
+    "path": "application/src/main/java/pe/monitorcampus/application/ModelAvailability.java",
+    "sha256": "4b28b4946a90a10bb18a447f060c15d0a942b97f1c98375aa8b2713a59f651e4"
+  },
+  {
+    "path": "ATTRIBUTION.md",
+    "sha256": "a9312e413797fd4bdf8b44b0e48902d76436ce2c2bff582a041d95cf438138e0"
+  },
+  {
+    "path": "backend/pom.xml",
+    "sha256": "2dce5eba8bd72f98d3ba8876090d22294ed954dcb7bec6ef951dca0867d0b17c"
+  },
+  {
+    "path": "backend/src/main/java/pe/monitorcampus/backend/BackendApplication.java",
+    "sha256": "54148baafb4b85bd6f3a2940f96d0571323db2dec399c2f358823b74dacb2c07"
+  },
+  {
+    "path": "backend/src/main/java/pe/monitorcampus/backend/SecurityConfiguration.java",
+    "sha256": "0a08d25d1297840693c190a83c25520f56f827287d0f59be0f9257911ef9153d"
+  },
+  {
+    "path": "backend/src/main/java/pe/monitorcampus/backend/StatusController.java",
+    "sha256": "407f31895f8c85ec879b83c0de33a8b1ee2ed423cf9f0aec43ad61dcf311920d"
+  },
+  {
+    "path": "backend/src/main/resources/application-oracle.yml",
+    "sha256": "878334f108a1cb02d25fb836e4f6b22cfb3ffb8002c044a89c5134f7f5236b64"
+  },
+  {
+    "path": "backend/src/main/resources/application.yml",
+    "sha256": "76c528b5af27e62ad6c1a59ef8af3a0e5ab081f6a17215f6529314c709cfe088"
+  },
+  {
+    "path": "backend/src/test/java/pe/monitorcampus/backend/BackendBoundaryTest.java",
+    "sha256": "2abf3f4e1a8d9cbe92b38bf19ff01b443fb08b9a5c83301dc06f7fb43f23f2c2"
+  },
+  {
+    "path": "contracts/pom.xml",
+    "sha256": "ee27417aefcfb6afa0870eadfbd89e84be046d739dcf782585af513d5e7dbc01"
+  },
+  {
+    "path": "contracts/src/main/java/pe/monitorcampus/contracts/ApiStatus.java",
+    "sha256": "501efc39f6a253519ea1714d8fba1eb615c473b6e94f193bcb6b2b53adafb781"
+  },
+  {
+    "path": "contracts/src/main/java/pe/monitorcampus/contracts/CampusRole.java",
+    "sha256": "5bb457247acb145f222f5ff0af817e6e47be528379dcdda72fb62e2007461fb7"
+  },
+  {
+    "path": "contracts/src/main/java/pe/monitorcampus/contracts/LoginRequest.java",
+    "sha256": "136aa20152a05f582072114832dea52e11dfad9fdb6a84c815f48b530eda4044"
+  },
+  {
+    "path": "contracts/src/test/java/pe/monitorcampus/contracts/ContractSafetyTest.java",
+    "sha256": "7d612a82d9adc1635fd74154106e7af30fd821388282e014625396cf46fe1b83"
+  },
+  {
+    "path": "CONTRIBUTING.md",
+    "sha256": "0bfcd4aadc1547e9155ccff818c47e0bc0905343460eb343adbac8ca650746b0"
+  },
+  {
+    "path": "database/oracle/001_initial.sql",
+    "sha256": "1ad168715ba254c638dc233a162a3cd540215270503afd032f3ae846e1e6dd08"
+  },
+  {
+    "path": "database/oracle/002_read_grants_template.sql",
+    "sha256": "3b5fae53b469edaf5b8b6222861b43799a838a65785628852fbd665b736194b4"
+  },
+  {
+    "path": "database/oracle/README.md",
+    "sha256": "e7c224e93e697122f3efdcf465fd784db2b5bee32a76d45201277e1cd683cc58"
+  },
+  {
+    "path": "database/oracle/tests/schema_readonly.sql",
+    "sha256": "5eb794ea3a3ae7392d725ee8d2069d6c157174d3999411485f0038add49a470b"
+  },
+  {
+    "path": "dl/pom.xml",
+    "sha256": "50b054b3714f22f62a3f7331b9373caed18412e0a8523f6c0dcd491101497009"
+  },
+  {
+    "path": "dl/src/main/java/pe/monitorcampus/dl/DjlCandidate.java",
+    "sha256": "fd19b3c5b548549b0a12215c1a54132f26e762e2cb20fe2b38ee5d26db07508e"
+  },
+  {
+    "path": "docs/ARQUITECTURA.md",
+    "sha256": "7f04d639e886311c8f69a12d8591253c5bbe378fe4b4108e2fe148fcbbe9d4f5"
+  },
+  {
+    "path": "docs/COMPATIBILIDAD.md",
+    "sha256": "773d9c442b701d96dda92bff781cdb33d9a0add68eb87648af48d1ce756020ad"
+  },
+  {
+    "path": "docs/DEPENDENCIAS_RESUELTAS.txt",
+    "sha256": "7fec7127eb98f190e1c3bc5b62a32fcdb1c2085354f0a7aa6f542131fe7e17ac"
+  },
+  {
+    "path": "docs/EQUIPO.md",
+    "sha256": "faaff1aa0d7cadc81a47b9669757eee4e48b72bc36d4734c0610d02bc0e77346"
+  },
+  {
+    "path": "docs/REUTILIZACION.md",
+    "sha256": "e805a6dae18c957e06c8174cb082497668eeabd6e1c19ccf477af08250ca5f14"
+  },
+  {
+    "path": "docs/SEGURIDAD.md",
+    "sha256": "0e6f92c1bc50766141e45ca731894a28cf725dc22e9182925a6b3eebe7d12ebb"
+  },
+  {
+    "path": "docs/VERIFICACION.json",
+    "sha256": "26c30ae5812e113f85abc1ba37a2d6390e2949fbaf76b8a08d81d0b495636acd"
+  },
+  {
+    "path": "docs/VERIFICACION.md",
+    "sha256": "4ea871645c3cd3b8ae95e64821c119ab7c4afb18a8acf986f76072ca07b02723"
+  },
+  {
+    "path": "docs/WRAPPERS_PROCEDENCIA.md",
+    "sha256": "f29e1d20bb4e20f8917b6aa07740f4c111dd587eca5101b7bb3e260feb5491d0"
+  },
+  {
+    "path": "domain/pom.xml",
+    "sha256": "f0e4ce01a040a5ee86c3d96538db547bc1914dcbaedf01e3b75d47c7f78f93c6"
+  },
+  {
+    "path": "domain/src/main/java/pe/monitorcampus/domain/AcademicAccess.java",
+    "sha256": "48415041e00fa43f6bc74af4c6b555f91f50b6a62db4830c5b775fbd55dbf7f1"
+  },
+  {
+    "path": "domain/src/test/java/pe/monitorcampus/domain/AcademicAccessTest.java",
+    "sha256": "e7cb9689d34b25a1b7fa312c9c1fc4a782201e9a3578ba2a7ef64da5422e7b3a"
+  },
+  {
+    "path": "ml/pom.xml",
+    "sha256": "afc3a7c0000765d8ad73c9c8905db499dbb9d276427e1f2eb9e8ca806992bfdb"
+  },
+  {
+    "path": "ml/src/main/java/pe/monitorcampus/ml/TemporalEvaluation.java",
+    "sha256": "bfd91af06ea37e2c02b3ebf09cca90d87c3e0766987fba8b7341acfea71b46ae"
+  },
+  {
+    "path": "ml/src/main/java/pe/monitorcampus/ml/TribuoCandidate.java",
+    "sha256": "fce3d682d4021cd4f618f1ab9537976b4feee366941c374198804d410c9ab260"
+  },
+  {
+    "path": "ml/src/test/java/pe/monitorcampus/ml/TemporalEvaluationTest.java",
+    "sha256": "3d3c677daa22aa0d401b94fc29c0dd4574cb7d82a95c338e276a727d95ee2140"
+  },
+  {
+    "path": "mvnw",
+    "sha256": "cae96cef89ebea3531221f4ae17c23cf8edf67d00eae8306d4186ae1bbed4d02"
+  },
+  {
+    "path": "mvnw.cmd",
+    "sha256": "46eedb8419bd14fe70d5bb2916d7b6f51806e51b39d5b76a42610384ca929c1c"
+  },
+  {
+    "path": "mvnwDebug",
+    "sha256": "8a7d7b7a0ea364c9615d12a7d9181f33d8f08d74ad5bb08786a9628862274767"
+  },
+  {
+    "path": "mvnwDebug.cmd",
+    "sha256": "e1e5320d0f13fd6753210abec655d13c0011e741e5923e2db0b1b55ecd537c33"
+  },
+  {
+    "path": "oracle-adapter/pom.xml",
+    "sha256": "dda1f8c51eec34c12a8150685af8833beaf58a290985da94b72c3ac131e07bc5"
+  },
+  {
+    "path": "oracle-adapter/src/main/java/pe/monitorcampus/oracleadapter/OracleConfiguration.java",
+    "sha256": "b6e03108655fb612b1f874c56acd9ba349f33eb2d97dc3b9c9a14cc1af1db376"
+  },
+  {
+    "path": "oracle-adapter/src/test/java/pe/monitorcampus/oracleadapter/OracleTransportTest.java",
+    "sha256": "c1b6b086747366a33d2d181e09740379f61dffe9e05b3ee53da59355345368a7"
+  },
+  {
+    "path": "pom.xml",
+    "sha256": "61df932d4147263ef045516afda5b2f055440a224526af26f5531dcefd427491"
+  },
+  {
+    "path": "README.md",
+    "sha256": "a5cdfba9654dac1242437313da36f2db006989645b238d1919d338436b3740c7"
+  },
+  {
+    "path": "scripts/verify-structure.ps1",
+    "sha256": "d73fc35b032b31c861aa6c35418f2b1e045e9c76dd7eb569de9c51e4dbf99ca0"
+  },
+  {
+    "path": "web/pom.xml",
+    "sha256": "223f1f8df4902bab67f427060b01452ea7935d74d0c4ad168988d8cd1b42a09a"
+  },
+  {
+    "path": "web/src/main/java/pe/monitorcampus/web/PreparationView.java",
+    "sha256": "3bf1a7953a59f4e7e29ce484dbf46ac8cbff75b770740081a59bcb5237be2edf"
+  },
+  {
+    "path": "web/src/main/java/pe/monitorcampus/web/WebApplication.java",
+    "sha256": "922af485d78c2462e183393cd88074502f2f0a8f75fb116588411b2ec386518e"
+  },
+  {
+    "path": "web/src/main/resources/application.yml",
+    "sha256": "54a4ac68f5cb6643e4fbcb1f25a1ead81a004a8bdc98bcf72f2e41f29593aa84"
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "project": "monitor-ia-campus-java-oracle",
+  "stage": "PREPARATION",
+  "academicEnabled": false,
+  "biometricsEnabled": false,
+  "modelsEnabled": false
+}

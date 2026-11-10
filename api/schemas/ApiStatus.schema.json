@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "project",
+    "stage",
+    "academicEnabled",
+    "biometricsEnabled",
+    "modelsEnabled"
+  ],
+  "properties": {
+    "project": {
+      "type": "string"
+    },
+    "stage": {
+      "type": "string",
+      "const": "PREPARATION"
+    },
+    "academicEnabled": {
+      "type": "boolean",
+      "const": false
+    },
+    "biometricsEnabled": {
+      "type": "boolean",
+      "const": false
+    },
+    "modelsEnabled": {
+      "type": "boolean",
+      "const": false
+    }
+  }
+}

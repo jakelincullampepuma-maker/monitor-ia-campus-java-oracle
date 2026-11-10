@@ -1,0 +1,329 @@
+﻿Resolved by Maven dependency:tree; NOT a compile/test report.
+
+=== contracts ===
+pe.monitorcampus:campus-contracts:jar:0.1.0-SNAPSHOT
+\- org.junit.jupiter:junit-jupiter:jar:6.0.3:test
+   +- org.junit.jupiter:junit-jupiter-api:jar:6.0.3:test
+   |  +- org.opentest4j:opentest4j:jar:1.3.0:test
+   |  +- org.junit.platform:junit-platform-commons:jar:6.0.3:test
+   |  +- org.apiguardian:apiguardian-api:jar:1.1.2:test
+   |  \- org.jspecify:jspecify:jar:1.0.1:test
+   +- org.junit.jupiter:junit-jupiter-params:jar:6.0.3:test
+   \- org.junit.jupiter:junit-jupiter-engine:jar:6.0.3:test
+      \- org.junit.platform:junit-platform-engine:jar:6.0.3:test
+
+=== domain ===
+pe.monitorcampus:campus-domain:jar:0.1.0-SNAPSHOT
++- pe.monitorcampus:campus-contracts:jar:0.1.0-SNAPSHOT:compile
+\- org.junit.jupiter:junit-jupiter:jar:6.0.3:test
+   +- org.junit.jupiter:junit-jupiter-api:jar:6.0.3:test
+   |  +- org.opentest4j:opentest4j:jar:1.3.0:test
+   |  +- org.junit.platform:junit-platform-commons:jar:6.0.3:test
+   |  +- org.apiguardian:apiguardian-api:jar:1.1.2:test
+   |  \- org.jspecify:jspecify:jar:1.0.1:test
+   +- org.junit.jupiter:junit-jupiter-params:jar:6.0.3:test
+   \- org.junit.jupiter:junit-jupiter-engine:jar:6.0.3:test
+      \- org.junit.platform:junit-platform-engine:jar:6.0.3:test
+
+=== application ===
+pe.monitorcampus:campus-application:jar:0.1.0-SNAPSHOT
++- pe.monitorcampus:campus-domain:jar:0.1.0-SNAPSHOT:compile
+|  \- pe.monitorcampus:campus-contracts:jar:0.1.0-SNAPSHOT:compile
+\- org.junit.jupiter:junit-jupiter:jar:6.0.3:test
+   +- org.junit.jupiter:junit-jupiter-api:jar:6.0.3:test
+   |  +- org.opentest4j:opentest4j:jar:1.3.0:test
+   |  +- org.junit.platform:junit-platform-commons:jar:6.0.3:test
+   |  +- org.apiguardian:apiguardian-api:jar:1.1.2:test
+   |  \- org.jspecify:jspecify:jar:1.0.1:test
+   +- org.junit.jupiter:junit-jupiter-params:jar:6.0.3:test
+   \- org.junit.jupiter:junit-jupiter-engine:jar:6.0.3:test
+      \- org.junit.platform:junit-platform-engine:jar:6.0.3:test
+
+=== oracle-adapter ===
+pe.monitorcampus:campus-oracle-adapter:jar:0.1.0-SNAPSHOT
++- pe.monitorcampus:campus-application:jar:0.1.0-SNAPSHOT:compile
+|  \- pe.monitorcampus:campus-domain:jar:0.1.0-SNAPSHOT:compile
+|     \- pe.monitorcampus:campus-contracts:jar:0.1.0-SNAPSHOT:compile
++- org.springframework:spring-jdbc:jar:7.0.10:compile
+|  +- org.springframework:spring-beans:jar:7.0.10:compile
+|  +- org.springframework:spring-core:jar:7.0.10:compile
+|  |  +- commons-logging:commons-logging:jar:1.3.6:compile
+|  |  \- org.jspecify:jspecify:jar:1.0.1:compile
+|  \- org.springframework:spring-tx:jar:7.0.10:compile
++- com.zaxxer:HikariCP:jar:7.0.2:compile
+|  \- org.slf4j:slf4j-api:jar:2.0.20:compile
++- org.springframework.boot:spring-boot:jar:4.1.2:compile
+|  \- org.springframework:spring-context:jar:7.0.10:compile
+|     +- org.springframework:spring-aop:jar:7.0.10:compile
+|     +- org.springframework:spring-expression:jar:7.0.10:compile
+|     \- io.micrometer:micrometer-observation:jar:1.17.2:compile
+|        \- io.micrometer:micrometer-commons:jar:1.17.2:compile
++- com.oracle.database.jdbc:ojdbc11:jar:23.26.4.0.0:runtime
+\- org.junit.jupiter:junit-jupiter:jar:6.0.3:test
+   +- org.junit.jupiter:junit-jupiter-api:jar:6.0.3:test
+   |  +- org.opentest4j:opentest4j:jar:1.3.0:test
+   |  +- org.junit.platform:junit-platform-commons:jar:6.0.3:test
+   |  \- org.apiguardian:apiguardian-api:jar:1.1.2:test
+   +- org.junit.jupiter:junit-jupiter-params:jar:6.0.3:test
+   \- org.junit.jupiter:junit-jupiter-engine:jar:6.0.3:test
+      \- org.junit.platform:junit-platform-engine:jar:6.0.3:test
+
+=== ml ===
+pe.monitorcampus:campus-ml:jar:0.1.0-SNAPSHOT
++- pe.monitorcampus:campus-application:jar:0.1.0-SNAPSHOT:compile
+|  \- pe.monitorcampus:campus-domain:jar:0.1.0-SNAPSHOT:compile
+|     \- pe.monitorcampus:campus-contracts:jar:0.1.0-SNAPSHOT:compile
++- org.tribuo:tribuo-core:jar:4.3.2:compile
+|  +- com.oracle.labs.olcut:olcut-core:jar:5.3.1:compile
+|  |  +- org.jline:jline-terminal:jar:3.27.1:compile
+|  |  |  \- org.jline:jline-native:jar:3.27.1:compile
+|  |  +- org.jline:jline-reader:jar:3.27.1:compile
+|  |  +- org.jline:jline-builtins:jar:3.27.1:compile
+|  |  |  \- org.jline:jline-style:jar:3.27.1:compile
+|  |  \- org.jline:jline-terminal-jansi:jar:3.27.1:compile
+|  |     \- org.fusesource.jansi:jansi:jar:2.4.1:compile
+|  +- org.tribuo:tribuo-util-onnx:jar:4.3.2:compile
+|  +- com.oracle.labs.olcut:olcut-config-protobuf:jar:5.3.1:compile
+|  \- com.google.protobuf:protobuf-java:jar:4.36.2:compile
+\- org.junit.jupiter:junit-jupiter:jar:6.0.3:test
+   +- org.junit.jupiter:junit-jupiter-api:jar:6.0.3:test
+   |  +- org.opentest4j:opentest4j:jar:1.3.0:test
+   |  +- org.junit.platform:junit-platform-commons:jar:6.0.3:test
+   |  +- org.apiguardian:apiguardian-api:jar:1.1.2:test
+   |  \- org.jspecify:jspecify:jar:1.0.1:test
+   +- org.junit.jupiter:junit-jupiter-params:jar:6.0.3:test
+   \- org.junit.jupiter:junit-jupiter-engine:jar:6.0.3:test
+      \- org.junit.platform:junit-platform-engine:jar:6.0.3:test
+
+=== dl ===
+pe.monitorcampus:campus-dl:jar:0.1.0-SNAPSHOT
++- pe.monitorcampus:campus-application:jar:0.1.0-SNAPSHOT:compile
+|  \- pe.monitorcampus:campus-domain:jar:0.1.0-SNAPSHOT:compile
+|     \- pe.monitorcampus:campus-contracts:jar:0.1.0-SNAPSHOT:compile
++- ai.djl:api:jar:0.40.0:compile
+|  +- com.google.code.gson:gson:jar:2.13.2:compile
+|  |  \- com.google.errorprone:error_prone_annotations:jar:2.41.0:compile
+|  +- net.java.dev.jna:jna:jar:5.18.1:compile
+|  +- org.apache.commons:commons-compress:jar:1.27.1:compile
+|  |  +- commons-codec:commons-codec:jar:1.21.0:compile
+|  |  \- commons-io:commons-io:jar:2.16.1:compile
+|  \- org.slf4j:slf4j-api:jar:2.0.20:compile
+\- org.junit.jupiter:junit-jupiter:jar:6.0.3:test
+   +- org.junit.jupiter:junit-jupiter-api:jar:6.0.3:test
+   |  +- org.opentest4j:opentest4j:jar:1.3.0:test
+   |  +- org.junit.platform:junit-platform-commons:jar:6.0.3:test
+   |  +- org.apiguardian:apiguardian-api:jar:1.1.2:test
+   |  \- org.jspecify:jspecify:jar:1.0.1:test
+   +- org.junit.jupiter:junit-jupiter-params:jar:6.0.3:test
+   \- org.junit.jupiter:junit-jupiter-engine:jar:6.0.3:test
+      \- org.junit.platform:junit-platform-engine:jar:6.0.3:test
+
+=== backend ===
+pe.monitorcampus:campus-backend:jar:0.1.0-SNAPSHOT
++- pe.monitorcampus:campus-contracts:jar:0.1.0-SNAPSHOT:compile
++- pe.monitorcampus:campus-application:jar:0.1.0-SNAPSHOT:compile
+|  \- pe.monitorcampus:campus-domain:jar:0.1.0-SNAPSHOT:compile
++- pe.monitorcampus:campus-oracle-adapter:jar:0.1.0-SNAPSHOT:compile
+|  +- org.springframework:spring-jdbc:jar:7.0.10:compile
+|  |  +- org.springframework:spring-beans:jar:7.0.10:compile
+|  |  \- org.springframework:spring-tx:jar:7.0.10:compile
+|  +- com.zaxxer:HikariCP:jar:7.0.2:compile
+|  |  \- org.slf4j:slf4j-api:jar:2.0.20:compile
+|  +- org.springframework.boot:spring-boot:jar:4.1.2:compile
+|  |  \- org.springframework:spring-context:jar:7.0.10:compile
+|  |     +- org.springframework:spring-expression:jar:7.0.10:compile
+|  |     \- io.micrometer:micrometer-observation:jar:1.17.2:compile
+|  |        \- io.micrometer:micrometer-commons:jar:1.17.2:compile
+|  \- com.oracle.database.jdbc:ojdbc11:jar:23.26.4.0.0:runtime
++- org.springframework.boot:spring-boot-starter-webmvc:jar:4.1.2:compile
+|  +- org.springframework.boot:spring-boot-starter:jar:4.1.2:compile
+|  |  +- org.springframework.boot:spring-boot-starter-logging:jar:4.1.2:compile
+|  |  |  +- ch.qos.logback:logback-classic:jar:1.5.38:compile
+|  |  |  |  \- ch.qos.logback:logback-core:jar:1.5.38:compile
+|  |  |  +- org.apache.logging.log4j:log4j-to-slf4j:jar:2.25.5:compile
+|  |  |  |  \- org.apache.logging.log4j:log4j-api:jar:2.25.5:compile
+|  |  |  \- org.slf4j:jul-to-slf4j:jar:2.0.20:compile
+|  |  +- org.springframework.boot:spring-boot-autoconfigure:jar:4.1.2:compile
+|  |  +- jakarta.annotation:jakarta.annotation-api:jar:3.0.0:compile
+|  |  \- org.yaml:snakeyaml:jar:2.6:compile
+|  +- org.springframework.boot:spring-boot-starter-jackson:jar:4.1.2:compile
+|  |  \- org.springframework.boot:spring-boot-jackson:jar:4.1.2:compile
+|  |     \- tools.jackson.core:jackson-databind:jar:3.1.7:compile
+|  |        +- com.fasterxml.jackson.core:jackson-annotations:jar:2.21:compile
+|  |        \- tools.jackson.core:jackson-core:jar:3.1.7:compile
+|  +- org.springframework.boot:spring-boot-starter-tomcat:jar:4.1.2:compile
+|  |  +- org.springframework.boot:spring-boot-starter-tomcat-runtime:jar:4.1.2:compile
+|  |  |  +- org.springframework.boot:spring-boot-web-server:jar:4.1.2:compile
+|  |  |  +- org.apache.tomcat.embed:tomcat-embed-core:jar:11.0.27:compile
+|  |  |  \- org.apache.tomcat.embed:tomcat-embed-websocket:jar:11.0.27:compile
+|  |  \- org.springframework.boot:spring-boot-tomcat:jar:4.1.2:compile
+|  +- org.springframework.boot:spring-boot-http-converter:jar:4.1.2:compile
+|  |  \- org.springframework:spring-web:jar:7.0.10:compile
+|  \- org.springframework.boot:spring-boot-webmvc:jar:4.1.2:compile
+|     +- org.springframework.boot:spring-boot-servlet:jar:4.1.2:compile
+|     \- org.springframework:spring-webmvc:jar:7.0.10:compile
++- org.springframework.boot:spring-boot-starter-security:jar:4.1.2:compile
+|  +- org.springframework.boot:spring-boot-security:jar:4.1.2:compile
+|  |  +- org.springframework.security:spring-security-config:jar:7.1.2:compile
+|  |  |  \- org.springframework.security:spring-security-core:jar:7.1.2:compile
+|  |  |     \- org.springframework.security:spring-security-crypto:jar:7.1.2:compile
+|  |  \- org.springframework.security:spring-security-web:jar:7.1.2:compile
+|  \- org.springframework:spring-aop:jar:7.0.10:compile
++- org.springframework.boot:spring-boot-starter-validation:jar:4.1.2:compile
+|  \- org.springframework.boot:spring-boot-validation:jar:4.1.2:compile
+|     +- org.apache.tomcat.embed:tomcat-embed-el:jar:11.0.27:compile
+|     \- org.hibernate.validator:hibernate-validator:jar:9.1.5.Final:compile
+|        +- jakarta.validation:jakarta.validation-api:jar:3.1.1:compile
+|        +- org.jboss.logging:jboss-logging:jar:3.6.3.Final:compile
+|        \- com.fasterxml:classmate:jar:1.7.3:compile
++- org.springframework.boot:spring-boot-starter-test:jar:4.1.2:test
+|  +- org.springframework.boot:spring-boot-test:jar:4.1.2:test
+|  +- org.springframework.boot:spring-boot-test-autoconfigure:jar:4.1.2:test
+|  +- com.jayway.jsonpath:json-path:jar:2.10.0:test
+|  +- jakarta.xml.bind:jakarta.xml.bind-api:jar:4.0.5:test
+|  |  \- jakarta.activation:jakarta.activation-api:jar:2.1.4:test
+|  +- net.minidev:json-smart:jar:2.6.0:test
+|  |  \- net.minidev:accessors-smart:jar:2.6.0:test
+|  |     \- org.ow2.asm:asm:jar:9.7.1:test
+|  +- org.assertj:assertj-core:jar:3.27.7:test
+|  |  \- net.bytebuddy:byte-buddy:jar:1.18.15:test
+|  +- org.awaitility:awaitility:jar:4.3.0:test
+|  +- org.hamcrest:hamcrest:jar:3.0:test
+|  +- org.mockito:mockito-core:jar:5.23.0:test
+|  |  +- net.bytebuddy:byte-buddy-agent:jar:1.18.15:test
+|  |  \- org.objenesis:objenesis:jar:3.3:test
+|  +- org.mockito:mockito-junit-jupiter:jar:5.23.0:test
+|  +- org.skyscreamer:jsonassert:jar:1.5.3:test
+|  |  \- com.vaadin.external.google:android-json:jar:0.0.20131108.vaadin1:test
+|  +- org.springframework:spring-core:jar:7.0.10:compile
+|  |  +- commons-logging:commons-logging:jar:1.3.6:compile
+|  |  \- org.jspecify:jspecify:jar:1.0.1:compile
+|  +- org.springframework:spring-test:jar:7.0.10:test
+|  \- org.xmlunit:xmlunit-core:jar:2.11.0:test
+\- org.junit.jupiter:junit-jupiter:jar:6.0.3:test
+   +- org.junit.jupiter:junit-jupiter-api:jar:6.0.3:test
+   |  +- org.opentest4j:opentest4j:jar:1.3.0:test
+   |  +- org.junit.platform:junit-platform-commons:jar:6.0.3:test
+   |  \- org.apiguardian:apiguardian-api:jar:1.1.2:test
+   +- org.junit.jupiter:junit-jupiter-params:jar:6.0.3:test
+   \- org.junit.jupiter:junit-jupiter-engine:jar:6.0.3:test
+      \- org.junit.platform:junit-platform-engine:jar:6.0.3:test
+
+=== web ===
+pe.monitorcampus:campus-web:jar:0.1.0-SNAPSHOT
++- pe.monitorcampus:campus-contracts:jar:0.1.0-SNAPSHOT:compile
++- com.vaadin:vaadin-spring-boot-starter:jar:25.3.5:compile
+|  +- com.vaadin:vaadin-spring:jar:25.3.7:compile
+|  |  +- com.vaadin:flow-server:jar:25.3.7:compile
+|  |  |  +- org.slf4j:slf4j-api:jar:2.0.20:compile
+|  |  |  +- tools.jackson.core:jackson-core:jar:3.1.7:compile
+|  |  |  +- tools.jackson.core:jackson-databind:jar:3.1.7:compile
+|  |  |  |  \- com.fasterxml.jackson.core:jackson-annotations:jar:2.21:compile
+|  |  |  +- org.jsoup:jsoup:jar:1.23.2:compile
+|  |  |  \- com.vaadin.external:gentyref:jar:1.2.0.vaadin1:compile
+|  |  +- com.vaadin:flow-push:jar:25.3.7:compile
+|  |  |  \- com.vaadin.external.atmosphere:atmosphere-runtime:jar:3.0.5.slf4jvaadin1:compile
+|  |  +- com.vaadin:flow-client:jar:25.3.7:compile
+|  |  +- org.springframework:spring-webmvc:jar:7.0.10:compile
+|  |  |  +- org.springframework:spring-aop:jar:7.0.10:compile
+|  |  |  +- org.springframework:spring-beans:jar:7.0.10:compile
+|  |  |  +- org.springframework:spring-context:jar:7.0.10:compile
+|  |  |  |  \- io.micrometer:micrometer-observation:jar:1.17.2:compile
+|  |  |  |     \- io.micrometer:micrometer-commons:jar:1.17.2:compile
+|  |  |  +- org.springframework:spring-core:jar:7.0.10:compile
+|  |  |  |  \- commons-logging:commons-logging:jar:1.3.6:compile
+|  |  |  +- org.springframework:spring-expression:jar:7.0.10:compile
+|  |  |  \- org.springframework:spring-web:jar:7.0.10:compile
+|  |  +- org.springframework:spring-websocket:jar:7.0.10:compile
+|  |  \- org.hibernate.validator:hibernate-validator:jar:9.1.5.Final:compile
+|  |     +- jakarta.validation:jakarta.validation-api:jar:3.1.1:compile
+|  |     +- org.jboss.logging:jboss-logging:jar:3.6.3.Final:compile
+|  |     \- com.fasterxml:classmate:jar:1.7.3:compile
+|  +- com.vaadin:vaadin-core-internal:jar:25.3.5:compile
+|  |  +- com.vaadin:flow-lit-template:jar:25.3.7:compile
+|  |  +- com.vaadin:flow-react:jar:25.3.7:compile
+|  |  +- com.vaadin:flow-html-components:jar:25.3.7:compile
+|  |  +- com.vaadin:flow-data:jar:25.3.7:compile
+|  |  +- com.vaadin:flow-dnd:jar:25.3.7:compile
+|  |  +- com.vaadin:vaadin-lumo-theme:jar:25.3.5:compile
+|  |  |  \- com.vaadin:vaadin-icons-flow:jar:25.3.5:compile
+|  |  |     \- com.vaadin:vaadin-flow-components-base:jar:25.3.5:compile
+|  |  +- com.vaadin:vaadin-aura-theme:jar:25.3.5:compile
+|  |  \- com.vaadin:vaadin-core-components:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-ai-core-flow:jar:25.3.5:compile
+|  |     |  \- io.projectreactor:reactor-core:jar:3.8.8:compile
+|  |     |     \- org.reactivestreams:reactive-streams:jar:1.0.4:compile
+|  |     +- com.vaadin:vaadin-accordion-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-avatar-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-badge-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-breadcrumbs-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-button-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-card-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-checkbox-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-combo-box-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-confirm-dialog-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-custom-field-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-date-picker-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-date-time-picker-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-details-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-time-picker-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-select-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-side-nav-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-dialog-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-form-layout-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-field-highlighter-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-grid-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-virtual-list-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-list-box-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-login-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-markdown-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-master-detail-layout-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-messages-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-ordered-layout-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-progress-bar-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-popover-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-radio-button-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-renderer-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-slider-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-split-layout-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-tabs-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-text-field-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-upload-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-notification-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-app-layout-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-context-menu-flow:jar:25.3.5:compile
+|  |     +- com.vaadin:vaadin-menu-bar-flow:jar:25.3.5:compile
+|  |     \- com.vaadin:collaboration-engine:jar:7.1.0:compile
+|  \- org.springframework.boot:spring-boot-starter-webmvc:jar:4.1.2:compile
+|     +- org.springframework.boot:spring-boot-starter:jar:4.1.2:compile
+|     |  +- org.springframework.boot:spring-boot-starter-logging:jar:4.1.2:compile
+|     |  |  +- ch.qos.logback:logback-classic:jar:1.5.38:compile
+|     |  |  |  \- ch.qos.logback:logback-core:jar:1.5.38:compile
+|     |  |  +- org.apache.logging.log4j:log4j-to-slf4j:jar:2.25.5:compile
+|     |  |  |  \- org.apache.logging.log4j:log4j-api:jar:2.25.5:compile
+|     |  |  \- org.slf4j:jul-to-slf4j:jar:2.0.20:compile
+|     |  +- org.springframework.boot:spring-boot-autoconfigure:jar:4.1.2:compile
+|     |  +- jakarta.annotation:jakarta.annotation-api:jar:3.0.0:compile
+|     |  \- org.yaml:snakeyaml:jar:2.6:compile
+|     +- org.springframework.boot:spring-boot-starter-jackson:jar:4.1.2:compile
+|     |  \- org.springframework.boot:spring-boot-jackson:jar:4.1.2:compile
+|     +- org.springframework.boot:spring-boot-starter-tomcat:jar:4.1.2:compile
+|     |  +- org.springframework.boot:spring-boot-starter-tomcat-runtime:jar:4.1.2:compile
+|     |  |  +- org.springframework.boot:spring-boot-web-server:jar:4.1.2:compile
+|     |  |  +- org.apache.tomcat.embed:tomcat-embed-core:jar:11.0.27:compile
+|     |  |  +- org.apache.tomcat.embed:tomcat-embed-el:jar:11.0.27:compile
+|     |  |  \- org.apache.tomcat.embed:tomcat-embed-websocket:jar:11.0.27:compile
+|     |  \- org.springframework.boot:spring-boot-tomcat:jar:4.1.2:compile
+|     +- org.springframework.boot:spring-boot-http-converter:jar:4.1.2:compile
+|     |  \- org.springframework.boot:spring-boot:jar:4.1.2:compile
+|     \- org.springframework.boot:spring-boot-webmvc:jar:4.1.2:compile
+|        \- org.springframework.boot:spring-boot-servlet:jar:4.1.2:compile
+\- org.junit.jupiter:junit-jupiter:jar:6.0.3:test
+   +- org.junit.jupiter:junit-jupiter-api:jar:6.0.3:test
+   |  +- org.opentest4j:opentest4j:jar:1.3.0:test
+   |  +- org.junit.platform:junit-platform-commons:jar:6.0.3:test
+   |  +- org.apiguardian:apiguardian-api:jar:1.1.2:test
+   |  \- org.jspecify:jspecify:jar:1.0.1:compile
+   +- org.junit.jupiter:junit-jupiter-params:jar:6.0.3:test
+   \- org.junit.jupiter:junit-jupiter-engine:jar:6.0.3:test
+      \- org.junit.platform:junit-platform-engine:jar:6.0.3:test

@@ -1,0 +1,10 @@
+# Revisora principal. La protección remota se configura por separado.
+# I2-I5: cuentas GitHub pendientes; no se inventan usuarios.
+* @jakelincullampepuma-maker
+/database/ @jakelincullampepuma-maker
+/backend/ @jakelincullampepuma-maker
+/oracle-adapter/ @jakelincullampepuma-maker
+/api/ @jakelincullampepuma-maker
+/contracts/ @jakelincullampepuma-maker
+/pom.xml @jakelincullampepuma-maker
+/.github/ @jakelincullampepuma-maker

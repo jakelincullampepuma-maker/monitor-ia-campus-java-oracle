@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "curso_id",
+    "promedio_actual",
+    "filas"
+  ],
+  "properties": {
+    "curso_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "promedio_actual": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 20
+    },
+    "filas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "evaluacion_id",
+          "nombre",
+          "peso",
+          "estado",
+          "nota"
+        ],
+        "properties": {
+          "evaluacion_id": {
+            "type": "integer"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "peso": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100
+          },
+          "estado": {
+            "enum": [
+              "pendiente",
+              "entregado",
+              "calificado"
+            ]
+          },
+          "nota": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 20
+          }
+        }
+      }
+    }
+  }
+}

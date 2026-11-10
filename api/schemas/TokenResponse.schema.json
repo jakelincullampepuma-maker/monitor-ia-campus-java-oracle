@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "access_token",
+    "token_type",
+    "rol",
+    "nombre"
+  ],
+  "properties": {
+    "access_token": {
+      "type": "string"
+    },
+    "token_type": {
+      "type": "string",
+      "const": "bearer"
+    },
+    "rol": {
+      "type": "string",
+      "enum": [
+        "admin",
+        "profesor",
+        "estudiante"
+      ]
+    },
+    "nombre": {
+      "type": "string"
+    }
+  }
+}

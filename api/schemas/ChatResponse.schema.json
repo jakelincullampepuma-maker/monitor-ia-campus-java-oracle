@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "reply",
+    "intent",
+    "provider",
+    "demo",
+    "context"
+  ],
+  "properties": {
+    "reply": {
+      "type": "string"
+    },
+    "intent": {
+      "type": "string"
+    },
+    "provider": {
+      "type": "string"
+    },
+    "demo": {
+      "type": "boolean"
+    },
+    "data": {
+      "type": [
+        "object",
+        "array",
+        "null"
+      ],
+      "items": {}
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expires_in": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "identificador",
+    "password"
+  ],
+  "properties": {
+    "identificador": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 120
+    },
+    "password": {
+      "type": "string",
+      "format": "password",
+      "writeOnly": true,
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "recordarme": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

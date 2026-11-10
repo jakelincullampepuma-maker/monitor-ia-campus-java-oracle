@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "id",
+    "codigo",
+    "nombre",
+    "descripcion",
+    "periodo",
+    "activo"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "codigo": {
+      "type": "string"
+    },
+    "nombre": {
+      "type": "string"
+    },
+    "activo": {
+      "type": "boolean"
+    },
+    "periodo": {
+      "type": "string"
+    },
+    "descripcion": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+* text=auto
+*.java text eol=lf
+*.xml text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.sql text eol=lf
+*.md text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+mvnw text eol=lf
+gradlew text eol=lf
+*.jar binary

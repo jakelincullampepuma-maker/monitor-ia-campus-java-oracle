@@ -1,0 +1,944 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Monitor IA Campus Java / Oracle — contratos iniciales",
+    "version": "0.1.0",
+    "description": "Solo GET /api/v1/status está implementado. El resto son propuestas, no APIs operativas. Las credenciales y los tokens previos no se reutilizan."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8080",
+      "description": "Preparación local"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/api/v1/status": {
+      "get": {
+        "summary": "Estado de la preparación, sin consulta Oracle",
+        "x-implementation-status": "IMPLEMENTED_PREPARATION_ONLY",
+        "responses": {
+          "200": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "summary": "PROPUESTA: autenticación Java por implementar",
+        "x-implementation-status": "PROPOSED_NOT_IMPLEMENTED",
+        "responses": {
+          "200": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/auth/admin/login": {
+      "post": {
+        "summary": "PROPUESTA: autenticación Java por implementar",
+        "x-implementation-status": "PROPOSED_NOT_IMPLEMENTED",
+        "responses": {
+          "200": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/users/me": {
+      "get": {
+        "summary": "PROPUESTA: identidad verificada del usuario",
+        "x-implementation-status": "PROPOSED_NOT_IMPLEMENTED",
+        "responses": {
+          "200": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-authorized-roles-proposed": [
+          "admin",
+          "profesor",
+          "estudiante"
+        ],
+        "x-scope-proposed": "Solo identidad propia"
+      }
+    },
+    "/api/cursos": {
+      "get": {
+        "summary": "PROPUESTA: cursos autorizados",
+        "x-implementation-status": "PROPOSED_NOT_IMPLEMENTED",
+        "responses": {
+          "200": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Course"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cursos/{curso_id}/mis-notas": {
+      "parameters": [
+        {
+          "name": "curso_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "get": {
+        "summary": "PROPUESTA: notas propias con matrícula",
+        "x-implementation-status": "PROPOSED_NOT_IMPLEMENTED",
+        "responses": {
+          "200": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyGrades"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/chatbot/message": {
+      "post": {
+        "summary": "PROPUESTA: chatbot académico con contexto autorizado",
+        "x-implementation-status": "PROPOSED_NOT_IMPLEMENTED",
+        "responses": {
+          "200": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Contexto vencido/inválido; contrato propuesto"
+          },
+          "422": {
+            "description": "Entrada inválida; contrato propuesto"
+          },
+          "503": {
+            "description": "Herramienta no disponible; contrato propuesto"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatMessage"
+              }
+            }
+          }
+        },
+        "x-authorized-roles-proposed": [
+          "admin",
+          "profesor",
+          "estudiante"
+        ],
+        "x-scope-proposed": "Datos propios/cursos asignados; admin requiere concesión institucional adicional"
+      }
+    },
+    "/api/v1/preferencias": {
+      "get": {
+        "summary": "PROPUESTA: preferencias según identidad y permisos",
+        "x-implementation-status": "PROPOSED_NOT_IMPLEMENTED",
+        "responses": {
+          "200": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preference"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-authorized-roles-proposed": [
+          "admin",
+          "profesor",
+          "estudiante"
+        ],
+        "x-scope-proposed": "Solo preferencias propias"
+      }
+    },
+    "/api/v1/recomendaciones": {
+      "get": {
+        "summary": "PROPUESTA: recomendaciones según identidad y permisos",
+        "x-implementation-status": "PROPOSED_NOT_IMPLEMENTED",
+        "responses": {
+          "200": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Recommendation"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-authorized-roles-proposed": [
+          "estudiante"
+        ],
+        "x-scope-proposed": "Solo recursos del estudiante autenticado y matriculado"
+      }
+    },
+    "/api/v1/alertas": {
+      "get": {
+        "summary": "PROPUESTA: alertas según identidad y permisos",
+        "x-implementation-status": "PROPOSED_NOT_IMPLEMENTED",
+        "responses": {
+          "200": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Alert"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Respuesta del contrato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-authorized-roles-proposed": [
+          "admin",
+          "profesor"
+        ],
+        "x-scope-proposed": "Solo revisión humana por personal autorizado y cursos asignados; nunca expresiones individuales"
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT — diseño pendiente de revisión"
+      }
+    },
+    "schemas": {
+      "ApiStatus": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "project",
+          "stage",
+          "academicEnabled",
+          "biometricsEnabled",
+          "modelsEnabled"
+        ],
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "const": "PREPARATION"
+          },
+          "academicEnabled": {
+            "type": "boolean",
+            "const": false
+          },
+          "biometricsEnabled": {
+            "type": "boolean",
+            "const": false
+          },
+          "modelsEnabled": {
+            "type": "boolean",
+            "const": false
+          }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "identificador",
+          "password"
+        ],
+        "properties": {
+          "identificador": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true,
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "recordarme": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "TokenResponse": {
+        "type": "object",
+        "required": [
+          "access_token",
+          "token_type",
+          "rol",
+          "nombre"
+        ],
+        "properties": {
+          "access_token": {
+            "type": "string"
+          },
+          "token_type": {
+            "type": "string",
+            "const": "bearer"
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "profesor",
+              "estudiante"
+            ]
+          },
+          "nombre": {
+            "type": "string"
+          }
+        }
+      },
+      "Course": {
+        "type": "object",
+        "required": [
+          "id",
+          "codigo",
+          "nombre",
+          "descripcion",
+          "periodo",
+          "activo"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "codigo": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "activo": {
+            "type": "boolean"
+          },
+          "periodo": {
+            "type": "string"
+          },
+          "descripcion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "MyGrades": {
+        "type": "object",
+        "required": [
+          "curso_id",
+          "promedio_actual",
+          "filas"
+        ],
+        "properties": {
+          "curso_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "promedio_actual": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 20
+          },
+          "filas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "evaluacion_id",
+                "nombre",
+                "peso",
+                "estado",
+                "nota"
+              ],
+              "properties": {
+                "evaluacion_id": {
+                  "type": "integer"
+                },
+                "nombre": {
+                  "type": "string"
+                },
+                "peso": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 100
+                },
+                "estado": {
+                  "enum": [
+                    "pendiente",
+                    "entregado",
+                    "calificado"
+                  ]
+                },
+                "nota": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 20
+                }
+              }
+            }
+          }
+        }
+      },
+      "ChatMessage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "course_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "student_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "context_token": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "enum": [
+              "text",
+              "voice"
+            ],
+            "default": "text"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string"
+          }
+        }
+      },
+      "UserSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "username",
+          "email",
+          "nombres",
+          "apellidos",
+          "rol",
+          "estado"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "username": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "nombres": {
+            "type": "string"
+          },
+          "apellidos": {
+            "type": "string"
+          },
+          "rol": {
+            "enum": [
+              "admin",
+              "profesor",
+              "estudiante"
+            ]
+          },
+          "estado": {
+            "enum": [
+              "pendiente",
+              "activo",
+              "inactivo"
+            ]
+          }
+        }
+      },
+      "Preference": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "usuario_id",
+          "idioma",
+          "notificaciones"
+        ],
+        "properties": {
+          "usuario_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "idioma": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "notificaciones": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Recommendation": {
+        "type": "object",
+        "required": [
+          "id",
+          "curso_id",
+          "estudiante_id",
+          "titulo",
+          "explicacion",
+          "origen"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "curso_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "estudiante_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "titulo": {
+            "type": "string"
+          },
+          "explicacion": {
+            "type": "string"
+          },
+          "origen": {
+            "enum": [
+              "REGLA",
+              "EXPERIMENTAL"
+            ]
+          },
+          "recurso_uri": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "modelo_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "Alert": {
+        "type": "object",
+        "required": [
+          "id",
+          "curso_id",
+          "estudiante_id",
+          "tipo",
+          "descripcion",
+          "estado"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "curso_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "estudiante_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tipo": {
+            "enum": [
+              "ACADEMICA",
+              "SISTEMA",
+              "EXAMEN_EXPERIMENTAL"
+            ]
+          },
+          "descripcion": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "estado": {
+            "enum": [
+              "PENDIENTE_REVISION",
+              "REVISADA",
+              "DESCARTADA"
+            ]
+          }
+        }
+      },
+      "ChatResponse": {
+        "type": "object",
+        "required": [
+          "reply",
+          "intent",
+          "provider",
+          "demo",
+          "context"
+        ],
+        "properties": {
+          "reply": {
+            "type": "string"
+          },
+          "intent": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "demo": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": [
+              "object",
+              "array",
+              "null"
+            ],
+            "items": {}
+          },
+          "context": {
+            "type": "object",
+            "properties": {
+              "token": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "expires_in": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

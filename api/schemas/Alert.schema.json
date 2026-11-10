@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "id",
+    "curso_id",
+    "estudiante_id",
+    "tipo",
+    "descripcion",
+    "estado"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "curso_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "estudiante_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "tipo": {
+      "enum": [
+        "ACADEMICA",
+        "SISTEMA",
+        "EXAMEN_EXPERIMENTAL"
+      ]
+    },
+    "descripcion": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "estado": {
+      "enum": [
+        "PENDIENTE_REVISION",
+        "REVISADA",
+        "DESCARTADA"
+      ]
+    }
+  }
+}
