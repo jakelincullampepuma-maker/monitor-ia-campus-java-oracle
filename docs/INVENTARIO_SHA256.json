@@ -17,7 +17,23 @@
   },
   {
     "path": ".mvn/wrapper/maven-wrapper.properties",
-    "sha256": "51b221ede4e074d19bb44d6d485bb7b298e77874572a09697aba0a9e234e0745"
+    "sha256": "9e702bcd7e68ba1cace0a3382a7082e6e1e1b321688a7a3fbf4d5ae7eb0af533"
+  },
+  {
+    "path": "ATTRIBUTION.md",
+    "sha256": "a9312e413797fd4bdf8b44b0e48902d76436ce2c2bff582a041d95cf438138e0"
+  },
+  {
+    "path": "CONTRIBUTING.md",
+    "sha256": "0bfcd4aadc1547e9155ccff818c47e0bc0905343460eb343adbac8ca650746b0"
+  },
+  {
+    "path": "README.md",
+    "sha256": "a5cdfba9654dac1242437313da36f2db006989645b238d1919d338436b3740c7"
+  },
+  {
+    "path": "android/README.md",
+    "sha256": "c31ec0dc5065098f4c061ea77c532b47c86801cc49a2f63d17221804297e36ec"
   },
   {
     "path": "android/app/build.gradle",
@@ -25,7 +41,7 @@
   },
   {
     "path": "android/app/src/debug/res/xml/network_security_config.xml",
-    "sha256": "2625674df3b33a6df4f5441695fd11677e924ee50b812c43479f45804376bb93"
+    "sha256": "929fb6faf8b8959c8b276195f7b261a085357eda934f00962ff48d2b2d3bc88a"
   },
   {
     "path": "android/app/src/main/AndroidManifest.xml",
@@ -52,16 +68,16 @@
     "sha256": "96a33edb21d173da2c36f5312f50cdfb9f71d9f5078c081c81f2d029547f6cb9"
   },
   {
+    "path": "android/gradle.properties",
+    "sha256": "b331e3e3df27b8f664de897cdc2856e0e73a1a41a1c5741e018423dc167927c0"
+  },
+  {
     "path": "android/gradle/wrapper/gradle-wrapper.jar",
     "sha256": "81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f"
   },
   {
     "path": "android/gradle/wrapper/gradle-wrapper.properties",
-    "sha256": "2a233ab707b01bf16275346bd840be17ed0f876288dba76f95ec96dfbb2dc632"
-  },
-  {
-    "path": "android/gradle.properties",
-    "sha256": "b331e3e3df27b8f664de897cdc2856e0e73a1a41a1c5741e018423dc167927c0"
+    "sha256": "a555fc8d9b36170d8df0143cffa535cf26c509119b37aeb52188c1d6cb7a6095"
   },
   {
     "path": "android/gradlew",
@@ -72,12 +88,12 @@
     "sha256": "0f3ed8f03b50934cb8c48b15a470d5c20a30a5385825e48b55bcc8ea3d8f8e18"
   },
   {
-    "path": "android/README.md",
-    "sha256": "c31ec0dc5065098f4c061ea77c532b47c86801cc49a2f63d17221804297e36ec"
-  },
-  {
     "path": "android/settings.gradle",
     "sha256": "75be6b806c880782bbd78528056b90d77f937b955482d07baacf8047b0739998"
+  },
+  {
+    "path": "api/README.md",
+    "sha256": "68ba898f2450dbf1cd8cd9be85535845f7afa190605c072f969129294bd0b65b"
   },
   {
     "path": "api/examples/status.json",
@@ -86,10 +102,6 @@
   {
     "path": "api/openapi.json",
     "sha256": "968c92cd16151e9b4081d5dec0e0ec00663928492ea59e71a754071bfce6561a"
-  },
-  {
-    "path": "api/README.md",
-    "sha256": "68ba898f2450dbf1cd8cd9be85535845f7afa190605c072f969129294bd0b65b"
   },
   {
     "path": "api/schemas/Alert.schema.json",
@@ -152,10 +164,6 @@
     "sha256": "4b28b4946a90a10bb18a447f060c15d0a942b97f1c98375aa8b2713a59f651e4"
   },
   {
-    "path": "ATTRIBUTION.md",
-    "sha256": "a9312e413797fd4bdf8b44b0e48902d76436ce2c2bff582a041d95cf438138e0"
-  },
-  {
     "path": "backend/pom.xml",
     "sha256": "2dce5eba8bd72f98d3ba8876090d22294ed954dcb7bec6ef951dca0867d0b17c"
   },
@@ -204,10 +212,6 @@
     "sha256": "7d612a82d9adc1635fd74154106e7af30fd821388282e014625396cf46fe1b83"
   },
   {
-    "path": "CONTRIBUTING.md",
-    "sha256": "0bfcd4aadc1547e9155ccff818c47e0bc0905343460eb343adbac8ca650746b0"
-  },
-  {
     "path": "database/oracle/001_initial.sql",
     "sha256": "1ad168715ba254c638dc233a162a3cd540215270503afd032f3ae846e1e6dd08"
   },
@@ -241,7 +245,7 @@
   },
   {
     "path": "docs/DEPENDENCIAS_RESUELTAS.txt",
-    "sha256": "7fec7127eb98f190e1c3bc5b62a32fcdb1c2085354f0a7aa6f542131fe7e17ac"
+    "sha256": "4c959155a13322b01f71f5a493dc4e3c9be95f1ca47b34675dfa652218eb4fb7"
   },
   {
     "path": "docs/EQUIPO.md",
@@ -257,11 +261,11 @@
   },
   {
     "path": "docs/VERIFICACION.json",
-    "sha256": "28dd8ab75a495fba2810f875ac1faec86d1f6d4f7d6b26299db1cd3f913f6ddf"
+    "sha256": "876245031f39311a075addce2a813cb5e1782c0ef51f4a23011482c8e92305e6"
   },
   {
     "path": "docs/VERIFICACION.md",
-    "sha256": "ff7e4d5048b5331cef3c18f76fc9e33416af9ad7229fa0033c64bfaeccdbcb55"
+    "sha256": "d126b14b46919f77e45a9b6b77f8bd16947b63b87c71eb12397bf1377c8328cd"
   },
   {
     "path": "docs/WRAPPERS_PROCEDENCIA.md",
@@ -301,7 +305,7 @@
   },
   {
     "path": "mvnw.cmd",
-    "sha256": "46eedb8419bd14fe70d5bb2916d7b6f51806e51b39d5b76a42610384ca929c1c"
+    "sha256": "4a361e1374a3e5ad6d03e18e9adc0cf181ac5058ac6203b76f0ba3b456b56481"
   },
   {
     "path": "mvnwDebug",
@@ -309,7 +313,7 @@
   },
   {
     "path": "mvnwDebug.cmd",
-    "sha256": "e1e5320d0f13fd6753210abec655d13c0011e741e5923e2db0b1b55ecd537c33"
+    "sha256": "e1fec9fdb75ad9e2287f08cc359d8e87f3a28126537af276c094e9de11389659"
   },
   {
     "path": "oracle-adapter/pom.xml",
@@ -326,10 +330,6 @@
   {
     "path": "pom.xml",
     "sha256": "61df932d4147263ef045516afda5b2f055440a224526af26f5531dcefd427491"
-  },
-  {
-    "path": "README.md",
-    "sha256": "a5cdfba9654dac1242437313da36f2db006989645b238d1919d338436b3740c7"
   },
   {
     "path": "scripts/verify-structure.ps1",

@@ -146,3 +146,17 @@ se declara aprobado anticipadamente. El historial independiente conserva el
 commit raíz y añade la corrección mediante avance normal, sin force push.
 El resultado definitivo se consulta en Actions. Android local sigue sin SDK;
 emulador/dispositivo y Oracle real continúan pendientes incluso si CI aprueba.
+
+La segunda ejecución aprobó Maven/JUnit y Vaadin; Android completó las tareas
+de APK y pruebas, pero lintDebug informó dos atributos includeSubdomains
+ausentes. Se añade `false` a ambos dominios locales de debug: no se permiten
+subdominios, no se amplía HTTP en release y no se suprime lint. La nueva
+ejecución debe confirmar el resultado completo antes de declararlo aprobado.
+
+El inventario SHA-256 describe los blobs canónicos de Git: texto con LF y
+binarios sin transformar. Cinco archivos de herramientas/informe tenían CRLF
+locales que Git normaliza al publicar; se ajustan sus hashes al contenido Git,
+sin cambiar su código. No comparar hashes de archivos Windows transformados
+por checkout con hashes de blobs sin aplicar esa normalización. Se comprueba
+el inventario contra los blobs del índice antes del commit. No incluye su
+propio hash ni cachés, credenciales o resultados de build.

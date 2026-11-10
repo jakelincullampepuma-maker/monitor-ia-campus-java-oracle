@@ -210,5 +210,15 @@
     "correction": "Explicit setup-android packages: platform-tools; keep SDK 36 and Build Tools 35.0.0",
     "result_at_followup_commit": "REQUIRES_NEW_CI_RUN",
     "java_runtime_sources_changed": false
-  }
+  },
+  "second_remote_ci_followup": {
+    "commit": "3ecd8ae1a30f2399dd8be90b7b0d0c17387c3243",
+    "run": "https://github.com/jakelincullampepuma-maker/monitor-ia-campus-java-oracle/actions/runs/42906971414",
+    "jvm": "SUCCESS",
+    "vaadin": "SUCCESS",
+    "android": "APK and unit-test tasks completed; lintDebug failed on two missing includeSubdomains attributes",
+    "correction": "Explicit includeSubdomains=false on the two debug loopback domains; no test or lint suppression",
+    "result_at_followup_commit": "REQUIRES_NEW_CI_RUN"
+  },
+  "inventory_sha256_policy": "SHA-256 of canonical Git blobs: CRLF normalized to LF for text; binary wrapper JAR unchanged. Inventory excludes itself and all ignored build/private outputs."
 }
