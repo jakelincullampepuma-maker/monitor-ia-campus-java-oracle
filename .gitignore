@@ -19,6 +19,13 @@
 *.keystore
 *.p12
 *.pfx
+*.pkcs12
+*.sso
+*.p8
+*.pk8
+*.pkcs8
+*.der
+*.ppk
 *.pem
 *.key
 *.dmp
@@ -47,5 +54,8 @@ Thumbs.db
 *~
 .secrets/
 .credentials/
+.aws/
+.ssh/
+.campus-private/
 **/settings-security.xml
 **/gradle.properties.local

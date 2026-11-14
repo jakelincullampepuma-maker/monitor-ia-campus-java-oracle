@@ -1,6 +1,13 @@
-# Manual opt-in only. OracleConfiguration requires all three private environment variables.
-# ORACLE_JDBC_URL must use TCPS; configure truststore/wallet privately outside Git.
+# Manual opt-in only. OracleConfiguration reads private environment variables:
+# ORACLE_JDBC_URL, ORACLE_DB_USER, ORACLE_DB_PASSWORD,
+# ORACLE_TRUSTSTORE_PATH (absolute), ORACLE_TRUSTSTORE_PASSWORD,
+# ORACLE_TRUSTSTORE_TYPE (PKCS12 by default, or JKS). Certificates only, no keys.
+# ORACLE_JDBC_URL must use TCPS with an explicit port and no URL parameters.
+# Service: FREEPDB1. Use a dedicated runtime account, not MONITOR_IA_V2/SYS/SYSTEM.
+# Schema-qualified read queries target MONITOR_IA_V2; SQL is never auto-applied.
 spring:
   sql:
     init:
       mode: never
+# The default profile has no DataSource. No JPA/Flyway/Liquibase auto-migration.
+# Academic HTTP routes stay denied even when this profile is selected.

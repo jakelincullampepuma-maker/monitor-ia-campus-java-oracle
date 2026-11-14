@@ -10,7 +10,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.ApplicationContext;
+import org.springframework.test.context.ActiveProfiles;
+import pe.monitorcampus.application.CourseQueries;
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("preparation")
 class BackendBoundaryTest {
     @LocalServerPort int port;
     @Autowired ApplicationContext context;
@@ -22,8 +25,16 @@ class BackendBoundaryTest {
         assertTrue(response.body().contains("PREPARATION")); assertTrue(response.body().contains("\"modelsEnabled\":false"));
         assertFalse(response.body().contains("password"));
     }
-    @Test void academicApiIsNotAccidentallyExposed() throws Exception { assertEquals(401,get("/api/cursos").statusCode()); }
-    @Test void defaultStartupHasNoDatabase() { assertEquals(0,context.getBeansOfType(DataSource.class).size()); }
+    @Test void academicApiIsNotAccidentallyExposed() throws Exception {
+        for (String path : new String[]{"/api/cursos", "/api/v1/cursos", "/api/v1/usuarios", "/api/v1/estudiantes",
+            "/api/v1/profesores", "/api/v1/matriculas", "/api/v1/notas", "/api/v1/asistencias",
+            "/api/v1/auth/login", "/api/v1/biometria", "/api/v1/emoscan", "/api/v1/chatbot", "/api/v1/oracle"})
+            assertEquals(401, get(path).statusCode(), path);
+    }
+    @Test void defaultStartupHasNoDatabase() {
+        assertEquals(0,context.getBeansOfType(DataSource.class).size());
+        assertEquals(0,context.getBeansOfType(CourseQueries.class).size());
+    }
     @Test void noDefaultLoginOrMlBeans() throws Exception {
         assertEquals(401,get("/api/users/me").statusCode());
         assertEquals(401,get("/api/v1/models").statusCode());
