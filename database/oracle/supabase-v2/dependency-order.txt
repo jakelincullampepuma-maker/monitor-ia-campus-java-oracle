@@ -1,0 +1,42 @@
+Candidate parent-first order for a FUTURE approved data import.
+USUARIOS.CREADO_POR is self-referential: insert parent users first; cycles need a reviewed staged import.
+This is not an import script. No rows have been exported or loaded.
+
+alembic_version
+chatbot_proactive_worker
+cursos
+metricas_modelo
+usuarios
+auditoria
+campus_datasets
+campus_horarios
+campus_temas
+campus_transcripciones
+chat_historial
+chatbot_proactive_preferences
+consentimientos_emoscan_personal
+consentimientos_expresiones
+estudiantes
+evaluaciones
+profesores
+rostros
+sesiones_clase
+asignaciones_profesor
+asistencias
+campus_evaluacion_tema
+campus_examen_autorizacion
+campus_experimentos
+campus_expresiones_sinteticas
+campus_materiales
+chatbot_proactive_actions
+emoscan_historial
+matriculas
+notas
+predicciones
+campus_examen_consentimiento
+campus_model_versions
+campus_recomendacion_feedback
+chatbot_proactive_audit
+chatbot_proactive_notifications
+campus_incidencias
+campus_resultados_inferencia

@@ -1,0 +1,16 @@
+-- Read-only guard, also included by each DDL stage.
+WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
+WHENEVER OSERROR EXIT FAILURE ROLLBACK
+DECLARE
+BEGIN
+  IF SYS_CONTEXT('USERENV', 'SESSION_USER') <> 'MONITOR_IA_V2'
+     OR SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA') <> 'MONITOR_IA_V2'
+     OR SYS_CONTEXT('USERENV', 'CON_NAME') <> 'FREEPDB1' THEN
+    RAISE_APPLICATION_ERROR(-20001, 'Connect as MONITOR_IA_V2 / FREEPDB1 without changing CURRENT_SCHEMA');
+  END IF;
+  -- 26ai uses the 23.x database version family. Check marketing version manually.
+  IF DBMS_DB_VERSION.VERSION < 23 THEN
+    RAISE_APPLICATION_ERROR(-20002, 'This schema requires SQL BOOLEAN and JSON; target is Oracle 26ai');
+  END IF;
+END;
+/

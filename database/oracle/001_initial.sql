@@ -1,3 +1,11 @@
+-- RETIRED: incompatible 10-table prototype, retained for comparison only.
+-- Use supabase-v2/000_install.sql after reviewing README.md. F5 stops here.
+WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
+BEGIN
+  RAISE_APPLICATION_ERROR(-20090, 'Retired 10-table prototype. Read database/oracle/README.md');
+END;
+/
+-- HISTORICAL DDL BELOW. Do not select or execute individual statements.
 -- PROPUESTA MANUAL. Oracle 19c+; ejecutar SOLO en un esquema nuevo autorizado.
 -- NO ejecutada por Spring, Maven, CI básico ni arranque. Oracle DDL hace COMMIT implícito.
 CREATE TABLE usuarios (

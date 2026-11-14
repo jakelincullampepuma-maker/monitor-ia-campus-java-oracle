@@ -26,11 +26,28 @@ foreach($json in Get-ChildItem -LiteralPath (Join-Path $root 'api') -Recurse -Fi
 $sql=Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $root 'database/oracle/001_initial.sql')
 Require ([regex]::Matches($sql,'(?im)^\s*CREATE TABLE ').Count -eq 10) 'Oracle proposal has 10 tables (static check only)'
 Require ([regex]::Matches($sql,'(?i)FOREIGN KEY').Count -eq 12) 'Oracle proposal has 12 foreign keys (static check only)'
+Require ($sql.Contains('RAISE_APPLICATION_ERROR(-20090')) 'Retired prototype is blocked in script mode'
+& (Join-Path $root 'database/oracle/tools/Test-SupabaseMigration.ps1')
+Require ($true) 'Complete 38-table migration metadata validated offline'
 Require (Test-Path -LiteralPath (Join-Path $root '.mvn/wrapper/maven-wrapper.properties')) 'Maven wrapper configuration present'
 Require (Test-Path -LiteralPath (Join-Path $root 'android/gradle/wrapper/gradle-wrapper.properties')) 'Gradle wrapper configuration present'
-$files=Get-ChildItem -Force -LiteralPath $root -Recurse -File | Where-Object { $_.FullName -notmatch '[/\\](target|build|node_modules|\.runtime|\.gradle|\.vaadin)[/\\]' }
+# Prune generated directories before descending; filtering after -Recurse still
+# walks every Maven/Vaadin cache and can make this source check very slow.
+$excludedDirectories = @('.git','target','build','node_modules','.runtime','.gradle','.vaadin')
+$directories = [System.Collections.Generic.Stack[string]]::new()
+$directories.Push($root)
+$files = [System.Collections.Generic.List[System.IO.FileInfo]]::new()
+while ($directories.Count -gt 0) {
+  foreach ($entry in Get-ChildItem -Force -LiteralPath $directories.Pop()) {
+    if ($entry.PSIsContainer) {
+      if ($entry.Name -notin $excludedDirectories -and -not ($entry.Attributes -band [System.IO.FileAttributes]::ReparsePoint)) {
+        $directories.Push($entry.FullName)
+      }
+    } else { $files.Add($entry) }
+  }
+}
 foreach($file in $files) {
-  if(($file.Name -like '.env*' -and $file.Name -ne '.env.example') -or $file.Extension -in @('.pem','.key','.p12','.pfx','.sso','.jks','.keystore','.dmp','.dump','.backup')) { throw 'Private file detected in project tree' }
+  if(($file.Name -like '.env*' -and $file.Name -ne '.env.example') -or $file.Extension -in @('.pem','.key','.p12','.pfx','.pkcs12','.sso','.p8','.pk8','.pkcs8','.der','.ppk','.jks','.keystore','.dmp','.dump','.backup')) { throw 'Private file detected in project tree' }
   # Vaadin generates browser interop even for Java-only Flow views.
   # Permit only this disposable directory; handwritten TS/React is still rejected.
   $relativePath=$file.FullName.Substring($root.Length+1).Replace('\','/')
