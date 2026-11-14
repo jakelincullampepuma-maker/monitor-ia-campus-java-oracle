@@ -13,13 +13,13 @@ api/               OpenAPI 3.1, JSON Schema y ejemplos sin credenciales
 contracts/         DTO Java compartidos; bytecode 17 compatible con Android
 domain/            Reglas académicas independientes del framework
 application/       Casos de uso/puertos, registro de modelos pendientes
-oracle-adapter/    Configuración TCPS opt-in; sin conexión por defecto
+oracle-adapter/    TCPS opt-in y consulta interna de cursos; sin conexión por defecto
 backend/           Spring Boot 4.1.2, REST y seguridad cerrada por defecto
 web/               Vaadin Flow 25.3.5, aplicación Java separada
 ml/                Tribuo 4.3.2, separación temporal y candidatos inactivos
 dl/                DJL 0.40.0 API, sin motores nativos ni pesos descargados
 android/           Aplicación Java/Views, Gradle independiente
-database/oracle/   DDL inicial manual propuesto, no ejecutado
+database/oracle/   DDL completo de 38 tablas desde CSV; manual, no ejecutado
 docs/              Compatibilidad, coordinación, seguridad y plan de portado
 .github/           CI preparada, CODEOWNERS propuesto
 ```
@@ -87,16 +87,34 @@ HTTP solo debug y orígenes locales; release necesita un servidor HTTPS propio.
 
 Por defecto no se crea DataSource ni se ejecuta SQL. El perfil `oracle`
 requiere ORACLE_JDBC_URL, ORACLE_DB_USER y ORACLE_DB_PASSWORD suministrados por
-el operador, además de truststore/wallet privado y TCPS con verificación del
-servidor. No habilitarlo antes de crear/aprobar el entorno nuevo. La cuenta
-de ejecución será distinta de la dueña del esquema y sin DDL.
+el operador, además de ORACLE_TRUSTSTORE_PATH y ORACLE_TRUSTSTORE_PASSWORD.
+ORACLE_TRUSTSTORE_TYPE admite PKCS12 (predeterminado) o JKS. El truststore
+privado contiene certificados, sin claves, y se valida antes de abrir el pool.
+TCPS verifica cadena e identidad del servidor. La cuenta de aplicación será
+distinta de MONITOR_IA_V2/SYS/SYSTEM, sin DDL ni permisos de escritura.
 
 Solo después de aprobar y configurar esa base nueva, el operador podrá iniciar
 `mvnw.cmd -pl backend spring-boot:run -Dspring-boot.run.profiles=oracle` con las
-tres variables privadas ya definidas. El perfil intentará conectar; no ejecutará
-el esquema. No se habilita ni prueba ese perfil en esta entrega.
+variables privadas ya definidas. El perfil intentará conectar; no ejecutará
+el esquema. La conexión real sigue pendiente; la prueba preparada requiere
+el perfil Maven `oracle-readonly-it` y ORACLE_RUN_READ_ONLY_CHECKS=true.
 
-[Oracle](database/oracle/README.md) describe 10 tablas y 12 FK. Oracle hace
+Estado comunicado por el equipo el 2026-11-13: Jesús ya instaló Oracle 26ai
+Free y el esquema MONITOR_IA_V2 en FREEPDB1, con 38 tablas, 273 columnas,
+30 IDENTITY y cero registros. No repitas el instalador. Sigue los manuales
+actuales de [Jesús](MANUAL_CONEXION_JESUS.md) y
+[Jakelin](MANUAL_CONEXION_JAKELIN.md), y consulta el
+[estado académico y las pruebas locales](docs/PREPARACION_CONEXION_ORACLE.md).
+
+[Oracle](database/oracle/README.md) prepara las 38 tablas, 273 columnas y
+133 restricciones de los CSV anteriores (65 FK). El prototipo de 10 tablas
+se conserva como referencia y se bloquea al ejecutarlo como script; ambos
+modelos son incompatibles. El instalador requiere `MONITOR_IA_V2` vacío en
+`FREEPDB1` y se detiene si encuentra objetos. Consulta el
+[manual de Jesús](database/oracle/MANUAL_JESUS.md) y el
+[informe de integración Java](docs/ORACLE_26AI_INTEGRACION.md) para los cambios,
+pruebas y decisiones pendientes de aprobación. La consulta JDBC de cursos
+es interna; no habilita un endpoint académico ni autenticación. Oracle hace
 COMMIT implícito de DDL: el plan de reversión se basa en un esquema nuevo y
 respaldo/restauración, no en prometer ROLLBACK del DDL. Supabase usa PostgreSQL:
 el nuevo Oracle necesita su propia instalación/servicio; no transforma Supabase.

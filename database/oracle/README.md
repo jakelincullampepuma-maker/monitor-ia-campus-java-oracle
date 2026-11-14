@@ -1,31 +1,23 @@
-# Esquema Oracle propuesto — no desplegado
-10 tablas, 12 FK y restricciones de nota/estado. Oracle 19c+; no BOOLEAN SQL,
-ENUM PostgreSQL, JSONB ni sintaxis Alembic. IDs identity permiten importar IDs
-explícitos en una futura migración aprobada. En esta entrega no se importa nada.
+# Oracle 26ai: estructura completa de Supabase
 
-Este esquema inicial no reemplaza las 38 tablas anteriores. Carreras, ciclos,
-secciones, aulas, horarios, sesiones y otras familias aún requieren modelado.
-Aquí estudiante_id/profesor_id referencian usuarios.id; en el sistema anterior
-Estudiante.id/Profesor.id eran entidades distintas. No copiar esos IDs sin
-un mapeo explícito aprobado; decidir si conviene conservar perfiles separados
-antes de cualquier migración real. El DDL actual es una propuesta revisable.
+La estructura está en **[supabase-v2/000_install.sql](supabase-v2/000_install.sql)**: 38 tablas, 273 columnas y las 133 restricciones originales. El equipo confirmó el 2026-11-13 que Jesús ya ejecutó el instalador y su verificación en `MONITOR_IA_V2`/`FREEPDB1`, con 30 IDENTITY y cero registros. No repitas la instalación en ese destino. El agente no ha accedido a esa base ni ejecutado SQL remoto.
 
-Ejecutar solo manualmente, en un esquema nuevo y autorizado, tras respaldo y
-comprobación de la versión real de Oracle. No hay Flyway/Liquibase automático.
-Oracle DDL hace COMMIT implícito: ROLLBACK NO revierte CREATE TABLE. Preparar
-exportación/restauración y ensayo en una PDB desechable antes de aplicar nada.
-No se incluye un DROP automatizado. `tests/schema_readonly.sql` no valida por sí
-solo la sintaxis ni la ejecución del DDL; ambas pruebas Oracle siguen pendientes.
+Para continuar con cuenta de aplicación, permisos y TCPS: [Manual de conexión de Jesús](../../MANUAL_CONEXION_JESUS.md), [Manual de conexión de Jakelin](../../MANUAL_CONEXION_JAKELIN.md) y [estado Java/pruebas](../../docs/PREPARACION_CONEXION_ORACLE.md).
 
-La cuenta dueña del esquema no será la cuenta de ejecución. El template de
-grants es solo lectura; el login futuro necesitará permisos mínimos revisados
-para auditoría/bloqueo de cuenta antes de habilitarlo. No crear usuarios Oracle
-con contraseñas dentro de scripts. Sin grants a PUBLIC ni privilegios ANY/DBA.
-Las políticas RLS de Supabase NO existen aquí: autorización por fila en Spring
-y posible VPD Oracle requieren diseño, pruebas y aprobación específicos.
+- [Manual para Jesús](MANUAL_JESUS.md): inspección previa, SQL Developer F5, pasos y tratamiento de errores.
+- [Informe Java e incompatibilidades](../../docs/ORACLE_26AI_INTEGRACION.md): decisiones pendientes, implementación y pruebas reales.
+- [Manifiesto verificable](supabase-v2/manifest.json): cada columna/restricción, hashes de CSV, identidades, índices y dependencias.
+- [Fuentes](source/): copias de ambos CSV de metadatos, sin registros de negocio.
 
-Pendientes de lógica transaccional: roles de matriculados/asignados, suma de
-pesos, solapamiento de periodos y concurrencia optimista de notas. `version`
-prepara esa revisión; no significa que el control ya esté implementado.
-No se guardan fotografías, audio ni embeddings biométricos. Una alerta exige
-revisión humana y jamás representa una sanción automática o diagnóstico.
+`001_initial.sql` y `002_read_grants_template.sql` son referencias históricas del prototipo incompatible de 10 tablas. Se conservan para comparación y se bloquean al ejecutarlos como script. No selecciones ni ejecutes sus sentencias individuales y no combines modelos. El instalador nuevo se detiene ante cualquier objeto existente; no reemplaza tablas.
+
+Para regenerar y comprobar los archivos sin Oracle, desde la raíz:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File database/oracle/tools/Generate-SupabaseMigration.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File database/oracle/tools/Test-SupabaseMigration.ps1
+```
+
+Son herramientas PowerShell para los CSV concretos recibidos, con tipos y expresiones admitidos explícitamente. No son un traductor SQL general. Los documentos se tratan como datos. Revisa cambios de fuentes y el diff antes de regenerar una migración compartida.
+
+No hay Flyway/Liquibase ni Auto-DDL. El perfil base no crea DataSource; el perfil Oracle conserva TCPS y la separación de propietario y cuenta de aplicación. Crear tablas vacías biométricas o de modelos no activa captura, entrenamiento, inferencia ni tareas proactivas.
