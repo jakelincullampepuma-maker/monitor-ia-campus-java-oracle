@@ -29,6 +29,10 @@ Require ([regex]::Matches($sql,'(?i)FOREIGN KEY').Count -eq 12) 'Oracle proposal
 Require ($sql.Contains('RAISE_APPLICATION_ERROR(-20090')) 'Retired prototype is blocked in script mode'
 & (Join-Path $root 'database/oracle/tools/Test-SupabaseMigration.ps1')
 Require ($true) 'Complete 38-table migration metadata validated offline'
+& (Join-Path $root 'database/oracle/tools/Test-CourseReadSecurity.ps1')
+Require ($true) 'Restricted course view and grants validated offline'
+& (Join-Path $root 'database/oracle/tools/Test-PrivateAccessPolicy.ps1')
+Require ($true) 'Private Tailscale access template validated offline'
 Require (Test-Path -LiteralPath (Join-Path $root '.mvn/wrapper/maven-wrapper.properties')) 'Maven wrapper configuration present'
 Require (Test-Path -LiteralPath (Join-Path $root 'android/gradle/wrapper/gradle-wrapper.properties')) 'Gradle wrapper configuration present'
 # Prune generated directories before descending; filtering after -Recurse still

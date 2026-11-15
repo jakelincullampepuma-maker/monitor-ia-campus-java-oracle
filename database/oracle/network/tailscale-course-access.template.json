@@ -1,0 +1,31 @@
+{
+  "grants": [
+    {
+      "src": ["<IDENTIDAD_TAILSCALE_JAKELIN_PENDIENTE>"],
+      "dst": ["100.127.27.32"],
+      "ip": ["tcp:2484"]
+    }
+  ],
+  "tests": [
+    {
+      "src": "<IDENTIDAD_TAILSCALE_JAKELIN_PENDIENTE>",
+      "proto": "tcp",
+      "accept": ["100.127.27.32:2484"],
+      "deny": [
+        "100.127.27.32:22",
+        "100.127.27.32:80",
+        "100.127.27.32:443",
+        "100.127.27.32:445",
+        "100.127.27.32:1521",
+        "100.127.27.32:3389",
+        "100.127.27.32:8080",
+        "100.127.27.32:8082"
+      ]
+    },
+    {
+      "src": "<IDENTIDAD_TAILSCALE_JAKELIN_PENDIENTE>",
+      "proto": "udp",
+      "deny": ["100.127.27.32:2484"]
+    }
+  ]
+}
