@@ -106,6 +106,19 @@ actuales de [Jesús](MANUAL_CONEXION_JESUS.md) y
 [Jakelin](MANUAL_CONEXION_JAKELIN.md), y consulta el
 [estado académico y las pruebas locales](docs/PREPARACION_CONEXION_ORACLE.md).
 
+Actualización de seguridad del 2026-11-14: el JDBC usa V_USUARIOS_CURSOS,
+vista READ ONLY que expone solo ID/ROL/ESTADO. CAMPUS_APP recibirá SELECT
+únicamente sobre esa vista y cinco tablas académicas, sin acceso a USUARIOS.
+Los scripts opcionales comprueban cuenta, inventario y vista antes de conceder.
+WALLET_ROOT aún está vacío: consulta el [procedimiento TCPS con respaldo y CA](docs/ORACLE_TCPS_LABORATORIO.md).
+
+El Share de la máquina Oracle ya fue aceptado; el cliente Tailscale la reconoce
+Online y su FQDN resuelve a la IP privada prevista. Falta validar la política
+completa y preparar TCP/2484, todavía sin listener. La [guía de Share y mínimo privilegio](docs/TAILSCALE_ORACLE_COMPARTIDO.md)
+incluye la plantilla de Access controls, revisión de reglas amplias y restricción
+adicional del firewall por equipo. El login y el FQDN reales se conservan fuera
+de Git. Estas comprobaciones básicas no acreditan TCPS ni conexión JDBC.
+
 [Oracle](database/oracle/README.md) prepara las 38 tablas, 273 columnas y
 133 restricciones de los CSV anteriores (65 FK). El prototipo de 10 tablas
 se conserva como referencia y se bloquea al ejecutarlo como script; ambos

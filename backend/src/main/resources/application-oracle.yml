@@ -3,6 +3,8 @@
 # ORACLE_TRUSTSTORE_PATH (absolute), ORACLE_TRUSTSTORE_PASSWORD,
 # ORACLE_TRUSTSTORE_TYPE (PKCS12 by default, or JKS). Certificates only, no keys.
 # ORACLE_JDBC_URL must use TCPS with an explicit port and no URL parameters.
+# Private Tailscale plan: use the privately confirmed full server DNS, port 2484.
+# Sharing, firewall, CA/wallet and listener must be prepared before opting in.
 # Service: FREEPDB1. Use a dedicated runtime account, not MONITOR_IA_V2/SYS/SYSTEM.
 # Schema-qualified read queries target MONITOR_IA_V2; SQL is never auto-applied.
 spring:

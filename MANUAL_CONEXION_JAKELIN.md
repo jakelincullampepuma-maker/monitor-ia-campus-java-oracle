@@ -1,16 +1,22 @@
 # Conexión Oracle: Jakelin
 
-Actualizado: 2026-11-13. Trabaja desde la raíz de `monitor-ia-campus-java-oracle`, rama `i1/backend-oracle-integracion`. La base está instalada en el equipo de Jesús; todavía no se ha comprobado conexión desde esta computadora. No ejecutes el instalador ni scripts de concesión contra su base.
+Actualizado: 2026-11-14. Trabaja desde la raíz de `monitor-ia-campus-java-oracle`, rama `i1/backend-oracle-integracion`. Jesús confirma las 38 tablas/273 columnas/30 IDENTITY, pero CAMPUS_APP aún no existe y WALLET_ROOT está vacío. La cuenta, la vista restringida y TCPS deben prepararse antes de intentar el perfil Oracle. No ejecutes el instalador ni scripts de concesión contra su base.
 
 ## 1. Visual Studio Code y Java 21
 
-Abre la carpeta existente, sin crear otro proyecto. Si falta el soporte Java, instala **Extension Pack for Java** y espera la importación Maven. En la paleta (`Ctrl+Shift+P`), usa **Java: Configure Java Runtime** para confirmar el JDK del proyecto. Los secretos no van en `settings.json`, `launch.json`, `tasks.json` ni archivos del repositorio. [Configuración oficial de Java en VS Code](https://code.visualstudio.com/docs/java/java-project).
+Abre la carpeta existente, sin crear otro proyecto. Usa el soporte Java ya autorizado; si falta alguna extensión, solicita su habilitación al administrador antes de instalarla en el equipo corporativo. En la paleta (`Ctrl+Shift+P`), usa **Java: Configure Java Runtime** para confirmar el JDK del proyecto. Los secretos no van en `settings.json`, `launch.json`, `tasks.json` ni archivos del repositorio. [Configuración oficial de Java en VS Code](https://code.visualstudio.com/docs/java/java-project).
 
-En una terminal PowerShell integrada, configura solo el proceso actual. Sustituye la ruta por tu JDK 21 completo:
+En una terminal PowerShell integrada, configura solo el proceso actual. Actualmente JAVA_HOME señala al JDK 21, pero PATH resuelve primero Java 8. Comprueba el ejecutable por ruta antes de anteponerlo; si JAVA_HOME falta o apunta a otra versión, introduce la ruta del JDK 21 ya instalado. Son comandos de terminal: no necesitas habilitar scripts ni cambiar la política corporativa de ejecución.
 
 ```powershell
-$env:JAVA_HOME = 'C:\ruta\real\al\jdk-21'
-$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+$jdkCampus = $env:JAVA_HOME
+if (-not $jdkCampus -or -not (Test-Path (Join-Path $jdkCampus 'bin\java.exe'))) {
+    $jdkCampus = Read-Host 'Ruta completa del JDK 21 ya instalado'
+}
+& (Join-Path $jdkCampus 'bin\java.exe') -version
+# Continuar solo si muestra 21; de lo contrario corregir $jdkCampus.
+$env:JAVA_HOME = $jdkCampus
+$env:Path = (Join-Path $jdkCampus 'bin') + ';' + $env:Path
 java -version
 javac -version
 .\mvnw.cmd -version
@@ -19,26 +25,30 @@ git status --short
 .\mvnw.cmd -B -pl backend -am verify
 ```
 
-Esperado: Java/javac 21, Maven 3.9.16 y la rama indicada. Spring Boot se conserva en 4.1.2 y el driver existente en 23.26.4.0.0. `-pl backend -am` compila backend y sus dependencias sin construir ML, DL o Vaadin. Las pruebas ordinarias usan `preparation` y no conectan a Oracle. No cambies Java/PATH globales con `setx`. [Compatibilidad oficial de Spring Boot](https://docs.spring.io/spring-boot/system-requirements.html).
+Esperado: Java/javac 21, Maven 3.9.16 y la rama indicada. Cerrar la terminal descarta este cambio; no modifica Java 8 ni la instalación corporativa. Spring Boot se conserva en 4.1.2 y el driver existente en 23.26.4.0.0. `-pl backend -am` compila backend y sus dependencias sin construir ML, DL o Vaadin. Las pruebas ordinarias usan `preparation` y no conectan a Oracle. No cambies Java/PATH globales con `setx` ni SetEnvironmentVariable User/Machine. [Compatibilidad oficial de Spring Boot](https://docs.spring.io/spring-boot/system-requirements.html).
 
 ## 2. Confirmar los datos que entrega Jesús
 
-Necesitas una LAN/VPN privada operativa, DNS que corresponda al certificado, IP privada, puerto TCPS real, servicio `FREEPDB1`, cuenta `CAMPUS_APP` con seis permisos SELECT revisados y secreto privado. Jesús debe haber seguido [su manual](MANUAL_CONEXION_JESUS.md). No uses `MONITOR_IA_V2`, SYSTEM ni SYS como usuario del backend.
+**Share aceptado:** Tailscale reconoce a DESKTOP-V4ER0TT Online, con `100.127.27.32`, desde WS-JCULLAMPE `100.64.190.16`. Su FQDN completo ya fue recibido y resuelve a la IP esperada; consulta el valor privado en `.runtime/oracle-v2/oracle-endpoint.private.json`. No vuelvas a generar/aceptar otra invitación. TCP **2484** está previsto y cerrado según Jesús, sin listener TCPS operativo. En esta revisión se consultó solo el estado local de Tailscale y DNS: no se probó ningún puerto ni Oracle.
 
-Comprueba la ruta sin enviar credenciales:
+Sigue [la guía de mínimo privilegio](docs/TAILSCALE_ORACLE_COMPARTIDO.md) y verifica que el login aceptante y WS-JCULLAMPE correspondan a tu identidad GitHub confirmada. Jesús informa haber retirado el permiso general y separado su acceso administrativo, pero todavía falta validar el JSON completo con las pruebas. Un puerto cerrado sin listener no indica por sí solo un fallo de VPN; un estado Online tampoco acredita permisos TCP o TLS. No compartas el equipo corporativo ni habilites rutas, salida o accesos públicos.
+
+Necesitas Share autorizado, DNS que corresponda al SAN del certificado, TCPS operativo, FREEPDB1 y CAMPUS_APP con un secreto privado. Sus seis SELECT serán sobre **CURSOS, ESTUDIANTES, PROFESORES, MATRICULAS, ASIGNACIONES_PROFESOR y V_USUARIOS_CURSOS**. No debe tener acceso a la tabla USUARIOS. La vista solo expone ID/ROL/ESTADO y es WITH READ ONLY; la autorización por actor permanece en la consulta JDBC. Jesús debe completar [su manual](MANUAL_CONEXION_JESUS.md) y el [procedimiento de CA, respaldo y WALLET_ROOT](docs/ORACLE_TCPS_LABORATORIO.md), auditar y desbloquear la cuenta al final. No uses MONITOR_IA_V2, SYSTEM ni SYS en el backend.
+
+**No ejecutes aún este bloque.** Solo después de confirmar Share, controles, listener y ensayo acordado, comprueba la ruta sin enviar credenciales:
 
 ```powershell
-$dnsOracle = Read-Host 'DNS privado certificado de Oracle'
-$puertoTcps = [int](Read-Host 'Puerto TCPS confirmado por Jesus')
+$dnsOracle = Read-Host 'FQDN completo real de Tailscale copiado por Jesus, igual al SAN'
+$puertoTcps = 2484
 Resolve-DnsName $dnsOracle
 Test-NetConnection -ComputerName $dnsOracle -Port $puertoTcps
 ```
 
-La IP resuelta debe ser la privada acordada. `TcpTestSucceeded=True` comprueba el transporte de red: TCPS usa TCP por debajo. No demuestra que haya TLS válido ni login Oracle. Si falla, revisen VPN, DNS, listener y firewall; no abran 1521 al mundo ni desactiven TLS. No se necesita publicar el backend: seguirá en `127.0.0.1:8080` y tu Vaadin en su puerto configurado, actualmente 8082.
+La IP resuelta debe ser la privada acordada; si Tailscale remapea direcciones al compartir, detente y confirma el mapa. `TcpTestSucceeded=True` solo comprueba alcance de red. Tener Tailscale conectado no prueba Share ni autorización entre tailnets. Las reglas amplias de Access controls se acumulan: Jesús debe revisarlas. El firewall de Jesús limitará además el origen a `100.64.190.16`, destino local `100.127.27.32`, TCP/2484 e interfaz/perfil reales. Un Share al usuario puede admitir otros dispositivos de esa identidad; el firewall es la restricción adicional por equipo. No hay WAN/port forwarding ni cambios en redes corporativas. No necesitas abrir un puerto entrante en tu PC para iniciar JDBC. No se publica el backend: seguirá en 127.0.0.1:8080 y Vaadin en su puerto actual.
 
 ## 3. Crear un truststore fuera de Git
 
-Recibe solo los certificados **públicos** de la CA. Verifica su huella SHA-256 con Jesús por un segundo canal antes de confiar en ellos. No recibas claves privadas ni el wallet del servidor.
+Recibe solo los certificados **públicos** de la CA institucional o privada del laboratorio acordado. Verifica su huella SHA-256 con Jesús por un segundo canal antes de confiar en ellos. No recibas la clave privada de CA/servidor, cwallet.sso ni ewallet.p12. La CA del laboratorio se limita al truststore de esta aplicación, sin instalarla globalmente en Windows o Java.
 
 Este ejemplo crea una carpeta privada fuera del repositorio y un truststore PKCS12 de certificados; `keytool` solicitará la contraseña sin incluirla en el comando:
 
@@ -93,9 +103,9 @@ No confundas el perfil **Maven** `oracle-readonly-it` con el perfil **Spring** `
 Las cuatro pruebas de `OracleReadOnlyIT` comprueban:
 
 1. JDBC real, producto Oracle, PDB FREEPDB1, usuario/esquema de aplicación, protocolo `tcps`, TLS 1.2/1.3 y zona horaria.
-2. Solo CREATE SESSION sin ADMIN OPTION, ausencia de roles/objetos propios/privilegios de esquema o columna, seis SELECT directos sin GRANT OPTION y lectura autorizada de esas seis tablas sin recuperar filas.
+2. Solo CREATE SESSION sin ADMIN OPTION; ausencia de roles/objetos propios/privilegios de esquema o columna; SELECT sin GRANT OPTION sobre cinco tablas y la vista; forma exacta ID/ROL/ESTADO, READ_ONLY=Y y rechazo de PASSWORD_HASH en la vista con ORA-00904. No intenta escrituras para probar READ ONLY.
 3. Consulta limitada de cursos: lista Java vacía en la base actualmente vacía; dentro de una transacción `READ ONLY` que termina con rollback. No inventa una identidad académica ni sustituye la autorización del puerto `CourseQueries`.
-4. SELECT denegado sobre las otras 32 tablas de MONITOR_IA_V2 y sobre SYS.USER$, sin recuperar datos. Solo acepta ORA-00942/01031, no fallos de red como evidencia de denegación.
+4. SELECT denegado sobre las otras **33 tablas**, incluida USUARIOS, y sobre SYS.USER$, sin recuperar datos. Solo acepta ORA-00942/01031, no fallos de red como evidencia de denegación.
 
 Éxito real: en `backend/target/failsafe-reports/pe.monitorcampus.backend.OracleReadOnlyIT.txt`, **Tests run: 4, Failures: 0, Errors: 0, Skipped: 0** y BUILD SUCCESS. Si aparecen `Skipped: 4`, no hubo prueba real. Si más adelante ya hay cursos, el ensayo de base vacía fallará intencionalmente: revisa su precondición, nunca borres datos para hacerlo pasar. Los informes quedan en `target/`, ignorado por Git; no publiques trazas de errores con detalles privados.
 
@@ -135,7 +145,7 @@ Remove-Variable secretoDb,secretoTruststore -ErrorAction SilentlyContinue
 | Error de nombre/DN | DNS de URL igual al SAN del servidor; no desactivar DN matching |
 | ORA-12514 | FREEPDB1 abierta y registrada en el listener correcto |
 | ORA-01017 / ORA-28000 | Secreto o cuenta local en esa PDB; coordinar con Jesús y evitar intentos repetidos |
-| ORA-00942 al leer cursos | Propietario, objeto y concesión SELECT en FREEPDB1; no conceder DBA/ANY TABLE |
+| ORA-00942 al leer cursos | Propietario, cinco tablas, vista restringida y sus seis concesiones en FREEPDB1; no conceder SELECT sobre USUARIOS ni DBA/ANY TABLE |
 | Permisos adicionales o prueba negativa exitosa | Detener el ensayo y revisar concesiones con el DBA |
 
 Revisa [el estado de módulos y las pruebas de esta entrega](docs/PREPARACION_CONEXION_ORACLE.md) antes de continuar con funcionalidades académicas.
