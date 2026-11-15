@@ -1,13 +1,15 @@
--- OPTIONAL. Not invoked by the installer. Review the report and provision CAMPUS_APP privately.
--- Grants only for the existing internal CourseQueries port. No authentication endpoint enabled.
+-- OPTIONAL. CAMPUS_APP must already exist; run as MONITOR_IA_V2 / FREEPDB1.
+-- Five academic tables plus one restricted view. No access to the USUARIOS table.
+-- Never included by 000_install.sql. Repeating grants is safe only after guards pass.
 WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 WHENEVER OSERROR EXIT FAILURE ROLLBACK
-@@001_assert_target.sql
-GRANT SELECT ON "MONITOR_IA_V2"."USUARIOS" TO CAMPUS_APP;
+SET DEFINE OFF
+@@047_assert_course_actor_view.sql
+GRANT SELECT ON "MONITOR_IA_V2"."V_USUARIOS_CURSOS" TO CAMPUS_APP;
 GRANT SELECT ON "MONITOR_IA_V2"."CURSOS" TO CAMPUS_APP;
 GRANT SELECT ON "MONITOR_IA_V2"."ESTUDIANTES" TO CAMPUS_APP;
 GRANT SELECT ON "MONITOR_IA_V2"."PROFESORES" TO CAMPUS_APP;
 GRANT SELECT ON "MONITOR_IA_V2"."MATRICULAS" TO CAMPUS_APP;
 GRANT SELECT ON "MONITOR_IA_V2"."ASIGNACIONES_PROFESOR" TO CAMPUS_APP;
--- USUARIOS contains password_hash and security fields. Review narrower views/column access
--- before production; SQL object grants do not implement row-level authorization.
+-- These object grants do not implement row-level authorization or authentication.
+@@055_verify_course_read_access.sql

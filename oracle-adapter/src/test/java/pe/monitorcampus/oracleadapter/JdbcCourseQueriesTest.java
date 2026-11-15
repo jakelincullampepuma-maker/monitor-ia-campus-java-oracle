@@ -8,6 +8,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.regex.Pattern;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 
@@ -65,6 +67,18 @@ class JdbcCourseQueriesTest {
             assertTrue(fixture.sql.contains("u.ROL = '" + role + "'"));
         assertFalse(fixture.sql.toLowerCase().contains("password_hash"));
         assertFalse(fixture.sql.contains("SELECT *"));
+    }
+
+    @Test void courseLookupRequiresOnlyFiveAcademicTablesAndTheRestrictedActorView() {
+        var fixture = new JdbcDouble();
+        new JdbcCourseQueries(fixture.dataSource()).visibleTo(8);
+        var objects = Pattern.compile("MONITOR_IA_V2\\.([A-Z_]+)").matcher(fixture.sql)
+            .results().map(match -> match.group(1)).collect(java.util.stream.Collectors.toSet());
+        assertEquals(Set.of("CURSOS", "V_USUARIOS_CURSOS", "ESTUDIANTES", "PROFESORES",
+            "MATRICULAS", "ASIGNACIONES_PROFESOR"), objects);
+        assertFalse(objects.contains("USUARIOS"));
+        assertTrue(fixture.sql.contains("u.ID = ? AND u.ESTADO = 'activo'"));
+        assertEquals(List.of(8L), fixture.parameters);
     }
 
     private static final class JdbcDouble {

@@ -13,7 +13,7 @@ public final class JdbcCourseQueries implements CourseQueries {
         SELECT c.ID, c.CODIGO, c.NOMBRE, c.ACTIVO
         FROM MONITOR_IA_V2.CURSOS c
         WHERE EXISTS (
-            SELECT 1 FROM MONITOR_IA_V2.USUARIOS u
+            SELECT 1 FROM MONITOR_IA_V2.V_USUARIOS_CURSOS u
             WHERE u.ID = :actorUserId AND u.ESTADO = 'activo'
               AND (
                 u.ROL = 'admin'
