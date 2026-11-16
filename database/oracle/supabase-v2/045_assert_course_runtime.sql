@@ -18,15 +18,20 @@ BEGIN
   SELECT COUNT(*) INTO n FROM user_tab_identity_cols;
   IF n <> 30 THEN RAISE_APPLICATION_ERROR(-20033, 'Expected the existing 30 IDENTITY columns'); END IF;
   SELECT COUNT(*) INTO n FROM user_tab_columns
-    WHERE table_name = 'USUARIOS' AND column_name IN ('ID', 'ROL', 'ESTADO');
-  IF n <> 3 THEN RAISE_APPLICATION_ERROR(-20034, 'Missing required actor columns'); END IF;
+    WHERE (table_name = 'USUARIOS' AND column_name IN ('ID', 'ROL', 'ESTADO'))
+       OR (table_name IN ('ESTUDIANTES', 'PROFESORES') AND column_name IN ('ID', 'USUARIO_ID'))
+       OR (table_name = 'CURSOS' AND column_name IN ('ID', 'CODIGO', 'NOMBRE', 'ACTIVO'))
+       OR (table_name = 'MATRICULAS' AND column_name IN ('ESTUDIANTE_ID', 'CURSO_ID'))
+       OR (table_name = 'ASIGNACIONES_PROFESOR' AND column_name IN ('PROFESOR_ID', 'CURSO_ID'));
+  IF n <> 15 THEN RAISE_APPLICATION_ERROR(-20034, 'Missing required columns for the six restricted views'); END IF;
   SELECT COUNT(*) INTO n FROM user_tab_privs_made
     WHERE grantee = 'PUBLIC'
        OR (grantee = 'CAMPUS_APP' AND
          (privilege <> 'SELECT' OR grantable <> 'NO' OR table_name NOT IN
-           ('CURSOS', 'ESTUDIANTES', 'PROFESORES', 'MATRICULAS', 'ASIGNACIONES_PROFESOR', 'V_USUARIOS_CURSOS')));
+           ('V_CURSOS_LECTURA', 'V_MATRICULAS_CURSOS', 'V_ASIGNACIONES_CURSOS',
+            'V_USUARIOS_CURSOS', 'V_ESTUDIANTES_CURSOS', 'V_PROFESORES_CURSOS')));
   IF n <> 0 THEN
-    RAISE_APPLICATION_ERROR(-20035, 'Unexpected owner grants, including USUARIOS/PUBLIC; stop for DBA review. No automatic REVOKE');
+    RAISE_APPLICATION_ERROR(-20035, 'Unexpected grants, including any base table or PUBLIC; DBA review required. No automatic REVOKE');
   END IF;
   SELECT COUNT(*) INTO n FROM user_col_privs_made WHERE grantee IN ('CAMPUS_APP', 'PUBLIC');
   IF n <> 0 THEN RAISE_APPLICATION_ERROR(-20036, 'Unexpected column grants; stop for DBA review'); END IF;

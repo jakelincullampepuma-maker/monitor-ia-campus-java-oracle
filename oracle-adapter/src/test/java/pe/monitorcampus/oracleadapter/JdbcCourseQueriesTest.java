@@ -69,14 +69,15 @@ class JdbcCourseQueriesTest {
         assertFalse(fixture.sql.contains("SELECT *"));
     }
 
-    @Test void courseLookupRequiresOnlyFiveAcademicTablesAndTheRestrictedActorView() {
+    @Test void courseLookupRequiresOnlySixRestrictedViewsAndNoBaseTableAccess() {
         var fixture = new JdbcDouble();
         new JdbcCourseQueries(fixture.dataSource()).visibleTo(8);
         var objects = Pattern.compile("MONITOR_IA_V2\\.([A-Z_]+)").matcher(fixture.sql)
             .results().map(match -> match.group(1)).collect(java.util.stream.Collectors.toSet());
-        assertEquals(Set.of("CURSOS", "V_USUARIOS_CURSOS", "ESTUDIANTES", "PROFESORES",
-            "MATRICULAS", "ASIGNACIONES_PROFESOR"), objects);
-        assertFalse(objects.contains("USUARIOS"));
+        assertEquals(Set.of("V_CURSOS_LECTURA", "V_USUARIOS_CURSOS", "V_ESTUDIANTES_CURSOS", "V_PROFESORES_CURSOS",
+            "V_MATRICULAS_CURSOS", "V_ASIGNACIONES_CURSOS"), objects);
+        for (String base : List.of("USUARIOS", "ESTUDIANTES", "PROFESORES", "CURSOS", "MATRICULAS", "ASIGNACIONES_PROFESOR"))
+            assertFalse(objects.contains(base), "No direct access to " + base);
         assertTrue(fixture.sql.contains("u.ID = ? AND u.ESTADO = 'activo'"));
         assertEquals(List.of(8L), fixture.parameters);
     }

@@ -11,20 +11,20 @@ import pe.monitorcampus.application.CourseQueries;
 public final class JdbcCourseQueries implements CourseQueries {
     static final String VISIBLE_COURSES = """
         SELECT c.ID, c.CODIGO, c.NOMBRE, c.ACTIVO
-        FROM MONITOR_IA_V2.CURSOS c
+        FROM MONITOR_IA_V2.V_CURSOS_LECTURA c
         WHERE EXISTS (
             SELECT 1 FROM MONITOR_IA_V2.V_USUARIOS_CURSOS u
             WHERE u.ID = :actorUserId AND u.ESTADO = 'activo'
               AND (
                 u.ROL = 'admin'
                 OR (u.ROL = 'estudiante' AND EXISTS (
-                    SELECT 1 FROM MONITOR_IA_V2.ESTUDIANTES e
-                    JOIN MONITOR_IA_V2.MATRICULAS m ON m.ESTUDIANTE_ID = e.ID
+                    SELECT 1 FROM MONITOR_IA_V2.V_ESTUDIANTES_CURSOS e
+                    JOIN MONITOR_IA_V2.V_MATRICULAS_CURSOS m ON m.ESTUDIANTE_ID = e.ID
                     WHERE e.USUARIO_ID = u.ID AND m.CURSO_ID = c.ID
                 ))
                 OR (u.ROL = 'profesor' AND EXISTS (
-                    SELECT 1 FROM MONITOR_IA_V2.PROFESORES p
-                    JOIN MONITOR_IA_V2.ASIGNACIONES_PROFESOR a ON a.PROFESOR_ID = p.ID
+                    SELECT 1 FROM MONITOR_IA_V2.V_PROFESORES_CURSOS p
+                    JOIN MONITOR_IA_V2.V_ASIGNACIONES_CURSOS a ON a.PROFESOR_ID = p.ID
                     WHERE p.USUARIO_ID = u.ID AND a.CURSO_ID = c.ID
                 ))
               )

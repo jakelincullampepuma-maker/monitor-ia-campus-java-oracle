@@ -9,9 +9,10 @@ DECLARE
 BEGIN
   SELECT COUNT(*) INTO n FROM user_tab_privs_made WHERE grantee = 'CAMPUS_APP'
     AND privilege = 'SELECT' AND grantable = 'NO' AND table_name IN
-      ('CURSOS', 'ESTUDIANTES', 'PROFESORES', 'MATRICULAS', 'ASIGNACIONES_PROFESOR', 'V_USUARIOS_CURSOS');
-  IF n <> 6 THEN RAISE_APPLICATION_ERROR(-20044, 'Expected exactly five table SELECT grants and one view SELECT grant'); END IF;
-  DBMS_OUTPUT.PUT_LINE('Owner grants verified: five tables / one restricted read-only view. DBA and application checks still required.');
+      ('V_CURSOS_LECTURA', 'V_MATRICULAS_CURSOS', 'V_ASIGNACIONES_CURSOS',
+       'V_USUARIOS_CURSOS', 'V_ESTUDIANTES_CURSOS', 'V_PROFESORES_CURSOS');
+  IF n <> 6 THEN RAISE_APPLICATION_ERROR(-20044, 'Expected exactly six view SELECT grants and no base-table grants'); END IF;
+  DBMS_OUTPUT.PUT_LINE('Owner grants verified: six restricted read-only views, no base tables. DBA and application checks still required.');
 END;
 /
 SELECT table_name, privilege, grantable FROM user_tab_privs_made

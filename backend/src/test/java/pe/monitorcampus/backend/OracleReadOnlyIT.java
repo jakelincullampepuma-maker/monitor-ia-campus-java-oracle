@@ -23,7 +23,8 @@ import pe.monitorcampus.application.CourseQueries;
 @EnabledIfEnvironmentVariable(named = "ORACLE_RUN_READ_ONLY_CHECKS", matches = "true")
 class OracleReadOnlyIT {
     private static final Set<String> ALLOWED = Set.of(
-        "V_USUARIOS_CURSOS", "CURSOS", "ESTUDIANTES", "PROFESORES", "MATRICULAS", "ASIGNACIONES_PROFESOR");
+        "V_USUARIOS_CURSOS", "V_ESTUDIANTES_CURSOS", "V_PROFESORES_CURSOS",
+        "V_CURSOS_LECTURA", "V_MATRICULAS_CURSOS", "V_ASIGNACIONES_CURSOS");
     private static final List<String> DENIED = List.of(
         "ALEMBIC_VERSION", "ASISTENCIAS", "AUDITORIA", "CAMPUS_DATASETS", "CAMPUS_EVALUACION_TEMA",
         "CAMPUS_EXAMEN_AUTORIZACION", "CAMPUS_EXAMEN_CONSENTIMIENTO", "CAMPUS_EXPERIMENTOS",
@@ -32,7 +33,8 @@ class OracleReadOnlyIT {
         "CAMPUS_TEMAS", "CAMPUS_TRANSCRIPCIONES", "CHAT_HISTORIAL", "CHATBOT_PROACTIVE_ACTIONS",
         "CHATBOT_PROACTIVE_AUDIT", "CHATBOT_PROACTIVE_NOTIFICATIONS", "CHATBOT_PROACTIVE_PREFERENCES",
         "CHATBOT_PROACTIVE_WORKER", "CONSENTIMIENTOS_EMOSCAN_PERSONAL", "CONSENTIMIENTOS_EXPRESIONES",
-        "EMOSCAN_HISTORIAL", "EVALUACIONES", "METRICAS_MODELO", "NOTAS", "PREDICCIONES", "ROSTROS", "SESIONES_CLASE", "USUARIOS");
+        "EMOSCAN_HISTORIAL", "EVALUACIONES", "METRICAS_MODELO", "NOTAS", "PREDICCIONES", "ROSTROS", "SESIONES_CLASE",
+        "USUARIOS", "ESTUDIANTES", "PROFESORES", "CURSOS", "MATRICULAS", "ASIGNACIONES_PROFESOR");
 
     @Autowired DataSource dataSource;
 
@@ -81,7 +83,7 @@ class OracleReadOnlyIT {
             assertEquals(ALLOWED, actual);
             // USER_TAB_PRIVS_RECD excludes column grants; check those separately.
             assertTrue(strings(connection, "SELECT TABLE_NAME FROM USER_COL_PRIVS_RECD").isEmpty());
-            assertCourseActorViewIsRestricted(connection);
+            assertCourseViewsAreRestricted(connection);
             for (String table : ALLOWED) {
                 try (var statement = connection.createStatement()) {
                     statement.setQueryTimeout(10);
@@ -104,7 +106,7 @@ class OracleReadOnlyIT {
                 }
                 var courses = new ArrayList<CourseQueries.Course>();
                 try (var statement = connection.prepareStatement("""
-                    SELECT ID, CODIGO, NOMBRE, ACTIVO FROM MONITOR_IA_V2.CURSOS ORDER BY ID FETCH FIRST 1 ROWS ONLY
+                    SELECT ID, CODIGO, NOMBRE, ACTIVO FROM MONITOR_IA_V2.V_CURSOS_LECTURA ORDER BY ID FETCH FIRST 1 ROWS ONLY
                     """)) {
                     statement.setQueryTimeout(10);
                     try (var rs = statement.executeQuery()) {
@@ -133,32 +135,59 @@ class OracleReadOnlyIT {
         return values;
     }
 
-    private static void assertCourseActorViewIsRestricted(Connection connection) throws SQLException {
-        try (var statement = connection.createStatement()) {
+    private static void assertCourseViewsAreRestricted(Connection connection) throws SQLException {
+        assertRestrictedView(connection, "V_USUARIOS_CURSOS", List.of("ID", "ROL", "ESTADO"), List.of("PASSWORD_HASH"));
+        assertRestrictedView(connection, "V_ESTUDIANTES_CURSOS", List.of("ID", "USUARIO_ID"),
+            List.of("CODIGO", "CARRERA", "CICLO", "TELEFONO"));
+        assertRestrictedView(connection, "V_PROFESORES_CURSOS", List.of("ID", "USUARIO_ID"),
+            List.of("ESPECIALIDAD", "TELEFONO"));
+        assertRestrictedView(connection, "V_CURSOS_LECTURA", List.of("ID", "CODIGO", "NOMBRE", "ACTIVO"),
+            List.of("DESCRIPCION", "PERIODO", "CREADO_EN"));
+        assertRestrictedView(connection, "V_MATRICULAS_CURSOS", List.of("ESTUDIANTE_ID", "CURSO_ID"),
+            List.of("ID", "MATRICULADO_POR", "MATRICULADO_EN"));
+        assertRestrictedView(connection, "V_ASIGNACIONES_CURSOS", List.of("PROFESOR_ID", "CURSO_ID"),
+            List.of("ID", "ASIGNADO_POR", "ASIGNADO_EN"));
+    }
+
+    private static void assertRestrictedView(Connection connection, String view,
+        List<String> expectedColumns, List<String> forbiddenColumns) throws SQLException {
+        // Names come only from fixed constants above, never a request or environment value.
+        try (var statement = connection.prepareStatement("""
+            SELECT COLUMN_NAME FROM ALL_TAB_COLUMNS
+            WHERE OWNER = 'MONITOR_IA_V2' AND TABLE_NAME = ? ORDER BY COLUMN_ID
+            """)) {
             statement.setQueryTimeout(10);
-            try (var rs = statement.executeQuery("""
-                SELECT COLUMN_NAME FROM ALL_TAB_COLUMNS
-                WHERE OWNER = 'MONITOR_IA_V2' AND TABLE_NAME = 'V_USUARIOS_CURSOS' ORDER BY COLUMN_ID
-                """)) {
+            statement.setString(1, view);
+            try (var rs = statement.executeQuery()) {
                 var columns = new ArrayList<String>();
                 while (rs.next()) columns.add(rs.getString(1));
-                assertEquals(List.of("ID", "ROL", "ESTADO"), columns);
+                assertEquals(expectedColumns, columns, view);
             }
-            try (var rs = statement.executeQuery("""
-                SELECT READ_ONLY FROM ALL_VIEWS
-                WHERE OWNER = 'MONITOR_IA_V2' AND VIEW_NAME = 'V_USUARIOS_CURSOS'
-                """)) {
+        }
+        try (var statement = connection.prepareStatement("""
+            SELECT v.READ_ONLY, o.STATUS FROM ALL_VIEWS v JOIN ALL_OBJECTS o
+              ON o.OWNER = v.OWNER AND o.OBJECT_NAME = v.VIEW_NAME AND o.OBJECT_TYPE = 'VIEW'
+            WHERE v.OWNER = 'MONITOR_IA_V2' AND v.VIEW_NAME = ?
+            """)) {
+            statement.setQueryTimeout(10);
+            statement.setString(1, view);
+            try (var rs = statement.executeQuery()) {
                 assertTrue(rs.next(), "The restricted view must exist and be accessible");
                 assertEquals("Y", rs.getString(1));
+                assertEquals("VALID", rs.getString(2));
                 assertFalse(rs.next());
             }
-            var error = assertThrows(SQLException.class, () -> {
-                try (var rs = statement.executeQuery(
-                    "SELECT PASSWORD_HASH FROM MONITOR_IA_V2.V_USUARIOS_CURSOS WHERE 1 = 0")) {
-                    assertFalse(rs.next());
-                }
-            });
-            assertEquals(904, error.getErrorCode(), "Sensitive column must not exist in the view (ORA-00904)");
+        }
+        try (var statement = connection.createStatement()) {
+            statement.setQueryTimeout(10);
+            for (String column : forbiddenColumns) {
+                var error = assertThrows(SQLException.class, () -> {
+                    try (var rs = statement.executeQuery("SELECT " + column + " FROM MONITOR_IA_V2." + view + " WHERE 1 = 0")) {
+                        assertFalse(rs.next());
+                    }
+                });
+                assertEquals(904, error.getErrorCode(), "Column must not exist in " + view + " (ORA-00904)");
+            }
         }
     }
 
