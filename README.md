@@ -106,10 +106,13 @@ actuales de [Jesús](MANUAL_CONEXION_JESUS.md) y
 [Jakelin](MANUAL_CONEXION_JAKELIN.md), y consulta el
 [estado académico y las pruebas locales](docs/PREPARACION_CONEXION_ORACLE.md).
 
-Actualización de seguridad del 2026-11-14: el JDBC usa V_USUARIOS_CURSOS,
-vista READ ONLY que expone solo ID/ROL/ESTADO. CAMPUS_APP recibirá SELECT
-únicamente sobre esa vista y cinco tablas académicas, sin acceso a USUARIOS.
-Los scripts opcionales comprueban cuenta, inventario y vista antes de conceder.
+Actualización de seguridad del 2026-11-16: el JDBC usa seis vistas READ ONLY:
+V_USUARIOS_CURSOS (ID/ROL/ESTADO), V_ESTUDIANTES_CURSOS y V_PROFESORES_CURSOS
+(ID/USUARIO_ID), V_CURSOS_LECTURA (ID/CODIGO/NOMBRE/ACTIVO), V_MATRICULAS_CURSOS
+(ESTUDIANTE_ID/CURSO_ID) y V_ASIGNACIONES_CURSOS (PROFESOR_ID/CURSO_ID).
+CAMPUS_APP recibirá seis SELECT exclusivamente sobre esas vistas, sin lectura
+directa de ninguna tabla base. Consulta el [alcance y los controles pendientes](docs/PREPARACION_CONEXION_ORACLE.md#alcance-de-las-seis-vistas).
+Los scripts opcionales comprueban cuenta, inventario y seis vistas antes de conceder.
 WALLET_ROOT aún está vacío: consulta el [procedimiento TCPS con respaldo y CA](docs/ORACLE_TCPS_LABORATORIO.md).
 
 El Share de la máquina Oracle ya fue aceptado; el cliente Tailscale la reconoce
@@ -117,7 +120,10 @@ Online y su FQDN resuelve a la IP privada prevista. Falta validar la política
 completa y preparar TCP/2484, todavía sin listener. La [guía de Share y mínimo privilegio](docs/TAILSCALE_ORACLE_COMPARTIDO.md)
 incluye la plantilla de Access controls, revisión de reglas amplias y restricción
 adicional del firewall por equipo. El login y el FQDN reales se conservan fuera
-de Git. Estas comprobaciones básicas no acreditan TCPS ni conexión JDBC.
+de Git. Estas comprobaciones básicas no acreditan TCPS ni conexión JDBC. Jesús informa
+pruebas guardadas sin protocolo explícito: faltan los resultados TCP/UDP corregidos
+y la revisión de permisos efectivos. CREATE VIEW para el propietario sigue pendiente
+de concesión específica del DBA tras revisión y respaldo.
 
 [Oracle](database/oracle/README.md) prepara las 38 tablas, 273 columnas y
 133 restricciones de los CSV anteriores (65 FK). El prototipo de 10 tablas

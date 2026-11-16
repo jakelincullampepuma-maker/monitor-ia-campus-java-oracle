@@ -11,6 +11,8 @@ El cliente local está en Running, reconoce a DESKTOP-V4ER0TT Online con la IP e
 
 **Estado de la política informado por Jesús:** retiró la regla general y conserva dos reglas: Jakelin hacia el servidor Oracle solo por `tcp:2484`, y administración de todos los puertos desde su propia identidad. La identidad GitHub de Jakelin fue suministrada por el equipo y se mantiene en la copia local privada de las pruebas, no en la plantilla versionada. La política completa, el selector exacto de Jesús y el destino de su regla administrativa **no han sido inspeccionados**. La estructura es adecuada en principio si esos son los permisos efectivos y los orígenes no se solapan; no se declara validada. TCP/2484 sigue cerrado según Jesús y el listener TCPS no está operativo.
 
+**Revisión del 2026-11-16:** Jesús informa haber guardado pruebas para Jakelin, pero la captura descrita no especifica protocolo. No se ha recibido el resultado de las pruebas corregidas TCP/UDP ni revisado la política completa y sus permisos efectivos. El estado sigue pendiente de validación; Online/DNS no prueba aislamiento. Oracle pasará a seis vistas restringidas, sin SELECT directo sobre tablas base; CREATE VIEW para el propietario sigue pendiente de concesión del DBA tras revisión y respaldo.
+
 ## 1. Identificadores que deben confirmarse en privado
 
 - **Identidad Tailscale de Jakelin:** recibida del equipo; confirmar que sea el mismo login que acepte el Share y al que pertenezca WS-JCULLAMPE. No se infiere del usuario de Windows, de un correo de contacto ni del nombre del equipo. El formato `usuario@github` es un selector admitido cuando la sesión Tailscale usa GitHub; no se transforma en un correo `@github.com`. [Selectores oficiales](https://tailscale.com/docs/reference/targets-and-selectors).
@@ -43,14 +45,36 @@ El destino usa la dirección del equipo Oracle en la tailnet de Jesús. Se autor
 
 La plantilla añade pruebas TCP que aceptan 2484 y rechazan 22, 80, 443, 445, 1521, 3389, 8080 y 8082, además de rechazar UDP/2484. Son muestras de regresión, no una prueba exhaustiva de todos los puertos o destinos. El editor de Tailscale debe validar las pruebas contra la **política completa** y la identidad real; nuestras comprobaciones locales solo analizan JSON e intención. Las pruebas de política no contactan Oracle ni necesitan un listener. [Pruebas de la política](https://tailscale.com/docs/reference/syntax/policy-file#tests).
 
-Para esta revisión se prepara `.runtime/oracle-v2/tailscale-tests-jakelin.private.json`, ignorado por Git, con solo la sección `tests` y el login recibido. Jesús copia sus entradas dentro del array `tests` existente de Access controls, sin sustituir sus reglas ni duplicar la clave. Si regenera esa copia desde la plantilla, debe reemplazar el marcador por el login exacto confirmado. No publiques identidades, invitaciones ni exportaciones completas de su política.
+La plantilla ya tiene protocolos explícitos y negativas TCP adicionales. La corrección solicitada para la captura se prepara en `.runtime/oracle-v2/tailscale-tests-jakelin-protocolos.private.json`, ignorado por Git, con solo `tests` y el login recibido. Conserva la copia privada anterior. Este es el fragmento equivalente con marcador; reemplázalo solo en la copia privada o en la consola:
+
+```json
+{
+  "tests": [
+    {
+      "src": "<IDENTIDAD_TAILSCALE_JAKELIN_PENDIENTE>",
+      "proto": "tcp",
+      "accept": ["100.127.27.32:2484"],
+      "deny": ["100.127.27.32:1521", "100.127.27.32:22", "100.127.27.32:445", "100.127.27.32:3389"]
+    },
+    {
+      "src": "<IDENTIDAD_TAILSCALE_JAKELIN_PENDIENTE>",
+      "proto": "udp",
+      "deny": ["100.127.27.32:2484"]
+    }
+  ]
+}
+```
+
+Jesús debe abrir Access controls en su propia tailnet, respaldar privadamente el JSON actual e integrar **solo los dos objetos** en el array `tests` existente. Si ya están las pruebas de Jakelin para ese destino sin protocolo, reemplaza únicamente esas entradas; conserva las demás pruebas, incluidas las administrativas y negativas adicionales. Si no existe `tests`, agrega esa única propiedad al objeto raíz. No dupliques la clave ni pegues este fragmento como reemplazo de toda la política. Mantén intactos `grants`, `acls`, grupos y la regla administrativa al evaluar las pruebas. No publiques identidades, invitaciones ni exportaciones completas de su política.
+
+Según la documentación oficial, una prueba sin `proto` comprueba acceso TCP o UDP; no demuestra por separado ambos protocolos. `deny` es una aserción de prueba, no una regla que retire permisos. Guarda/valida con el editor y conserva privadamente el resultado de **ambas** pruebas con protocolo visible. Si falla una negativa, revisa la concesión que la permite: no elimines la regla administrativa ni rebajes la aserción para aprobar. Estas pruebas evalúan la política y no necesitan listener ni conexión a Oracle. Guardar las pruebas, incluso si el editor acepta el archivo, no sustituye revisar permisos efectivos, grupos, reglas amplias y la restricción por equipo del firewall. [Sintaxis oficial de tests y proto](https://tailscale.com/docs/reference/syntax/policy-file#tests).
 
 ### Revisión concreta de las dos reglas informadas
 
 1. En Access controls abre el JSON completo y confirma que el `src` de Jakelin contenga únicamente su identidad; `dst` debe ser `100.127.27.32` e `ip` únicamente `tcp:2484`.
 2. La regla administrativa debe tener como `src` únicamente el login exacto de Jesús. Un destino/puerto amplio no da permisos a Jakelin por sí solo si ella no coincide con ese origen. Revisa el destino real y reduce su alcance cuando la administración no lo necesite. Ser administrador de la consola no concede automáticamente acceso de red; lo deciden las reglas.
 3. Inspecciona todas las entradas de `grants` y `acls`, grupos y sus miembros, `hosts` e IP sets usados: no debe quedar una regla `src:["*"]`, `autogroup:shared`, un grupo que incluya a Jakelin o un rango de origen que admita sus equipos con más puertos hacia Oracle. Revisa también capabilities de aplicación y la sección `ssh` si existen; esta conexión no necesita Tailscale SSH.
-4. Integra las dos pruebas de la copia privada y valida **junto con la regla administrativa real**, sin retirarla temporalmente para aprobar. Esperado: TCP/2484 permitido; TCP/1521 y TCP/22 denegados, además de las demás negativas. Si una concesión general o administrativa admite a Jakelin en esos puertos, la prueba negativa debe fallar. Corrige la regla que concede el acceso, no la aserción.
+4. Integra las dos pruebas de la copia privada con `proto` explícito y valida **junto con la regla administrativa real**, sin retirarla temporalmente para aprobar. Esperado: TCP/2484 permitido; TCP/1521, TCP/22, TCP/445 y TCP/3389 denegados, además de UDP/2484 y las demás negativas conservadas. Si una concesión general o administrativa admite a Jakelin en esos puertos, la prueba negativa debe fallar. Corrige la regla que concede el acceso, no la aserción.
 5. Conserva evidencia privada del resultado y revisa otra vez después de aceptar el Share. Que pasen estas muestras no prueba ausencia de permisos en los 65.535 puertos ni que exista conectividad, TLS o listener. La inspección de todo el JSON sigue siendo necesaria. Mientras no se vea ese JSON y el resultado del editor, el estado es **pendiente de validación**.
 
 La plantilla no incluye una prueba positiva de la identidad administrativa porque su login y destino no se han facilitado. Jesús puede añadirla con sus valores reales y los accesos administrativos que deba preservar; las negativas desde Jakelin deben mantenerse en la misma política. No se inventan identidades ni se prueban puertos remotos durante esta preparación.
@@ -98,7 +122,7 @@ Jesús contrasta en `Machines` el nombre completo ya recibido y comprobado en DN
 
 Ese **mismo nombre** debe aparecer en el SAN del certificado de servidor, firmado por la CA institucional o privada de laboratorio elegida. No uses la IP como sustituto del nombre certificado ni desactives DN matching. No se necesita Funnel, Serve ni publicación HTTPS para TCPS de Oracle.
 
-El [procedimiento TCPS](ORACLE_TCPS_LABORATORIO.md) mantiene CA y clave privada separadas, respaldo recuperable, `WALLET_ROOT\GUID_FREEPDB1\tls`, listener, reinicio planificado y recuperación. WALLET_ROOT aún está vacío; sus cambios los hará Jesús/DBA en su ventana. CAMPUS_APP se crea bloqueada; vista y permisos se preparan según [su manual](../MANUAL_CONEXION_JESUS.md). Solo después de auditar y preparar TCPS se desbloquea para el ensayo.
+El [procedimiento TCPS](ORACLE_TCPS_LABORATORIO.md) mantiene CA y clave privada separadas, respaldo recuperable, `WALLET_ROOT\GUID_FREEPDB1\tls`, listener, reinicio planificado y recuperación. WALLET_ROOT aún está vacío; sus cambios los hará Jesús/DBA en su ventana. CAMPUS_APP se crea bloqueada; las seis vistas y permisos se preparan según [su manual](../MANUAL_CONEXION_JESUS.md). Solo después de auditar y preparar TCPS se desbloquea para el ensayo.
 
 Jakelin importa únicamente la CA pública verificada en un truststore Java externo a Git y configura variables privadas del proceso. La URL futura tendrá la forma:
 
@@ -113,9 +137,9 @@ El marcador debe reemplazarse por el FQDN real ya comprobado antes de usarla. So
 1. Revalidar que Share aceptado, identidad y equipo coincidan; IPs y FQDN ya se comprobaron localmente. Confirmar interfaz/perfil de Jesús sin cambios corporativos.
 2. Jesús valida la política completa y las pruebas del editor, incluida su regla administrativa. No genera otro Share ni un Share inverso para esta etapa.
 3. El DBA completa inventario y respaldo recuperable de base, parámetros, red y permisos **antes del DDL/GRANT**. El administrador de Jesús revisa respaldo/políticas de firewall y, con autorización posterior, limita el único origen y destino al TCP/2484 indicado.
-4. En FREEPDB1 el DBA crea CAMPUS_APP bloqueada; como MONITOR_IA_V2 ejecuta `045`, `046`, `047`, `050` y `055`. `047` también se invoca automáticamente para validar la vista antes de conceder. No ejecuta `000_install.sql` ni altera las 38 tablas.
+4. Tras respaldo, en FREEPDB1 el DBA concede CREATE VIEW directo a MONITOR_IA_V2 sin ADMIN OPTION y crea CAMPUS_APP bloqueada con solo CREATE SESSION; como propietario ejecuta `045`, `046`, `047`, `050` y `055`, conservando `001_assert_target.sql`. `047` también se invoca automáticamente para validar las seis vistas antes de conceder. No ejecuta `000_install.sql` ni altera las 38 tablas.
 5. El DBA prepara CA/certificado con SAN exacto, respaldo recuperable y ventana; configura WALLET_ROOT/listener en 100.127.27.32:2484 y realiza el reinicio planificado.
-6. El DBA audita cuenta, cinco tablas + vista, ausencia de acceso a USUARIOS y políticas efectivas. Desbloquea solo cuando lo anterior esté listo.
+6. El DBA audita cuenta, seis SELECT solo sobre las seis vistas, ausencia de lectura directa de cualquiera de las 38 tablas base y políticas efectivas. Desbloquea solo cuando lo anterior esté listo.
 7. Jakelin selecciona temporalmente Java 21, crea truststore privado de CA pública y define las variables privadas conforme a [su manual](../MANUAL_CONEXION_JAKELIN.md).
 8. **Solo entonces**, y con ambos de acuerdo, comprueban DNS/alcance privado y ejecutan `oracle-readonly-it` con `ORACLE_RUN_READ_ONLY_CHECKS=true`. Exigen cuatro ejecutadas, cero fallos/errores/omitidas. Un ping, Tailscale conectado o un puerto alcanzable no acredita TLS ni los permisos Oracle. Confirman además rechazo por CA no confiable y por nombre incorrecto.
 

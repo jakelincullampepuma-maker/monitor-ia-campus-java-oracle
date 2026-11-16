@@ -1,6 +1,6 @@
 # Conexión Oracle: Jakelin
 
-Actualizado: 2026-11-14. Trabaja desde la raíz de `monitor-ia-campus-java-oracle`, rama `i1/backend-oracle-integracion`. Jesús confirma las 38 tablas/273 columnas/30 IDENTITY, pero CAMPUS_APP aún no existe y WALLET_ROOT está vacío. La cuenta, la vista restringida y TCPS deben prepararse antes de intentar el perfil Oracle. No ejecutes el instalador ni scripts de concesión contra su base.
+Actualizado: 2026-11-16. Trabaja desde la raíz de `monitor-ia-campus-java-oracle`, rama `i1/backend-oracle-integracion`. Jesús confirma las 38 tablas/273 columnas/30 IDENTITY, pero CAMPUS_APP aún no existe y WALLET_ROOT está vacío. La cuenta, las seis vistas restringidas y TCPS deben prepararse antes de intentar el perfil Oracle. No ejecutes el instalador ni scripts de concesión contra su base.
 
 ## 1. Visual Studio Code y Java 21
 
@@ -29,11 +29,11 @@ Esperado: Java/javac 21, Maven 3.9.16 y la rama indicada. Cerrar la terminal des
 
 ## 2. Confirmar los datos que entrega Jesús
 
-**Share aceptado:** Tailscale reconoce a DESKTOP-V4ER0TT Online, con `100.127.27.32`, desde WS-JCULLAMPE `100.64.190.16`. Su FQDN completo ya fue recibido y resuelve a la IP esperada; consulta el valor privado en `.runtime/oracle-v2/oracle-endpoint.private.json`. No vuelvas a generar/aceptar otra invitación. TCP **2484** está previsto y cerrado según Jesús, sin listener TCPS operativo. En esta revisión se consultó solo el estado local de Tailscale y DNS: no se probó ningún puerto ni Oracle.
+**Share aceptado:** la comprobación local del 2026-11-14 reconoció a DESKTOP-V4ER0TT Online, con `100.127.27.32`, desde WS-JCULLAMPE `100.64.190.16`. Su FQDN completo ya fue recibido y resolvió a la IP esperada; consulta el valor privado en `.runtime/oracle-v2/oracle-endpoint.private.json`. No vuelvas a generar/aceptar otra invitación. TCP **2484** está previsto y cerrado según Jesús, sin listener TCPS operativo. En esta entrega no se repitieron consultas de red ni se probó ningún puerto u Oracle.
 
 Sigue [la guía de mínimo privilegio](docs/TAILSCALE_ORACLE_COMPARTIDO.md) y verifica que el login aceptante y WS-JCULLAMPE correspondan a tu identidad GitHub confirmada. Jesús informa haber retirado el permiso general y separado su acceso administrativo, pero todavía falta validar el JSON completo con las pruebas. Un puerto cerrado sin listener no indica por sí solo un fallo de VPN; un estado Online tampoco acredita permisos TCP o TLS. No compartas el equipo corporativo ni habilites rutas, salida o accesos públicos.
 
-Necesitas Share autorizado, DNS que corresponda al SAN del certificado, TCPS operativo, FREEPDB1 y CAMPUS_APP con un secreto privado. Sus seis SELECT serán sobre **CURSOS, ESTUDIANTES, PROFESORES, MATRICULAS, ASIGNACIONES_PROFESOR y V_USUARIOS_CURSOS**. No debe tener acceso a la tabla USUARIOS. La vista solo expone ID/ROL/ESTADO y es WITH READ ONLY; la autorización por actor permanece en la consulta JDBC. Jesús debe completar [su manual](MANUAL_CONEXION_JESUS.md) y el [procedimiento de CA, respaldo y WALLET_ROOT](docs/ORACLE_TCPS_LABORATORIO.md), auditar y desbloquear la cuenta al final. No uses MONITOR_IA_V2, SYSTEM ni SYS en el backend.
+Necesitas Share autorizado, DNS que corresponda al SAN del certificado, TCPS operativo, FREEPDB1 y CAMPUS_APP con un secreto privado. Sus seis SELECT serán únicamente sobre **V_USUARIOS_CURSOS, V_ESTUDIANTES_CURSOS, V_PROFESORES_CURSOS, V_CURSOS_LECTURA, V_MATRICULAS_CURSOS y V_ASIGNACIONES_CURSOS**. No debe tener acceso directo a ninguna tabla base. Las seis vistas son WITH READ ONLY; el [contrato exacto de columnas](docs/PREPARACION_CONEXION_ORACLE.md#alcance-de-las-seis-vistas) refleja las usadas por JdbcCourseQueries. La autorización por actor permanece en la consulta JDBC. Jesús debe completar [su manual](MANUAL_CONEXION_JESUS.md) y el [procedimiento de CA, respaldo y WALLET_ROOT](docs/ORACLE_TCPS_LABORATORIO.md), auditar y desbloquear la cuenta al final. No uses MONITOR_IA_V2, SYSTEM ni SYS en el backend.
 
 **No ejecutes aún este bloque.** Solo después de confirmar Share, controles, listener y ensayo acordado, comprueba la ruta sin enviar credenciales:
 
@@ -45,6 +45,8 @@ Test-NetConnection -ComputerName $dnsOracle -Port $puertoTcps
 ```
 
 La IP resuelta debe ser la privada acordada; si Tailscale remapea direcciones al compartir, detente y confirma el mapa. `TcpTestSucceeded=True` solo comprueba alcance de red. Tener Tailscale conectado no prueba Share ni autorización entre tailnets. Las reglas amplias de Access controls se acumulan: Jesús debe revisarlas. El firewall de Jesús limitará además el origen a `100.64.190.16`, destino local `100.127.27.32`, TCP/2484 e interfaz/perfil reales. Un Share al usuario puede admitir otros dispositivos de esa identidad; el firewall es la restricción adicional por equipo. No hay WAN/port forwarding ni cambios en redes corporativas. No necesitas abrir un puerto entrante en tu PC para iniciar JDBC. No se publica el backend: seguirá en 127.0.0.1:8080 y Vaadin en su puerto actual.
+
+Jesús confirmó que al propietario le falta CREATE VIEW: el DBA debe revisar y respaldar antes de concederlo directamente a MONITOR_IA_V2, sin ADMIN OPTION; nunca a CAMPUS_APP. El orden futuro del propietario es 045 → 046 → 047 → 050 → 055, manteniendo 001_assert_target.sql en la carpeta y CAMPUS_APP bloqueada hasta completar controles y TCPS. Si existieran permisos directos antiguos, 045 se detiene para revisión del DBA; no los revoca automáticamente. Jesús informa pruebas Tailscale guardadas sin protocolo explícito: falta recibir resultados separados TCP/UDP y revisar permisos efectivos antes de validarlas. Online/DNS no prueban aislamiento de puertos.
 
 ## 3. Crear un truststore fuera de Git
 
@@ -103,9 +105,9 @@ No confundas el perfil **Maven** `oracle-readonly-it` con el perfil **Spring** `
 Las cuatro pruebas de `OracleReadOnlyIT` comprueban:
 
 1. JDBC real, producto Oracle, PDB FREEPDB1, usuario/esquema de aplicación, protocolo `tcps`, TLS 1.2/1.3 y zona horaria.
-2. Solo CREATE SESSION sin ADMIN OPTION; ausencia de roles/objetos propios/privilegios de esquema o columna; SELECT sin GRANT OPTION sobre cinco tablas y la vista; forma exacta ID/ROL/ESTADO, READ_ONLY=Y y rechazo de PASSWORD_HASH en la vista con ORA-00904. No intenta escrituras para probar READ ONLY.
-3. Consulta limitada de cursos: lista Java vacía en la base actualmente vacía; dentro de una transacción `READ ONLY` que termina con rollback. No inventa una identidad académica ni sustituye la autorización del puerto `CourseQueries`.
-4. SELECT denegado sobre las otras **33 tablas**, incluida USUARIOS, y sobre SYS.USER$, sin recuperar datos. Solo acepta ORA-00942/01031, no fallos de red como evidencia de denegación.
+2. Solo CREATE SESSION sin ADMIN OPTION; ausencia de roles/objetos propios/privilegios de esquema o columna; seis SELECT sin GRANT OPTION exclusivamente sobre las seis vistas; VALID/READ_ONLY=Y, columnas y orden exactos (3/2/2/4/2/2) y rechazo de PASSWORD_HASH y campos excluidos de perfiles/cursos/matrículas/asignaciones con ORA-00904. No intenta escrituras para probar READ ONLY.
+3. Consulta limitada sobre V_CURSOS_LECTURA: lista Java vacía en la base actualmente vacía; dentro de una transacción `READ ONLY` que termina con rollback. No inventa una identidad académica ni sustituye la autorización del puerto `CourseQueries`.
+4. SELECT denegado sobre las **38 tablas base**, incluidas USUARIOS, ESTUDIANTES, PROFESORES, CURSOS, MATRICULAS y ASIGNACIONES_PROFESOR, y sobre SYS.USER$, sin recuperar datos. Solo acepta ORA-00942/01031, no fallos de red como evidencia de denegación.
 
 Éxito real: en `backend/target/failsafe-reports/pe.monitorcampus.backend.OracleReadOnlyIT.txt`, **Tests run: 4, Failures: 0, Errors: 0, Skipped: 0** y BUILD SUCCESS. Si aparecen `Skipped: 4`, no hubo prueba real. Si más adelante ya hay cursos, el ensayo de base vacía fallará intencionalmente: revisa su precondición, nunca borres datos para hacerlo pasar. Los informes quedan en `target/`, ignorado por Git; no publiques trazas de errores con detalles privados.
 
@@ -145,7 +147,7 @@ Remove-Variable secretoDb,secretoTruststore -ErrorAction SilentlyContinue
 | Error de nombre/DN | DNS de URL igual al SAN del servidor; no desactivar DN matching |
 | ORA-12514 | FREEPDB1 abierta y registrada en el listener correcto |
 | ORA-01017 / ORA-28000 | Secreto o cuenta local en esa PDB; coordinar con Jesús y evitar intentos repetidos |
-| ORA-00942 al leer cursos | Propietario, cinco tablas, vista restringida y sus seis concesiones en FREEPDB1; no conceder SELECT sobre USUARIOS ni DBA/ANY TABLE |
+| ORA-00942 al leer cursos | Propietario, seis vistas y seis concesiones en FREEPDB1; no conceder SELECT directo sobre las tablas originales ni DBA/ANY TABLE |
 | Permisos adicionales o prueba negativa exitosa | Detener el ensayo y revisar concesiones con el DBA |
 
 Revisa [el estado de módulos y las pruebas de esta entrega](docs/PREPARACION_CONEXION_ORACLE.md) antes de continuar con funcionalidades académicas.

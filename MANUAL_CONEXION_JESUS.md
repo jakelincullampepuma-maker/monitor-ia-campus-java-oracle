@@ -1,12 +1,14 @@
 # Conexión Oracle: Jesús
 
-Actualizado: 2026-11-14. Jesús confirma Oracle 23.26.3.0.0 (26ai Free), PDB `FREEPDB1`, esquema `MONITOR_IA_V2`, **38 tablas, 273 columnas y 30 IDENTITY**; `CAMPUS_APP` aún no existe y `WALLET_ROOT` está vacío. El último estado de datos informado fue cero registros; se comprobará sin insertar ni borrar. **No vuelvas a ejecutar `000_install.sql`**. Este manual prepara acciones futuras del operador: esta entrega no ha accedido a Oracle, reiniciado servicios ni configurado firewall.
+Actualizado: 2026-11-16. Jesús confirma Oracle 23.26.3.0.0 (26ai Free), PDB `FREEPDB1`, esquema `MONITOR_IA_V2`, **38 tablas, 273 columnas y 30 IDENTITY**; `CAMPUS_APP` aún no existe y `WALLET_ROOT` está vacío. El último estado de datos informado fue cero registros; se comprobará sin insertar ni borrar. **No vuelvas a ejecutar `000_install.sql`**. Este manual prepara acciones futuras del operador: esta entrega no ha accedido a Oracle, reiniciado servicios ni configurado firewall.
+
+**Pendiente de seguridad:** Jesús informa pruebas guardadas sin protocolo explícito en la captura descrita. Falta recibir el resultado de las pruebas corregidas TCP/UDP y revisar el JSON completo y los permisos efectivos. Online y DNS del 2026-11-14 no validan aislamiento. Esta revisión no realiza pruebas de red; la corrección está en la [guía Tailscale](docs/TAILSCALE_ORACLE_COMPARTIDO.md).
 
 ## 1. Compartir solo Oracle por Tailscale
 
 Ambas computadoras tienen Tailscale instalado y conectado y pertenecen a **tailnets diferentes**. Jesús: DESKTOP-V4ER0TT, `100.127.27.32`; Jakelin: WS-JCULLAMPE, `100.64.190.16`. **Jakelin ya aceptó el Share**. La lectura del cliente local reconoce al peer Oracle Online y su FQDN completo resolvió a `100.127.27.32`. El login GitHub y el FQDN están recibidos; conserva sus valores reales en la hoja privada `.runtime/oracle-v2/oracle-endpoint.private.json` y en la consola, fuera de Git. TCP **2484 está previsto, cerrado según Jesús y todavía sin listener TCPS operativo**. No se ha probado ningún puerto: reconocimiento/DNS no prueban TCPS ni JDBC.
 
-Jesús informa que retiró la regla general y conserva una regla de Jakelin al TCP/2484 y otra administrativa solo desde su propia identidad. La estructura es adecuada en principio; **aún no está validada contra la política completa**. Usa las pruebas desde la copia local privada `.runtime/oracle-v2/tailscale-tests-jakelin.private.json` o sustituye el marcador de la plantilla con el login confirmado. Deben aprobar manteniendo presente la regla administrativa real. La guía enlazada detalla la revisión de orígenes, grupos y reglas amplias; el acceso de Jesús no debe incluir a Jakelin.
+Jesús informa que retiró la regla general y conserva una regla de Jakelin al TCP/2484 y otra administrativa solo desde su propia identidad. La estructura es adecuada en principio; **aún no está validada contra la política completa**. Usa las pruebas con protocolo explícito desde la copia local privada `.runtime/oracle-v2/tailscale-tests-jakelin-protocolos.private.json` o sustituye el marcador de la plantilla con el login confirmado. Deben aprobar manteniendo presente la regla administrativa real. La guía enlazada detalla la revisión de orígenes, grupos y reglas amplias; el acceso de Jesús no debe incluir a Jakelin.
 
 Sigue [Share individual, Access controls y firewall por equipo](docs/TAILSCALE_ORACLE_COMPARTIDO.md). Jesús comparte únicamente su máquina desde su cuenta y revisa **su propia tailnet**: el grant limita la identidad confirmada al destino `100.127.27.32`, `tcp:2484`. Integra las pruebas de la plantilla y revisa reglas amplias en `grants` y `acls`; se acumulan y podrían dar más acceso. No reemplaces su política completa con el fragmento. Comprueba la identidad que acepte la invitación. El receptor no entra como miembro general ni comparte WS-JCULLAMPE de vuelta. No habilites Exit Nodes, Subnet Routes, Funnel, Serve o SSH para esta conexión.
 
@@ -39,11 +41,11 @@ Este orden organiza las secciones siguientes; no autoriza al agente a ejecutar c
 
 1. Validar el JSON completo de Access controls, incluidos los grupos y la regla administrativa, con las pruebas privadas desde Jakelin. Confirmar Share aceptado y FQDN real de la máquina; no generar otro Share ni ampliar permisos para resolver errores.
 2. Hacer el inventario local de la sección 2 y preparar **antes de cualquier DDL/GRANT** el respaldo recuperable, PFILE nuevo, archivos de red y permisos previos del [procedimiento TCPS](docs/ORACLE_TCPS_LABORATORIO.md#1-condiciones-previas-y-respaldo). Acordar ventana y recuperación. Revisar por separado la regla futura de firewall limitada al origen/destino/puerto acordados; no se modifica en esta preparación.
-3. En FREEPDB1, crear CAMPUS_APP solo si no existe, establecer su contraseña con prompt y conservarla bloqueada, con CREATE SESSION y sin roles. Comprobar CREATE VIEW para MONITOR_IA_V2 y concederlo al propietario solo si falta; nunca a CAMPUS_APP.
-4. Como MONITOR_IA_V2 en FREEPDB1, ejecutar **045 → 046 → 047 → 050 → 055**, revisando cada resultado. 047 también se invoca dentro de los scripts. Si existe la vista o falla un control, detenerse: no reemplazar, revocar ni reinstalar automáticamente. No ejecutar 000_install.sql.
+3. Tras respaldo y revisión, el DBA concede directamente CREATE VIEW a MONITOR_IA_V2, sin ADMIN OPTION: Jesús confirmó que falta. En FREEPDB1 crea CAMPUS_APP solo si no existe, establece su contraseña mediante prompt y la mantiene bloqueada, con CREATE SESSION y sin roles. No concede CREATE VIEW a CAMPUS_APP ni usa CREATE ANY VIEW.
+4. Como MONITOR_IA_V2 en FREEPDB1, ejecutar **045 → 046 → 047 → 050 → 055**, revisando cada resultado. 047 también se invoca dentro de los scripts. 046 conserva vistas existentes solo si pasan los controles exactos y crea únicamente las faltantes. Si hay colisiones o contratos distintos, detenerse: no reemplazar, revocar ni reinstalar automáticamente. No ejecutar 000_install.sql.
 5. Preparar CA institucional o de laboratorio, clave/CSR de servidor y certificado firmado con **SAN igual al FQDN ya confirmado**, cadena, vigencia y uso de servidor comprobados. Verificar wallet nuevo y ACL antes de la interrupción; nunca entregar sus claves a Jakelin.
 6. En la ventana acordada, configurar WALLET_ROOT en el SPFILE con respaldo, wallet en GUID_REAL/tls y archivos de red integrados según el procedimiento. Reiniciar la instancia solo como DBA dentro de esa ventana, comprobar FREEPDB1 abierta y cargar el listener TCPS enlazado solo a `100.127.27.32:2484`. Verificar estado/servicios locales y FREEPDB1 READY; conservar administración local previa. Coordinar cualquier reinicio adicional del listener.
-7. Volver a comprobar 38 tablas/273 columnas/30 IDENTITY, vista READ ONLY y permisos efectivos de CAMPUS_APP: solo CREATE SESSION y seis SELECT, sin USUARIOS, roles, PUBLIC del esquema o privilegios ANY/de esquema/columna. Confirmar controles privados de red. Desbloquear únicamente después de esas validaciones; ante fallo mantener la cuenta bloqueada.
+7. Volver a comprobar 38 tablas/273 columnas/30 IDENTITY, seis vistas READ ONLY y permisos efectivos de CAMPUS_APP: solo CREATE SESSION y seis SELECT sobre vistas, sin acceso directo a ninguna tabla base, roles, PUBLIC del esquema o privilegios ANY/de esquema/columna. Confirmar controles privados de red. Desbloquear únicamente después de esas validaciones; ante fallo mantener la cuenta bloqueada.
 8. Compartir solo certificado público de CA con huella contrastada y datos privados de conexión; contraseña por canal separado. Jakelin configura Java 21, truststore externo y variables privadas. **Solo con autorización del ensayo** comprobar alcance a 2484 y ejecutar las cuatro pruebas JDBC de solo lectura. Ninguna prueba Oracle se ejecuta en esta preparación.
 
 ## 2. Inventario local de lectura
@@ -64,7 +66,7 @@ SELECT USERNAME, ACCOUNT_STATUS, AUTHENTICATION_TYPE
 FROM DBA_USERS WHERE USERNAME = 'CAMPUS_APP';
 ```
 
-Esperado: `FREEPDB1`, `READ WRITE`, 38/273/30 y ninguna fila para CAMPUS_APP en el estado confirmado. El recuento de columnas excluye las vistas: la nueva vista tiene tres columnas propias de metadatos, sin añadir columnas a las tablas. Si la cuenta aparece, inspecciónala; no la reemplaces ni cambies su contraseña automáticamente.
+Esperado: `FREEPDB1`, `READ WRITE`, 38/273/30 y ninguna fila para CAMPUS_APP en el estado confirmado. El recuento de columnas excluye las vistas: las seis vistas tienen quince columnas de metadatos en total (3 + 2 + 2 + 4 + 2 + 2), sin añadir columnas a las tablas. Si la cuenta aparece, inspecciónala; no la reemplaces ni cambies su contraseña automáticamente.
 
 ## 3. Crear la cuenta de aplicación
 
@@ -83,7 +85,22 @@ FROM DBA_USERS WHERE USERNAME = 'CAMPUS_APP';
 
 `PASSWORD CAMPUS_APP` pide y confirma un secreto sin mostrarlo; establece autenticación por contraseña. Comprueba `PASSWORD` y `LOCKED`: **mantén la cuenta bloqueada mientras preparas permisos y TCPS**. No tendrá cuota, tablas propias, DDL, roles ni permisos ANY. Elige un secreto único; no lo envíes en el paquete de scripts. [Referencia de PASSWORD](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqpug/PASSWORD.html) y [CREATE USER](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-USER.html).
 
-En la sesión administrativa de FREEPDB1 comprueba si el propietario ya tiene CREATE VIEW (`DBA_SYS_PRIVS`). Si falta, concédelo solo al propietario con `GRANT CREATE VIEW TO MONITOR_IA_V2;`, sin ADMIN OPTION. No lo concedas a CAMPUS_APP ni uses CREATE ANY VIEW.
+**Confirmado el 2026-11-16: MONITOR_IA_V2 no tiene CREATE VIEW. La concesión está pendiente de revisión y respaldo.** El siguiente bloque es solo para ejecución futura por el DBA local, después de esas precondiciones; no se ha ejecutado:
+
+```sql
+WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
+BEGIN
+  IF SYS_CONTEXT('USERENV','CON_NAME') <> 'FREEPDB1' THEN
+    RAISE_APPLICATION_ERROR(-20046, 'DBA must be in FREEPDB1 before granting owner privileges');
+  END IF;
+END;
+/
+GRANT CREATE VIEW TO MONITOR_IA_V2;
+SELECT GRANTEE, PRIVILEGE, ADMIN_OPTION FROM DBA_SYS_PRIVS
+WHERE GRANTEE IN ('MONITOR_IA_V2','CAMPUS_APP') AND PRIVILEGE = 'CREATE VIEW';
+```
+
+Esperado: CREATE VIEW directo al propietario con ADMIN_OPTION=NO y ninguna fila para CAMPUS_APP. 046 lo exige en USER_SYS_PRIVS. El DBA concede CREATE SESSION a CAMPUS_APP, como arriba; el propietario concede los seis SELECT mediante 050, sin GRANT OPTION. No concedas DBA, RESOURCE, CREATE ANY VIEW, SELECT ANY TABLE, privilegios de esquema, roles, DML o cuotas a CAMPUS_APP. El acceso a las tablas base ya pertenece al propietario; no requiere concesiones de lectura adicionales al runtime.
 
 Abre otra sesión como `MONITOR_IA_V2` en `FREEPDB1`, con contraseña solicitada por el cliente. Copia los scripts actualizados conservando su carpeta y ejecuta con F5 / Run Script, en este orden y revisando cada resultado:
 
@@ -95,18 +112,28 @@ Abre otra sesión como `MONITOR_IA_V2` en `FREEPDB1`, con contraseña solicitada
 @"C:\ruta\monitor-ia-campus-java-oracle\database\oracle\supabase-v2\055_verify_course_read_access.sql"
 ```
 
-Estos scripts son **opcionales y posteriores a la instalación**. `045` exige la cuenta existente, el propietario/PDB correctos, las 38 tablas/273 columnas/30 IDENTITY y ausencia de concesiones incompatibles a CAMPUS_APP/PUBLIC. `046` crea una única vista nueva, sin OR REPLACE ni FORCE:
+Estos scripts son **opcionales y posteriores a la instalación**. Conserva `001_assert_target.sql` sin cambios en la misma carpeta. `045` exige la cuenta existente, el propietario/PDB correctos, las 38 tablas/273 columnas/30 IDENTITY, las quince columnas necesarias para las seis proyecciones y ausencia de concesiones incompatibles a CAMPUS_APP/PUBLIC. `046` verifica primero todos los nombres existentes (tipo, validez, columnas, definición y dependencia), conserva las vistas que coincidan exactamente y crea solo las faltantes con seis sentencias literales controladas, sin OR REPLACE ni FORCE:
 
 ```sql
 CREATE VIEW MONITOR_IA_V2.V_USUARIOS_CURSOS (ID, ROL, ESTADO) AS
 SELECT ID, ROL, ESTADO FROM MONITOR_IA_V2.USUARIOS WITH READ ONLY;
+CREATE VIEW MONITOR_IA_V2.V_ESTUDIANTES_CURSOS (ID, USUARIO_ID) AS
+SELECT ID, USUARIO_ID FROM MONITOR_IA_V2.ESTUDIANTES WITH READ ONLY;
+CREATE VIEW MONITOR_IA_V2.V_PROFESORES_CURSOS (ID, USUARIO_ID) AS
+SELECT ID, USUARIO_ID FROM MONITOR_IA_V2.PROFESORES WITH READ ONLY;
+CREATE VIEW MONITOR_IA_V2.V_CURSOS_LECTURA (ID, CODIGO, NOMBRE, ACTIVO) AS
+SELECT ID, CODIGO, NOMBRE, ACTIVO FROM MONITOR_IA_V2.CURSOS WITH READ ONLY;
+CREATE VIEW MONITOR_IA_V2.V_MATRICULAS_CURSOS (ESTUDIANTE_ID, CURSO_ID) AS
+SELECT ESTUDIANTE_ID, CURSO_ID FROM MONITOR_IA_V2.MATRICULAS WITH READ ONLY;
+CREATE VIEW MONITOR_IA_V2.V_ASIGNACIONES_CURSOS (PROFESOR_ID, CURSO_ID) AS
+SELECT PROFESOR_ID, CURSO_ID FROM MONITOR_IA_V2.ASIGNACIONES_PROFESOR WITH READ ONLY;
 ```
 
-No ejecutes esa sentencia aislada: usa el archivo con sus controles. `047_assert_course_actor_view.sql` verifica automáticamente la vista válida, READ ONLY, exactamente las tres columnas, su dependencia de USUARIOS y la proyección directa de ID/ROL/ESTADO en su definición (sin expresiones sensibles ocultas bajo alias). `050` concede SELECT sobre **CURSOS, ESTUDIANTES, PROFESORES, MATRICULAS, ASIGNACIONES_PROFESOR y V_USUARIOS_CURSOS**; `055` comprueba los seis permisos del propietario. No se concede SELECT sobre USUARIOS, sus contraseñas/tokens u otros campos, ni escritura o acceso a notas/biometría/IA.
+No ejecutes esas sentencias aisladas: usa 046 con sus controles. `047_assert_course_actor_view.sql` valida las seis vistas: VALID, READ ONLY, lista/orden exactos de columnas, proyección directa sin expresiones sensibles bajo alias y una dependencia de su tabla base respectiva. `050` concede SELECT únicamente sobre **V_USUARIOS_CURSOS, V_ESTUDIANTES_CURSOS, V_PROFESORES_CURSOS, V_CURSOS_LECTURA, V_MATRICULAS_CURSOS y V_ASIGNACIONES_CURSOS**; `055` audita esos seis permisos. No se concede SELECT directo sobre ninguna de las 38 tablas: quedan excluidas USUARIOS, ESTUDIANTES, PROFESORES, CURSOS, MATRICULAS y ASIGNACIONES_PROFESOR; tampoco hay escritura o acceso a notas/biometría/IA.
 
-La vista limita columnas; no autentica ni filtra filas por actor. El JDBC conserva el filtro de usuario activo, rol, matrícula y asignación. No expongas la cuenta SQL a navegador o Android. [CREATE VIEW y WITH READ ONLY](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-VIEW.html).
+Las seis vistas limitan columnas; no autentican ni filtran filas por actor. El JDBC conserva el filtro de usuario activo, rol, matrícula y asignación. ACTIVO se proyecta como BOOLEAN sin conversión; las claves conservan NUMBER(10,0). No expongas la cuenta SQL a navegador o Android. [CREATE VIEW y WITH READ ONLY](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-VIEW.html).
 
-Si falta CAMPUS_APP, los scripts se detienen antes del DDL. Si el nombre de la vista ya existe, `046` se detiene sin reemplazarlo: inspecciona su definición con el DBA y ejecuta `047` antes de decidir si puedes continuar con `050`. Ante un fallo parcial de GRANT, conserva el error y la cuenta bloqueada; `055` mostrará si faltan permisos. Tras corregir la causa, `050` puede repetirse únicamente si sus controles pasan. Oracle confirma DDL/GRANT implícitamente: ROLLBACK no los deshace. No se incluye DROP, REVOKE automático ni reinstalación de tablas. Si aparece un antiguo SELECT sobre USUARIOS, el DBA debe revisar su origen y autorizar una retirada específica antes de reanudar.
+Si falta CAMPUS_APP, los scripts se detienen antes del DDL. Si una vista ya existe con el contrato exacto, 046 la conserva y valida antes de crear las faltantes. Si un nombre corresponde a otro objeto o su contrato difiere, se detiene antes de cualquier DDL. Si falla una creación después de otra, la anterior permanece por el commit implícito: conserva el error y la cuenta bloqueada, corrige la causa con el DBA y revisa antes de repetir 046. No hay reemplazo automático. Ante un fallo parcial de GRANT, conserva el error y la cuenta bloqueada; `055` mostrará si faltan permisos. Tras corregir la causa, `050` puede repetirse únicamente si sus controles pasan. Oracle confirma DDL/GRANT implícitamente: ROLLBACK no los deshace. No se incluye DROP, REVOKE automático ni reinstalación de tablas. Si aparece un antiguo SELECT directo sobre cualquiera de las seis tablas originales u otro objeto fuera de las vistas, 045 bloquea el proceso: el DBA debe revisar su origen y autorizar una retirada específica antes de reanudar.
 
 En la sesión administrativa de `FREEPDB1`, revisa:
 
@@ -121,12 +148,21 @@ WHERE GRANTEE = 'PUBLIC' AND OWNER = 'MONITOR_IA_V2';
 SELECT GRANTEE, PRIVILEGE, SCHEMA FROM DBA_SCHEMA_PRIVS
 WHERE GRANTEE IN ('CAMPUS_APP', 'PUBLIC');
 SELECT VIEW_NAME, READ_ONLY FROM DBA_VIEWS
-WHERE OWNER = 'MONITOR_IA_V2' AND VIEW_NAME = 'V_USUARIOS_CURSOS';
-SELECT COLUMN_ID, COLUMN_NAME FROM DBA_TAB_COLUMNS
-WHERE OWNER = 'MONITOR_IA_V2' AND TABLE_NAME = 'V_USUARIOS_CURSOS' ORDER BY COLUMN_ID;
+WHERE OWNER = 'MONITOR_IA_V2' AND VIEW_NAME IN
+  ('V_USUARIOS_CURSOS','V_ESTUDIANTES_CURSOS','V_PROFESORES_CURSOS',
+   'V_CURSOS_LECTURA','V_MATRICULAS_CURSOS','V_ASIGNACIONES_CURSOS');
+SELECT TABLE_NAME, COLUMN_ID, COLUMN_NAME FROM DBA_TAB_COLUMNS
+WHERE OWNER = 'MONITOR_IA_V2' AND TABLE_NAME IN
+  ('V_USUARIOS_CURSOS','V_ESTUDIANTES_CURSOS','V_PROFESORES_CURSOS',
+   'V_CURSOS_LECTURA','V_MATRICULAS_CURSOS','V_ASIGNACIONES_CURSOS') ORDER BY TABLE_NAME, COLUMN_ID;
+SELECT p.TABLE_NAME, p.PRIVILEGE FROM DBA_TAB_PRIVS p JOIN DBA_TABLES t
+  ON t.OWNER = p.OWNER AND t.TABLE_NAME = p.TABLE_NAME
+WHERE p.GRANTEE = 'CAMPUS_APP' AND p.OWNER = 'MONITOR_IA_V2';
 ```
 
-Esperado: solo CREATE SESSION sin ADMIN OPTION; cero roles, permisos de columna/esquema y concesiones PUBLIC del esquema; seis SELECT sin GRANT OPTION sobre los cinco objetos de tabla y la vista indicados; vista READ_ONLY=Y y columnas ID/ROL/ESTADO en ese orden. La consulta DBA_TAB_PRIVS debe mostrar **cero concesiones sobre USUARIOS** para CAMPUS_APP. La revisión del propietario no ve todos los privilegios efectivos: el DBA debe comprobar también roles no predeterminados, privilegios ANY/de esquema y acceso por PUBLIC antes de desbloquear. [Diccionario de permisos](https://docs.oracle.com/en/database/oracle/oracle-database/26/refrn/DBA_TAB_PRIVS.html).
+Esperado: solo CREATE SESSION sin ADMIN OPTION; cero roles, permisos de columna/esquema y concesiones PUBLIC del esquema; seis SELECT sin GRANT OPTION exclusivamente sobre las seis vistas READ_ONLY=Y, con las columnas y el orden de las proyecciones anteriores. La última consulta debe mostrar **cero concesiones directas sobre las 38 tablas** para CAMPUS_APP. La revisión del propietario no ve todos los privilegios efectivos: el DBA debe comprobar también roles no predeterminados, privilegios ANY/de esquema y acceso por PUBLIC antes de desbloquear. [Diccionario de permisos](https://docs.oracle.com/en/database/oracle/oracle-database/26/refrn/DBA_TAB_PRIVS.html).
+
+El [inventario de las seis vistas](docs/PREPARACION_CONEXION_ORACLE.md#alcance-de-las-seis-vistas) documenta las columnas necesarias y las excluidas. La minimización de columnas está preparada para esta consulta; su validación efectiva en Oracle y las pruebas de autorización por persona siguen pendientes.
 
 ## 4. Certificado y wallet del servidor
 
@@ -199,13 +235,22 @@ Jakelin seguirá [su manual](MANUAL_CONEXION_JAKELIN.md) y ejecutará la prueba 
 ```sql
 SELECT SYS_CONTEXT('USERENV','CON_NAME'), SYS_CONTEXT('USERENV','SESSION_USER'),
        SYS_CONTEXT('USERENV','NETWORK_PROTOCOL'), SYS_CONTEXT('USERENV','TLS_VERSION') FROM DUAL;
-SELECT ID, CODIGO, NOMBRE, ACTIVO FROM MONITOR_IA_V2.CURSOS FETCH FIRST 1 ROWS ONLY;
+SELECT ID, CODIGO, NOMBRE, ACTIVO FROM MONITOR_IA_V2.V_CURSOS_LECTURA FETCH FIRST 1 ROWS ONLY;
 SELECT ID, ROL, ESTADO FROM MONITOR_IA_V2.V_USUARIOS_CURSOS WHERE 1 = 0;
+SELECT ID, USUARIO_ID FROM MONITOR_IA_V2.V_ESTUDIANTES_CURSOS WHERE 1 = 0;
+SELECT ID, USUARIO_ID FROM MONITOR_IA_V2.V_PROFESORES_CURSOS WHERE 1 = 0;
+SELECT ESTUDIANTE_ID, CURSO_ID FROM MONITOR_IA_V2.V_MATRICULAS_CURSOS WHERE 1 = 0;
+SELECT PROFESOR_ID, CURSO_ID FROM MONITOR_IA_V2.V_ASIGNACIONES_CURSOS WHERE 1 = 0;
 SELECT 1 FROM MONITOR_IA_V2.USUARIOS WHERE 1 = 0;
+SELECT 1 FROM MONITOR_IA_V2.ESTUDIANTES WHERE 1 = 0;
+SELECT 1 FROM MONITOR_IA_V2.PROFESORES WHERE 1 = 0;
+SELECT 1 FROM MONITOR_IA_V2.CURSOS WHERE 1 = 0;
+SELECT 1 FROM MONITOR_IA_V2.MATRICULAS WHERE 1 = 0;
+SELECT 1 FROM MONITOR_IA_V2.ASIGNACIONES_PROFESOR WHERE 1 = 0;
 SELECT 1 FROM MONITOR_IA_V2.NOTAS WHERE 1 = 0;
 SELECT 1 FROM SYS.USER$ WHERE 1 = 0;
 ```
 
-Esperado: FREEPDB1/CAMPUS_APP/tcps/TLS 1.2 o 1.3; cursos sin filas si sigue vacía; vista consultable con exactamente ID/ROL/ESTADO; las tres consultas finales fallan con ORA-00942 u ORA-01031. Ejecuta las negativas por separado para conservar sus resultados. El DBA ya debe haber confirmado la existencia de las tablas: ORA-00942 también puede significar objeto inexistente. No pruebes permisos con INSERT/UPDATE/DELETE ni cargues usuarios ficticios.
+Esperado: FREEPDB1/CAMPUS_APP/tcps/TLS 1.2 o 1.3; cursos sin filas si sigue vacía; seis vistas consultables con sus columnas exactas; las ocho consultas finales fallan con ORA-00942 u ORA-01031. Ejecuta las negativas por separado para conservar sus resultados. El DBA ya debe haber confirmado la existencia de las tablas: ORA-00942 también puede significar objeto inexistente. No pruebes permisos con INSERT/UPDATE/DELETE ni cargues usuarios ficticios.
 
-La comprobación JDBC incluye las **33 tablas fuera de las cinco autorizadas, incluida USUARIOS**, y SYS.USER$. Comprueba además la forma de la vista y que PASSWORD_HASH no es una columna accesible en ella (ORA-00904). No intenta DML para probar READ ONLY. Antes de declarar TLS validado, ensaya además que un truststore ajeno y un nombre que no coincida con el certificado rechazan la conexión, sin desactivar la verificación.
+La comprobación JDBC incluye las **38 tablas base**, incluidas las seis originales de la consulta, y SYS.USER$. Comprueba además el contrato de las seis vistas y que PASSWORD_HASH, los datos de contacto, descripción/período y campos de auditoría excluidos no son columnas accesibles en ellas (ORA-00904). No intenta DML para probar READ ONLY. Antes de declarar TLS validado, ensaya además que un truststore ajeno y un nombre que no coincida con el certificado rechazan la conexión, sin desactivar la verificación.

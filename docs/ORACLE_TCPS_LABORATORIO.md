@@ -1,6 +1,6 @@
 # TCPS con CA institucional o de laboratorio y WALLET_ROOT
 
-Fecha: 2026-11-14. Procedimiento **para ejecución futura y manual por el DBA de Jesús**. Nada de lo descrito aquí se ha ejecutado. Estado confirmado: FREEPDB1 con 38 tablas/273 columnas/30 IDENTITY, CAMPUS_APP pendiente y WALLET_ROOT vacío. El ajuste añade una vista y permisos; no reinstala ni altera tablas.
+Fecha: 2026-11-16. Procedimiento **para ejecución futura y manual por el DBA de Jesús**. Nada de lo descrito aquí se ha ejecutado. Estado confirmado: FREEPDB1 con 38 tablas/273 columnas/30 IDENTITY, CAMPUS_APP pendiente y WALLET_ROOT vacío. El ajuste prepara seis vistas READ ONLY y seis SELECT exclusivamente sobre ellas, sin acceso directo a ninguna tabla base; no reinstala ni altera tablas. El [contrato de columnas](PREPARACION_CONEXION_ORACLE.md#alcance-de-las-seis-vistas) también rige el diagnóstico JDBC de cursos. CREATE VIEW directo para MONITOR_IA_V2 sigue pendiente de revisión, respaldo y concesión del DBA; nunca para CAMPUS_APP. Jesús informa pruebas Tailscale guardadas sin protocolo explícito; faltan resultados TCP/UDP corregidos y revisión de permisos efectivos.
 
 ## 1. Condiciones previas y respaldo
 
@@ -137,6 +137,6 @@ Antes de aceptar TLS, deben fallar tanto un intento con CA no confiable como otr
 
 Detén las pruebas y conserva CAMPUS_APP bloqueada. Mantén disponible la administración local previa. Conserva los errores fuera de Git y no repitas GRANT/reinicios a ciegas. El DBA restaura desde el respaldo únicamente los archivos/parámetros afectados, con una segunda ventana si requiere otro reinicio. Como WALLET_ROOT era vacío, puede revisar su retirada con `ALTER SYSTEM RESET WALLET_ROOT SCOPE=SPFILE;` **solo si todavía no hay otros consumidores ni claves que dependan de él**; si no puede arrancar, usa el PFILE/plan de recuperación verificado. No copies un SPFILE sobre una instancia activa ni importes una base encima de los datos por un simple fallo TLS.
 
-Retira o deshabilita únicamente la regla TCPS nueva si el administrador aprobó revertirla; no modifiques reglas corporativas ni restaures indiscriminadamente una política global de firewall. No borres wallets, CA, tablas ni la vista durante el diagnóstico. La reversión de DDL/permisos requiere un cambio posterior explícito y revisado, no ROLLBACK.
+Retira o deshabilita únicamente la regla TCPS nueva si el administrador aprobó revertirla; no modifiques reglas corporativas ni restaures indiscriminadamente una política global de firewall. No borres wallets, CA, tablas ni las vistas durante el diagnóstico. La reversión de DDL/permisos requiere un cambio posterior explícito y revisado, no ROLLBACK.
 
 Referencias oficiales: [TLS y WALLET_ROOT en Oracle 26ai](https://docs.oracle.com/en/database/oracle/oracle-database/26/dbseg/configuring-transport-layer-security-encryption.html), [operaciones orapki y SAN](https://docs.oracle.com/en/database/oracle/oracle-database/26/dbseg/orapki-utility-commands-summary.html), [reglas de firewall de Windows](https://learn.microsoft.com/en-us/powershell/module/netsecurity/new-netfirewallrule).
