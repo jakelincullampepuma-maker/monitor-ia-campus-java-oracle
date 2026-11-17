@@ -24,7 +24,8 @@ BEGIN
        OR (table_name = 'MATRICULAS' AND column_name IN ('ESTUDIANTE_ID', 'CURSO_ID'))
        OR (table_name = 'ASIGNACIONES_PROFESOR' AND column_name IN ('PROFESOR_ID', 'CURSO_ID'));
   IF n <> 15 THEN RAISE_APPLICATION_ERROR(-20034, 'Missing required columns for the six restricted views'); END IF;
-  -- Oracle default: SYS grants PUBLIC INHERIT PRIVILEGES ON USER MONITOR_IA_V2.
+  -- The local USER_TAB_PRIVS_MADE dictionary reports MONITOR_IA_V2 as grantor
+  -- for PUBLIC INHERIT PRIVILEGES ON USER MONITOR_IA_V2.
   -- Ignore only this exact user-level grant; all other PUBLIC grants still fail.
   SELECT COUNT(*) INTO n FROM user_tab_privs_made
     WHERE (grantee = 'PUBLIC'
@@ -33,7 +34,7 @@ BEGIN
            ('V_CURSOS_LECTURA', 'V_MATRICULAS_CURSOS', 'V_ASIGNACIONES_CURSOS',
             'V_USUARIOS_CURSOS', 'V_ESTUDIANTES_CURSOS', 'V_PROFESORES_CURSOS'))))
       AND CASE
-        WHEN grantee = 'PUBLIC' AND grantor = 'SYS'
+        WHEN grantee = 'PUBLIC' AND grantor = 'MONITOR_IA_V2'
           AND privilege = 'INHERIT PRIVILEGES' AND type = 'USER'
           AND table_name = 'MONITOR_IA_V2' AND grantable = 'NO'
         THEN 0 ELSE 1
