@@ -1,6 +1,8 @@
 # Conexión Oracle: Jakelin
 
-Actualizado: 2026-11-16. Trabaja desde la raíz de `monitor-ia-campus-java-oracle`, rama `i1/backend-oracle-integracion`. Jesús confirma las 38 tablas/273 columnas/30 IDENTITY, pero CAMPUS_APP aún no existe y WALLET_ROOT está vacío. La cuenta, las seis vistas restringidas y TCPS deben prepararse antes de intentar el perfil Oracle. No ejecutes el instalador ni scripts de concesión contra su base.
+Actualizado: 2026-11-16. Procedimiento B, desde la raíz de `monitor-ia-campus-java-oracle`, rama `i1/backend-oracle-integracion`. Jesús confirma 38 tablas/273 columnas/30 IDENTITY; CAMPUS_APP y TCPS siguen pendientes. Primera meta: una sesión JDBC real, usando un único método de prueba existente. La cuenta/CREATE SESSION, el certificado y el listener son indispensables; las seis vistas y seis SELECT se requieren para las cuatro pruebas posteriores. WALLET_ROOT vacío no bloquea el código Java: el [procedimiento de Jesús](MANUAL_CONEXION_JESUS.md) contempla la ruta inicial WALLET_LOCATION sin cambiar el SPFILE. No ejecutes SQL administrativo ni el instalador desde esta computadora.
+
+**WALLET_LOCATION: compatibilidad provisional, pendiente de una prueba JDBC real en la instalación de Jesús.** Es una alternativa deprecada para el servidor; no garantiza que baste una recarga ni ausencia de interrupciones. WALLET_ROOT se conserva como alternativa de mantenimiento, con respaldo y reinicio de instancia planificado. Jakelin no modifica ninguna de esas configuraciones.
 
 ## 1. Visual Studio Code y Java 21
 
@@ -22,10 +24,9 @@ javac -version
 .\mvnw.cmd -version
 git branch --show-current
 git status --short
-.\mvnw.cmd -B -pl backend -am verify
 ```
 
-Esperado: Java/javac 21, Maven 3.9.16 y la rama indicada. Cerrar la terminal descarta este cambio; no modifica Java 8 ni la instalación corporativa. Spring Boot se conserva en 4.1.2 y el driver existente en 23.26.4.0.0. `-pl backend -am` compila backend y sus dependencias sin construir ML, DL o Vaadin. Las pruebas ordinarias usan `preparation` y no conectan a Oracle. No cambies Java/PATH globales con `setx` ni SetEnvironmentVariable User/Machine. [Compatibilidad oficial de Spring Boot](https://docs.spring.io/spring-boot/system-requirements.html).
+Esperado: Java/javac 21, Maven 3.9.16 y la rama indicada. Cerrar la terminal descarta este cambio; no modifica Java 8 ni la instalación corporativa. Spring Boot se conserva en 4.1.2 y el driver existente en 23.26.4.0.0. Las llamadas Maven del paso 5 ya compilan backend y sus dependencias con `-pl backend -am`, sin construir ML, DL o Vaadin; no necesitas ejecutar antes otro verify completo si no cambió el código. No cambies Java/PATH globales con setx ni SetEnvironmentVariable User/Machine.
 
 ## 2. Confirmar los datos que entrega Jesús
 
@@ -46,7 +47,7 @@ Test-NetConnection -ComputerName $dnsOracle -Port $puertoTcps
 
 La IP resuelta debe ser la privada acordada; si Tailscale remapea direcciones al compartir, detente y confirma el mapa. `TcpTestSucceeded=True` solo comprueba alcance de red. Tener Tailscale conectado no prueba Share ni autorización entre tailnets. Las reglas amplias de Access controls se acumulan: Jesús debe revisarlas. El firewall de Jesús limitará además el origen a `100.64.190.16`, destino local `100.127.27.32`, TCP/2484 e interfaz/perfil reales. Un Share al usuario puede admitir otros dispositivos de esa identidad; el firewall es la restricción adicional por equipo. No hay WAN/port forwarding ni cambios en redes corporativas. No necesitas abrir un puerto entrante en tu PC para iniciar JDBC. No se publica el backend: seguirá en 127.0.0.1:8080 y Vaadin en su puerto actual.
 
-Jesús confirmó que al propietario le falta CREATE VIEW: el DBA debe revisar y respaldar antes de concederlo directamente a MONITOR_IA_V2, sin ADMIN OPTION; nunca a CAMPUS_APP. El orden futuro del propietario es 045 → 046 → 047 → 050 → 055, manteniendo 001_assert_target.sql en la carpeta y CAMPUS_APP bloqueada hasta completar controles y TCPS. Si existieran permisos directos antiguos, 045 se detiene para revisión del DBA; no los revoca automáticamente. Jesús informa pruebas Tailscale guardadas sin protocolo explícito: falta recibir resultados separados TCP/UDP y revisar permisos efectivos antes de validarlas. Online/DNS no prueban aislamiento de puertos.
+Jesús confirmó que al propietario le falta CREATE VIEW: el DBA lo concede directamente a MONITOR_IA_V2, sin ADMIN OPTION, después de revisión y respaldo; nunca a CAMPUS_APP. El orden del propietario para las seis vistas y permisos permanece 045 → 046 → 047 → 050 → 055, con 001_assert_target.sql en la carpeta. Las pruebas visibles TCP/2484 permitido, TCP/1521 y TCP/22 denegados y UDP/2484 denegado son coherentes con lo informado; no se pide reconfigurar Tailscale. Eso no acredita un handshake TCPS ni autenticación Oracle.
 
 ## 3. Crear un truststore fuera de Git
 
@@ -61,6 +62,7 @@ $certificadoCa = Read-Host 'Ruta del certificado publico de CA recibido'
 $truststoreCampus = Join-Path $carpetaPrivada 'oracle-truststore.p12'
 & "$env:JAVA_HOME\bin\keytool.exe" -printcert -file $certificadoCa
 # Comparar la huella SHA-256 antes del siguiente comando.
+if (Test-Path -LiteralPath $truststoreCampus) { throw 'El truststore ya existe: verificarlo antes de reutilizar, no sobrescribirlo' }
 & "$env:JAVA_HOME\bin\keytool.exe" -importcert -alias campus-oracle-ca -file $certificadoCa -keystore $truststoreCampus -storetype PKCS12
 & "$env:JAVA_HOME\bin\keytool.exe" -list -keystore $truststoreCampus -storetype PKCS12
 ```
@@ -86,15 +88,41 @@ Las contraseñas se introducen en prompts y no quedan como texto de comandos en 
 
 `ORACLE_TRUSTSTORE_TYPE` admite PKCS12 (predeterminado) o JKS. La ruta debe ser absoluta y el almacén debe abrir con la contraseña, contener certificados confiables y carecer de claves. La verificación `oracle.net.ssl_server_dn_match=true` se fija en código; la URL no acepta parámetros para sobrescribirla. El driver valida cadena e identidad durante el handshake. No se necesita `JAVA_TOOL_OPTIONS`, `MAVEN_OPTS`, wallet Oracle ni dependencias PKI adicionales para este truststore Java. [Seguridad del cliente JDBC Oracle](https://docs.oracle.com/en/database/oracle/oracle-database/26/jjdbc/client-side-security.html).
 
-## 5. Primera prueba JDBC real: solo lectura y habilitación explícita
+## 5. Una prueba mínima de sesión, después las cuatro completas
 
-Ejecuta este bloque **solo cuando Jesús confirme red, TCPS, cuenta y permisos**, y ambos acuerden el ensayo. No crea objetos ni inserta usuarios. La variable adicional y el perfil Maven son necesarios a la vez:
+Antes de empezar, Jesús confirma endpoint TCPS activo en 2484, FREEPDB1 READY, certificado vigente con SAN del DNS acordado, CA pública entregada y cuenta CAMPUS_APP desbloqueada para el ensayo. El alcance privado debe permitir ese único puerto; si el firewall lo bloquea, el responsable autorizado debe resolverlo, sin abrir otros puertos ni rebajar TLS. No necesitas arrancar el backend ni Vaadin para ejecutar estas pruebas.
+
+**Mínima:** reutiliza `springJdbcSessionUsesExpectedPdbIdentityAndTls`, que solo consulta información de sesión en DUAL. No necesita vistas, usuarios académicos, DDL o DML. Comprueba el DataSource real de Spring, producto Oracle, FREEPDB1, identidad/esquema de aplicación, TCPS, TLS 1.2/1.3 y zona -05:00. La variable adicional y el perfil Maven son necesarios a la vez:
 
 ```powershell
 $env:ORACLE_RUN_READ_ONLY_CHECKS = 'true'
 try {
-    .\mvnw.cmd -B -pl backend -am -Poracle-readonly-it verify
+    .\mvnw.cmd -B -pl backend -am -Poracle-readonly-it '-Dit.test=OracleReadOnlyIT#springJdbcSessionUsesExpectedPdbIdentityAndTls' verify
+    if ($LASTEXITCODE -ne 0) { throw 'La conexion minima fallo; conservar el error privado y coordinar con Jesus' }
+    [xml]$informeOracle = Get-Content -Raw 'backend/target/failsafe-reports/TEST-pe.monitorcampus.backend.OracleReadOnlyIT.xml'
+    if ([int]$informeOracle.testsuite.tests -ne 1 -or [int]$informeOracle.testsuite.failures -ne 0 -or [int]$informeOracle.testsuite.errors -ne 0 -or [int]$informeOracle.testsuite.skipped -ne 0) {
+        throw 'La sesion Oracle no quedo acreditada: se requiere una prueba ejecutada sin omisiones'
+    }
+} finally {
+    Remove-Item Env:ORACLE_RUN_READ_ONLY_CHECKS -ErrorAction SilentlyContinue
+}
+```
+
+Éxito mínimo: **Tests run: 1, Failures: 0, Errors: 0, Skipped: 0** y BUILD SUCCESS en ese informe. El contexto de prueba no abre un servidor HTTP y mantiene DN matching/truststore del código de aplicación. Esta prueba demuestra la sesión segura, no los seis permisos ni el acceso a cursos. No basta con TCP abierto o Hikari iniciado.
+
+El selector se comprobó localmente con Java 21 y Failsafe 3.5.4, manteniendo ausente ORACLE_RUN_READ_ONLY_CHECKS: BUILD SUCCESS y exactamente **una prueba Oracle omitida**, sin crear contexto Oracle. El registro ignorado es `.runtime/oracle-v2/minimal-jdbc-selector-guard.log`. Esa comprobación no es una conexión real. La [selección de método](https://maven.apache.org/surefire/maven-failsafe-plugin/examples/single-test.html) no añade otra clase, módulo o dependencia.
+
+**Completas:** después del éxito mínimo y de que Jesús termine/audite las seis vistas y los seis SELECT, ejecuta la misma clase entera. El selector explícito de clase evita conservar un filtro de método de otro comando:
+
+```powershell
+$env:ORACLE_RUN_READ_ONLY_CHECKS = 'true'
+try {
+    .\mvnw.cmd -B -pl backend -am -Poracle-readonly-it '-Dit.test=OracleReadOnlyIT' verify
     if ($LASTEXITCODE -ne 0) { throw 'La prueba Oracle fallo. Revisar el informe sin modificar datos.' }
+    [xml]$informeOracle = Get-Content -Raw 'backend/target/failsafe-reports/TEST-pe.monitorcampus.backend.OracleReadOnlyIT.xml'
+    if ([int]$informeOracle.testsuite.tests -ne 4 -or [int]$informeOracle.testsuite.failures -ne 0 -or [int]$informeOracle.testsuite.errors -ne 0 -or [int]$informeOracle.testsuite.skipped -ne 0) {
+        throw 'Se requieren las cuatro pruebas Oracle ejecutadas sin omisiones'
+    }
 } finally {
     Remove-Item Env:ORACLE_RUN_READ_ONLY_CHECKS -ErrorAction SilentlyContinue
 }
@@ -121,7 +149,7 @@ Después del ensayo exitoso, en la misma terminal con las variables privadas:
 java -jar backend/target/campus-backend-0.1.0-SNAPSHOT.jar --spring.profiles.active=oracle
 ```
 
-La compilación del paso 1 ya produce este JAR ejecutable. Como alternativa Maven, instala primero solo los módulos necesarios y luego arranca backend:
+La verificación del paso 5 ya produce este JAR ejecutable. Como alternativa Maven, instala primero solo los módulos necesarios y luego arranca backend:
 
 ```powershell
 .\mvnw.cmd -B -pl backend -am install -DskipTests

@@ -2,7 +2,9 @@
 
 Actualizado: 2026-11-16. Jesús confirma Oracle 23.26.3.0.0 (26ai Free), PDB `FREEPDB1`, esquema `MONITOR_IA_V2`, **38 tablas, 273 columnas y 30 IDENTITY**; `CAMPUS_APP` aún no existe y `WALLET_ROOT` está vacío. El último estado de datos informado fue cero registros; se comprobará sin insertar ni borrar. **No vuelvas a ejecutar `000_install.sql`**. Este manual prepara acciones futuras del operador: esta entrega no ha accedido a Oracle, reiniciado servicios ni configurado firewall.
 
-**Pendiente de seguridad:** Jesús informa pruebas guardadas sin protocolo explícito en la captura descrita. Falta recibir el resultado de las pruebas corregidas TCP/UDP y revisar el JSON completo y los permisos efectivos. Online y DNS del 2026-11-14 no validan aislamiento. Esta revisión no realiza pruebas de red; la corrección está en la [guía Tailscale](docs/TAILSCALE_ORACLE_COMPARTIDO.md).
+**Ruta prioritaria de conexión:** el último estado informado muestra TCP/2484 permitido, TCP/1521 y TCP/22 denegados y UDP/2484 denegado. La configuración visible es coherente; no se proponen más cambios en Tailscale ahora. La prueba JDBC todavía está pendiente. WALLET_ROOT vacío no obliga por sí solo a detener la instancia: el [procedimiento TCPS revisado](docs/ORACLE_TCPS_LABORATORIO.md) documenta la ruta inicial con WALLET_LOCATION y su condición de aceptación real.
+
+**Primer paso AHORA, con Oracle encendido:** Jesús localiza Oracle Home, listener.ora y sqlnet.ora realmente usados, confirma cuentas de servicio y ejecuta el inventario de la sección 2. Comandos locales iniciales: `where.exe sqlplus`, `where.exe lsnrctl`, `lsnrctl status LISTENER` y `lsnrctl services LISTENER`. No envía archivos privados ni credenciales. Puede preparar CAMPUS_APP y las vistas mientras se emite el certificado; no necesita esperar una ventana de reinicio para esas tareas.
 
 ## 1. Compartir solo Oracle por Tailscale
 
@@ -39,14 +41,14 @@ Solo tras revisar la simulación y autorizar el cambio, el administrador podrá 
 
 Este orden organiza las secciones siguientes; no autoriza al agente a ejecutar cambios remotos, reinicios o reglas. CAMPUS_APP permanece inexistente en el estado informado. Solo Jesús/DBA ejecutará las acciones después de su revisión y autorización local:
 
-1. Validar el JSON completo de Access controls, incluidos los grupos y la regla administrativa, con las pruebas privadas desde Jakelin. Confirmar Share aceptado y FQDN real de la máquina; no generar otro Share ni ampliar permisos para resolver errores.
-2. Hacer el inventario local de la sección 2 y preparar **antes de cualquier DDL/GRANT** el respaldo recuperable, PFILE nuevo, archivos de red y permisos previos del [procedimiento TCPS](docs/ORACLE_TCPS_LABORATORIO.md#1-condiciones-previas-y-respaldo). Acordar ventana y recuperación. Revisar por separado la regla futura de firewall limitada al origen/destino/puerto acordados; no se modifica en esta preparación.
+1. Conservar el Share y las pruebas visibles TCP/UDP informadas. Confirmar el FQDN que llevará el SAN y la identidad de la máquina; no repetir la configuración de Tailscale ni ampliar permisos.
+2. Hacer el inventario local de la sección 2. Copiar los archivos de red que se editarán y registrar permisos previos en almacenamiento privado. El DBA aplica su política de respaldo antes de DDL/GRANT; respaldo físico completo/PFILE y reinicio corresponden a mantenimiento, no son requisitos técnicos del handshake JDBC. No cambiar ARCHIVELOG ni firewall como efecto secundario. Ver [separación de requisitos y respaldo](docs/ORACLE_TCPS_LABORATORIO.md#1-condiciones-previas-y-respaldo).
 3. Tras respaldo y revisión, el DBA concede directamente CREATE VIEW a MONITOR_IA_V2, sin ADMIN OPTION: Jesús confirmó que falta. En FREEPDB1 crea CAMPUS_APP solo si no existe, establece su contraseña mediante prompt y la mantiene bloqueada, con CREATE SESSION y sin roles. No concede CREATE VIEW a CAMPUS_APP ni usa CREATE ANY VIEW.
-4. Como MONITOR_IA_V2 en FREEPDB1, ejecutar **045 → 046 → 047 → 050 → 055**, revisando cada resultado. 047 también se invoca dentro de los scripts. 046 conserva vistas existentes solo si pasan los controles exactos y crea únicamente las faltantes. Si hay colisiones o contratos distintos, detenerse: no reemplazar, revocar ni reinstalar automáticamente. No ejecutar 000_install.sql.
-5. Preparar CA institucional o de laboratorio, clave/CSR de servidor y certificado firmado con **SAN igual al FQDN ya confirmado**, cadena, vigencia y uso de servidor comprobados. Verificar wallet nuevo y ACL antes de la interrupción; nunca entregar sus claves a Jakelin.
-6. En la ventana acordada, configurar WALLET_ROOT en el SPFILE con respaldo, wallet en GUID_REAL/tls y archivos de red integrados según el procedimiento. Reiniciar la instancia solo como DBA dentro de esa ventana, comprobar FREEPDB1 abierta y cargar el listener TCPS enlazado solo a `100.127.27.32:2484`. Verificar estado/servicios locales y FREEPDB1 READY; conservar administración local previa. Coordinar cualquier reinicio adicional del listener.
-7. Volver a comprobar 38 tablas/273 columnas/30 IDENTITY, seis vistas READ ONLY y permisos efectivos de CAMPUS_APP: solo CREATE SESSION y seis SELECT sobre vistas, sin acceso directo a ninguna tabla base, roles, PUBLIC del esquema o privilegios ANY/de esquema/columna. Confirmar controles privados de red. Desbloquear únicamente después de esas validaciones; ante fallo mantener la cuenta bloqueada.
-8. Compartir solo certificado público de CA con huella contrastada y datos privados de conexión; contraseña por canal separado. Jakelin configura Java 21, truststore externo y variables privadas. **Solo con autorización del ensayo** comprobar alcance a 2484 y ejecutar las cuatro pruebas JDBC de solo lectura. Ninguna prueba Oracle se ejecuta en esta preparación.
+4. Preparar las vistas en paralelo a la emisión del certificado: como MONITOR_IA_V2 en FREEPDB1, con CAMPUS_APP bloqueada, ejecutar **045 → 046 → 047 → 050 → 055**, revisando cada resultado. 047 también se invoca dentro de los scripts. 046 conserva vistas existentes solo si pasan los controles exactos y crea únicamente las faltantes. Si hay colisiones o contratos distintos, detenerse: no reemplazar, revocar ni reinstalar automáticamente. No ejecutar 000_install.sql. Si esta etapa se retrasa, no es requisito de la primera consulta de sesión sobre DUAL; sí de las cuatro pruebas completas.
+5. Preparar CA institucional o de laboratorio, clave/CSR de servidor y certificado firmado con **SAN igual al FQDN ya confirmado**, cadena, vigencia y uso de servidor comprobados. La emisión se puede iniciar en paralelo a 3/4. Verificar wallet nuevo y ACL con Oracle encendido; nunca entregar sus claves a Jakelin.
+6. Con WALLET_ROOT vacío y sin otros consumidores afectados, integrar WALLET_LOCATION y TLS_CLIENT_AUTHENTICATION=FALSE en sqlnet.ora del servidor y en listener.ora. Agregar TCPS solo en `100.127.27.32:2484` y recargar el listener según el procedimiento. Verificar endpoint y FREEPDB1 READY. No modificar el SPFILE ni reiniciar la instancia en esta ruta inicial; si se necesita reiniciar el listener, coordinar esa breve interrupción. Si la instalación no aplica esa configuración, diagnosticar con el DBA y programar la alternativa WALLET_ROOT por separado.
+7. Auditar antes de desbloquear: para la primera sesión basta CREATE SESSION sin roles, delegación, objetos propios ni permisos amplios; cero concesiones de objetos es válido si todavía no se prepararon las vistas. Para las cuatro pruebas completas exigir además 38/273/30, seis vistas READ ONLY y exactamente seis SELECT sobre vistas, sin acceso directo a tablas, PUBLIC del esquema o privilegios ANY/de esquema/columna. Confirmar TCPS y alcance privado y desbloquear solo para el ensayo. Ante fallo mantener la cuenta bloqueada. Si se probó la sesión antes de terminar 4, volver a bloquear CAMPUS_APP antes de DDL/GRANT y auditar antes del siguiente desbloqueo.
+8. Compartir solo certificado público de CA con huella contrastada y datos privados de conexión; contraseña por canal separado. Jakelin configura Java 21, truststore externo y variables privadas. Primero ejecuta la prueba mínima de sesión existente; si pasa, las cuatro pruebas JDBC completas siguiendo su manual. La primera sesión necesita CREATE SESSION, pero no SELECT sobre vistas: los seis permisos se requieren para completar las cuatro. Ninguna prueba Oracle se ejecuta en esta preparación.
 
 ## 2. Inventario local de lectura
 
@@ -73,6 +75,17 @@ Esperado: `FREEPDB1`, `READ WRITE`, 38/273/30 y ninguna fila para CAMPUS_APP en 
 Solo si no existe, en esa sesión SQL*Plus administrativa dentro de `FREEPDB1`:
 
 ```sql
+WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
+DECLARE
+  n NUMBER;
+BEGIN
+  IF SYS_CONTEXT('USERENV','CON_NAME') <> 'FREEPDB1' THEN
+    RAISE_APPLICATION_ERROR(-20047, 'Create the runtime account only in FREEPDB1');
+  END IF;
+  SELECT COUNT(*) INTO n FROM DBA_USERS WHERE USERNAME = 'CAMPUS_APP';
+  IF n <> 0 THEN RAISE_APPLICATION_ERROR(-20048, 'CAMPUS_APP exists; review it without replacing it'); END IF;
+END;
+/
 SET ECHO OFF
 SET VERIFY OFF
 CREATE USER CAMPUS_APP NO AUTHENTICATION ACCOUNT LOCK;
@@ -166,7 +179,7 @@ El [inventario de las seis vistas](docs/PREPARACION_CONEXION_ORACLE.md#alcance-d
 
 ## 4. Certificado y wallet del servidor
 
-Sigue primero [el procedimiento completo de TCPS](docs/ORACLE_TCPS_LABORATORIO.md): incluye respaldo recuperable, PFILE/configuración privada, dos alternativas de CA y recuperación. La variante institucional se resume debajo; si no existe CA institucional, usa los pasos explícitos de CA privada de laboratorio del procedimiento. No uses un certificado autofirmado de servidor como sustituto de la CA ni copies la clave de la CA al listener.
+Sigue [el procedimiento TCPS](docs/ORACLE_TCPS_LABORATORIO.md): separa respaldo de archivos de red y mantenimiento del SPFILE, e incluye las dos alternativas de CA y recuperación. Si no existe CA institucional, usa la CA privada de laboratorio allí documentada; no esperes una emisión institucional que no está disponible. No uses un certificado autofirmado de servidor como sustituto de la CA ni copies la clave de la CA al listener.
 
 Usa un certificado de servidor firmado por una CA confiable, pública o institucional. Una CA privada también sirve si Jakelin verifica su huella por un segundo canal e importa su certificado público. El certificado debe estar vigente, incluir el DNS privado acordado en SAN y servir para autenticación de servidor. No basta con cifrar: se verificará cadena e identidad. No compartas la clave privada del servidor ni el wallet con Jakelin.
 
@@ -194,35 +207,30 @@ Comprueba una entrada User Certificate y la cadena confiable. Protege la carpeta
 
 ## 5. Configurar TCPS en Oracle 26ai
 
-Jesús ha confirmado **WALLET_ROOT vacío**. El DBA debe preparar primero el respaldo y la ventana del [procedimiento TCPS](docs/ORACLE_TCPS_LABORATORIO.md), que incluye los comandos de reinicio, validaciones y recuperación. Los ejemplos de esta sección no se ejecutan hasta cumplir esos pasos. Mantén CAMPUS_APP bloqueada hasta validar TCPS y auditar sus permisos; el desbloqueo final se hace en FREEPDB1 según ese procedimiento.
+Jesús confirmó **WALLET_ROOT vacío**. La ruta inicial propone WALLET_LOCATION en los archivos de red reales, con el mismo wallet de servidor en ambos lados y sin cambiar ese parámetro estático. Oracle 26ai aún documenta esa búsqueda aunque la depreca para el servidor: **compatibilidad provisional, pendiente de una prueba JDBC real en la instalación de Jesús**. No se garantiza que baste una recarga ni que no haya interrupciones; la primera sesión JDBC segura es el criterio de aceptación. Mantén la cuenta bloqueada durante preparación y audítala antes de desbloquearla para el ensayo.
 
 Primero registra `lsnrctl status LISTENER` y `lsnrctl services LISTENER`, y respalda los archivos de red fuera de Git. Localiza el Oracle Home/TNS_ADMIN y el usuario del servicio reales. Integra la configuración en los archivos existentes; no los sobrescribas ni cambies otras bases.
 
-Para el servidor Oracle 26ai se recomienda `WALLET_ROOT`. En la sesión administrativa del CDB comprueba `SHOW PARAMETER WALLET_ROOT`. Si está vacío, el DBA debe elegir un directorio nuevo fuera de Git y ejecutar, en una ventana de mantenimiento:
-
-```sql
-ALTER SYSTEM SET WALLET_ROOT = 'C:\OraclePrivate\wallet-root' SCOPE=SPFILE;
-```
-
-Ese cambio necesita reinicio de la instancia: coordínalo y no lo hagas durante trabajo de otros. Si ya tiene valor, úsalo sin alterarlo. Después, en el CDB consulta `SELECT NAME, GUID FROM V$PDBS WHERE NAME = 'FREEPDB1';` y copia `ewallet.p12` y `cwallet.sso` a `WALLET_ROOT\GUID_REAL\tls\`, conservando ACL adecuadas. No toques wallets TDE existentes. El listener debe apuntar al mismo wallet TLS.
-
-Integra en `listener.ora` (confirma la IP de Jesús y sustituye ruta/GUID; conserva otras entradas necesarias):
+Precondiciones: WALLET_ROOT vacío, ninguna ubicación existente que deba sustituirse y compatibilidad revisada por el DBA si comparte Oracle Home con otros servicios/PDB. Protege el wallet nuevo y confirma lectura por las cuentas reales de Oracle/listener. Integra en el sqlnet.ora **del servicio de base** (ruta de ejemplo; sustituye por la real):
 
 ```text
-LISTENER =
-  (DESCRIPTION_LIST =
-    (DESCRIPTION =
-      (ADDRESS = (PROTOCOL = TCPS)(HOST = 100.127.27.32)(PORT = 2484))
-    )
-  )
 WALLET_LOCATION = (SOURCE = (METHOD = FILE)
-  (METHOD_DATA = (DIRECTORY = C:\OraclePrivate\wallet-root\GUID_REAL\tls)))
+  (METHOD_DATA = (DIRECTORY = C:\OraclePrivate\campus-tcps\servidor)))
 TLS_CLIENT_AUTHENTICATION = FALSE
 ```
 
-Integra `TLS_CLIENT_AUTHENTICATION = FALSE` en el `sqlnet.ora` del servidor. Es TLS con certificado de servidor y contraseña de aplicación; no requiere certificado privado de Jakelin. Conserva los mecanismos locales de administración. Aplica `lsnrctl reload LISTENER`; si el nuevo transporte requiere reiniciar el listener, coordina la interrupción. Comprueba en `lsnrctl status/services` el endpoint TCPS y `FREEPDB1` registrado y READY. Si no se registra, el DBA revisa `LOCAL_LISTENER` y ejecuta `ALTER SYSTEM REGISTER` en el CDB, usando el puerto real; no cambies estos parámetros a ciegas. Si mantienes TCP para uso local, restringe su bind/firewall al equipo local.
+Integra el ADDRESS dentro del listener existente y los dos parámetros al nivel correspondiente de listener.ora, sin reemplazar IPC, registro local o entradas necesarias:
 
-Esta ruta sigue la [configuración TLS oficial de Oracle 26ai](https://docs.oracle.com/en/database/oracle/oracle-database/26/dbseg/configuring-transport-layer-security-encryption.html). Las rutas y la aplicación efectiva en tu instalación siguen pendientes de verificar.
+```text
+(ADDRESS = (PROTOCOL = TCPS)(HOST = 100.127.27.32)(PORT = 2484))
+WALLET_LOCATION = (SOURCE = (METHOD = FILE)
+  (METHOD_DATA = (DIRECTORY = C:\OraclePrivate\campus-tcps\servidor)))
+TLS_CLIENT_AUTHENTICATION = FALSE
+```
+
+Es TLS con certificado de servidor y contraseña de aplicación; no requiere certificado privado de Jakelin. Conserva los mecanismos locales de administración. Aplica localmente `lsnrctl reload LISTENER`, `lsnrctl status LISTENER` y `lsnrctl services LISTENER`. Exige endpoint TCPS y FREEPDB1 READY. RELOAD puede interrumpir temporalmente el registro dinámico; si hace falta un reinicio del listener para cargar transporte/wallet, coordina solo esa interrupción. Si no se registra el servicio, el DBA puede pedir `ALTER SYSTEM REGISTER;` en el CDB; no cambies LOCAL_LISTENER a ciegas. No hay SHUTDOWN/STARTUP en esta ruta. Un fallo de carga del wallet requiere diagnóstico, no desactivar TLS ni reiniciar la base por ensayo y error.
+
+La [configuración TLS oficial de Oracle 26ai](https://docs.oracle.com/en/database/oracle/oracle-database/26/dbseg/configuring-transport-layer-security-encryption.html), sección Oracle Wallet Search Order, documenta esta alternativa. WALLET_ROOT por PDB sigue siendo la opción recomendada para mantenimiento: su cambio desde vacío sí necesita reinicio de instancia, con PFILE/respaldo y ventana separados según la sección 5B del procedimiento. No cambies rutas para otros consumidores. La prueba real de la instalación sigue pendiente.
 
 ## 6. Verificar desde las dos computadoras
 
