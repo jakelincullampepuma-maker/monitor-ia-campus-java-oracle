@@ -27,16 +27,17 @@ BEGIN
   -- Oracle default: SYS grants PUBLIC INHERIT PRIVILEGES ON USER MONITOR_IA_V2.
   -- Ignore only this exact user-level grant; all other PUBLIC grants still fail.
   SELECT COUNT(*) INTO n FROM user_tab_privs_made
-    WHERE (grantee = 'PUBLIC' AND NOT (
-             grantor = 'SYS'
-         AND privilege = 'INHERIT PRIVILEGES'
-         AND type = 'USER'
-         AND table_name = 'MONITOR_IA_V2'
-         AND grantable = 'NO'))
+    WHERE (grantee = 'PUBLIC'
        OR (grantee = 'CAMPUS_APP' AND
          (privilege <> 'SELECT' OR grantable <> 'NO' OR table_name NOT IN
            ('V_CURSOS_LECTURA', 'V_MATRICULAS_CURSOS', 'V_ASIGNACIONES_CURSOS',
-            'V_USUARIOS_CURSOS', 'V_ESTUDIANTES_CURSOS', 'V_PROFESORES_CURSOS')));
+            'V_USUARIOS_CURSOS', 'V_ESTUDIANTES_CURSOS', 'V_PROFESORES_CURSOS'))))
+      AND CASE
+        WHEN grantee = 'PUBLIC' AND grantor = 'SYS'
+          AND privilege = 'INHERIT PRIVILEGES' AND type = 'USER'
+          AND table_name = 'MONITOR_IA_V2' AND grantable = 'NO'
+        THEN 0 ELSE 1
+      END = 1;
   IF n <> 0 THEN
     RAISE_APPLICATION_ERROR(-20035, 'Unexpected grants, including any base table or PUBLIC; DBA review required. No automatic REVOKE');
   END IF;
