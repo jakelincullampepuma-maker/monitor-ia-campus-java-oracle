@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MyCoursesPageV1 - propuesta aditiva",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["items", "limit", "hasNext", "nextAfterId"],
+  "properties": {
+    "items": {"type": "array", "maxItems": 100, "items": {"$ref": "CourseSummaryV1.schema.json"}},
+    "limit": {"type": "integer", "minimum": 1, "maximum": 100},
+    "hasNext": {"type": "boolean"},
+    "nextAfterId": {"type": ["integer", "null"], "minimum": 1}
+  },
+  "allOf": [
+    {"if": {"properties": {"hasNext": {"const": false}}}, "then": {"properties": {"nextAfterId": {"type": "null"}}}},
+    {"if": {"properties": {"hasNext": {"const": true}}}, "then": {"properties": {"items": {"minItems": 1}, "nextAfterId": {"type": "integer"}}}}
+  ]
+}

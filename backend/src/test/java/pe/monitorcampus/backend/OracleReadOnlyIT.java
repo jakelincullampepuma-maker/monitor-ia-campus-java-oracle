@@ -52,7 +52,9 @@ class OracleReadOnlyIT {
                 assertEquals(expectedUser, rs.getString(2));
                 assertEquals(expectedUser, rs.getString(3));
                 assertEquals("tcps", rs.getString(4).toLowerCase(Locale.ROOT));
-                assertTrue(Set.of("1.2", "1.3", "TLSv1.2", "TLSv1.3").contains(rs.getString(5)), "TLS 1.2 or 1.3 required");
+                String tlsVersion = rs.getString(5);
+                assertTrue(tlsVersion != null && Set.of("1.2", "1.3", "TLSv1.2", "TLSv1.3", "TLS 1.2", "TLS 1.3").contains(tlsVersion),
+                    () -> "TLS 1.2 or 1.3 required; Oracle TLS_VERSION=<" + tlsVersion + ">");
                 assertEquals("-05:00", rs.getString(6));
                 assertTrue(connection.getMetaData().getDatabaseProductName().contains("Oracle"));
             }

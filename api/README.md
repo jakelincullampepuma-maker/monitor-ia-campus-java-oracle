@@ -3,8 +3,82 @@
 Solo GET `/api/v1/status` es operativo; el resto tiene `PROPOSED_NOT_IMPLEMENTED`.
 No presentar esas rutas como migradas desde FastAPI. El backend deniega su acceso
 mientras no exista autenticación Java revisada. Los DTO adicionales se incorporan
-junto con su implementación y pruebas; `contracts/` solo contiene los iniciales.
+junto con su implementación y pruebas; `contracts/` conserva los iniciales y los
+DTO aditivos de preparación descritos abajo.
 Los nombres y los conceptos de cursos/notas/chat conservan compatibilidad de diseño,
 pero los nuevos tokens, errores y respuestas completos todavía requieren paridad.
 Cambiar contratos requiere revisión de I1, I4 e I5; ML/DL usan snapshots versionados.
 No publicar ejemplos con passwords, JWT o datos individuales reales.
+
+## Fase 2: Mis cursos, preparación offline
+
+La propuesta aditiva está en `proposals/my-courses-v1.openapi.json`. Los nuevos
+`CourseSummaryV1` y `MyCoursesPageV1` conservan Java 17 y no dependen de Spring,
+Oracle o Vaadin. No se cambia `openapi.json`, `Course.schema.json`, los DTO previos
+ni el estado PREPARATION que espera el cliente Android actual.
+
+Cada curso contiene solo id, codigo, nombre y activo. La página separa items,
+limit, hasNext y nextAfterId; no inventa descripción, período ni un total.
+El cursor es el último ID devuelto cuando hay otra página. El orden es ID
+ascendente, el límite predeterminado 20 y el máximo 100; se lee una fila adicional
+para detectar continuidad. No garantiza un snapshot entre peticiones concurrentes.
+El filtro activo es opcional; su ausencia conserva ambos estados.
+
+El recorrido preparado es controlador REST -> MyCoursesService -> MyCourses -> PagedCourseQueries /
+AcademicActorQueries -> JdbcCourseQueries. Se conserva CourseQueries.visibleTo(long)
+y su SQL original; la nueva variante paginada ejecuta los filtros y límites en SQL,
+con las mismas seis vistas y restricciones por matrícula/asignación. Los atributos
+de usuario se vuelven a comprobar en SQL. El nuevo caso de uso incluye solo
+estudiantes/profesores activos y no amplía la rama administrativa anterior.
+
+`AuthenticatedActorProvider` es un puerto sin una fuente de autenticación registrada.
+El perfil `academic-courses` está desactivado por defecto y no puede arrancar
+esta funcionalidad sin una fuente real de identidad y adaptadores de lectura.
+Además, Spring Security sigue denegando las rutas académicas incluso si hubiera
+un controlador registrado: no se añadió autenticación simulada ni se habilitó GET.
+No se aceptan IDs de usuarios/perfiles ni roles del cliente como autorización.
+
+El adaptador `SpringSecurityActorProvider` proyecta únicamente un
+`AcademicPrincipal` de un contexto ya autenticado. No es un bean ni autentica
+usuarios; exige un futuro mapeo verificado a un usuario académico existente.
+No interpreta nombres, autoridades ni la cuenta técnica como identidad académica.
+
+Pendiente de acuerdo I1-I4-I5 antes de publicar: nueva ruta `/api/v1/me/cursos`,
+cuatro campos de curso, envoltorio/cursor de paginación, filtro activo y estados
+400/401/403/500/503. La fuente de identidad y su vínculo con un usuario existente
+son un requisito independiente; no se implementa login ni emisión de tokens.
+
+Las pruebas de SQL usan H2 únicamente en memoria y con dependencia de alcance test.
+Los registros artificiales existen solo en las pruebas, nunca en Oracle. Esto no
+certifica sintaxis/permisos Oracle ni reemplaza OracleReadOnlyIT. No se han repetido
+las cuatro pruebas JDBC reales durante esta preparación; la corrección TLS se conserva.
+
+La [propuesta de autenticación y endpoints](../docs/PROPUESTA_AUTENTICACION_MIS_CURSOS.md)
+detalla las decisiones pendientes para integrar el backend con Vaadin y Android.
+
+El manejo de errores de cursos está centralizado y conserva `{detail}`. Las
+pruebas HTTP offline cubren el recorrido completo con identidades exclusivas
+de test; la cadena de seguridad real continúa denegando las rutas académicas.
+Los [servicios internos de notas y asistencia](../docs/PREPARACION_NOTAS_ASISTENCIA.md)
+no incorporan SQL, endpoints ni cambios a los contratos compartidos.
+
+El [informe de avance offline](../docs/AVANCE_BACKEND_OFFLINE.md) reúne el inventario
+de esta continuación, los resultados por fase y el estado de las rutas.
+
+## Fase 5 de estabilización
+
+La [propuesta de notas y asistencia](proposals/academic-records-v1.openapi.json)
+separa las lecturas propias del estudiante de las lecturas del profesor sobre
+un destino matriculado. No crea controladores, DTO compartidos, permisos ni
+consultas Oracle. Los IDs de alcance internos se omiten de los elementos JSON.
+Conserva notas nulas, los cuatro estados de asistencia y páginas acotadas,
+sin inventar promedios, períodos, fechas ni atributos biométricos.
+
+El GET de cursos rechaza cuerpos, valores vacíos, aliases booleanos y números
+con signos/espacios. Los headers nunca establecen identidad. Estas precisiones
+afectan solo a la preparación cerrada; el contrato compartido vigente permanece
+intacto. El validador `scripts/verify-api-proposals.ps1` comprueba referencias
+y límites de las propuestas durante la verificación estructural offline.
+
+La [auditoría de fase 5](../docs/FASE5_ESTABILIZACION_BACKEND.md) contiene el estado
+actual, los riesgos corregidos, la revisión de Git y los acuerdos para I1/I4/I5.

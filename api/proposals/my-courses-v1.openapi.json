@@ -1,0 +1,37 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Mis cursos - preparación offline pendiente de revisión I1/I4/I5",
+    "version": "0.1.0-proposal",
+    "description": "Contrato aditivo no publicado. El controlador requiere el perfil academic-courses y una fuente real de identidad aún ausente; Spring Security continúa denegando las rutas académicas. No modifica /api/cursos, Course ni /api/v1/status."
+  },
+  "paths": {
+    "/api/v1/me/cursos": {
+      "get": {
+        "operationId": "listMyCoursesV1",
+        "x-implementation-status": "OFFLINE_PREPARATION_DISABLED",
+        "summary": "Cursos del estudiante o profesor autenticado, sin IDs de actor aportados por el cliente",
+        "description": "Orden fijo ID ascendente. afterId es solo un cursor de curso y no prueba autorización. Se consultan hasta limit+1 filas dentro del alcance académico. No hay snapshot ni total inventado. Sin activo se incluyen ambos estados. Solo se aceptan cursores/límites decimales sin signos ni espacios y activo=true o activo=false. Se rechazan cuerpos GET, parámetros vacíos, desconocidos o repetidos. Headers, cuerpos e IDs del cliente no establecen identidad. Roles/estado se comprueban en las vistas; admin no está incluido en este caso de uso.",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {"name": "afterId", "in": "query", "schema": {"type": "integer", "format": "int64", "minimum": 0, "default": 0}},
+          {"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20}},
+          {"name": "activo", "in": "query", "schema": {"type": "boolean"}}
+        ],
+        "responses": {
+          "200": {"description": "Página autorizada, incluida una página vacía", "content": {"application/json": {"schema": {"$ref": "../schemas/MyCoursesPageV1.schema.json"}}}},
+          "400": {"description": "Paginación o filtros no válidos", "content": {"application/json": {"schema": {"$ref": "../schemas/Error.schema.json"}}}},
+          "401": {"description": "Sin identidad autenticada", "content": {"application/json": {"schema": {"$ref": "../schemas/Error.schema.json"}}}},
+          "403": {"description": "Identidad sin autorización académica", "content": {"application/json": {"schema": {"$ref": "../schemas/Error.schema.json"}}}},
+          "500": {"description": "Resultado interno no válido, sin detalles privados", "content": {"application/json": {"schema": {"$ref": "../schemas/Error.schema.json"}}}},
+          "503": {"description": "Oracle no disponible, sin exponer SQL ni secretos", "content": {"application/json": {"schema": {"$ref": "../schemas/Error.schema.json"}}}}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {"type": "http", "scheme": "bearer", "description": "Referencia de diseño. No existe emisor ni validador de tokens implementado en esta fase."}
+    }
+  }
+}

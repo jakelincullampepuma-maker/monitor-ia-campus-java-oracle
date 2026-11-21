@@ -13,4 +13,13 @@ public final class AcademicAccess {
     public static boolean mayWriteGrade(CampusRole role, boolean assignedToCourse) {
         return role == CampusRole.admin || role == CampusRole.profesor && assignedToCourse;
     }
+
+    /** Internal read preparation: the same ownership/assignment rule as grades. No HTTP activation. */
+    public static boolean mayReadAttendance(CampusRole role, long actorUserId, long studentUserId, boolean assignedToCourse) {
+        return mayReadGrade(role, actorUserId, studentUserId, assignedToCourse);
+    }
+
+    public static final class Denied extends RuntimeException {
+        public Denied() { super("Academic record access denied"); }
+    }
 }

@@ -18,10 +18,9 @@ public class SecurityConfiguration {
             .httpBasic(AbstractHttpConfigurer::disable).formLogin(AbstractHttpConfigurer::disable)
             .requestCache(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(a->a.requestMatchers(HttpMethod.GET,"/api/v1/status").permitAll().anyRequest().denyAll())
-            .exceptionHandling(e->e.authenticationEntryPoint((request,response,error)->{
-                response.setStatus(401); response.setContentType("application/json"); response.setCharacterEncoding("UTF-8");
-                response.getWriter().write("{\"detail\":\"Autenticación Java pendiente de implementar.\"}");
-            }))
+            .exceptionHandling(e->e
+                .authenticationEntryPoint((request,response,error)->AcademicErrorResponses.authenticationPending(response))
+                .accessDeniedHandler((request,response,error)->AcademicErrorResponses.denied(response)))
             .build();
     }
 }

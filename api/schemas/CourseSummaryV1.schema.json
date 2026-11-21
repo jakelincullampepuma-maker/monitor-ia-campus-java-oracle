@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CourseSummaryV1 - propuesta de proyección restringida",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "codigo", "nombre", "activo"],
+  "properties": {
+    "id": {"type": "integer", "minimum": 1},
+    "codigo": {"type": "string"},
+    "nombre": {"type": "string"},
+    "activo": {"type": "boolean"}
+  }
+}

@@ -26,14 +26,22 @@ class BackendBoundaryTest {
         assertFalse(response.body().contains("password"));
     }
     @Test void academicApiIsNotAccidentallyExposed() throws Exception {
-        for (String path : new String[]{"/api/cursos", "/api/v1/cursos", "/api/v1/usuarios", "/api/v1/estudiantes",
+        for (String path : new String[]{"/api/cursos", "/api/v1/cursos", "/api/v1/me/cursos", "/api/v1/me/cursos?userId=999", "/api/v1/usuarios", "/api/v1/estudiantes",
             "/api/v1/profesores", "/api/v1/matriculas", "/api/v1/notas", "/api/v1/asistencias",
+            "/api/v1/me/notas", "/api/v1/me/asistencias",
             "/api/v1/auth/login", "/api/v1/biometria", "/api/v1/emoscan", "/api/v1/chatbot", "/api/v1/oracle"})
             assertEquals(401, get(path).statusCode(), path);
     }
     @Test void defaultStartupHasNoDatabase() {
         assertEquals(0,context.getBeansOfType(DataSource.class).size());
         assertEquals(0,context.getBeansOfType(CourseQueries.class).size());
+        assertEquals(0,context.getBeansOfType(MyCoursesController.class).size());
+        assertEquals(0,context.getBeansOfType(pe.monitorcampus.application.AuthenticatedActorProvider.class).size());
+        for (Class<?> type : new Class<?>[]{pe.monitorcampus.application.ReadGrades.class,
+            pe.monitorcampus.application.ReadAttendance.class, pe.monitorcampus.application.AcademicReadAuthorizer.class,
+            pe.monitorcampus.application.GradeQueries.class, pe.monitorcampus.application.AttendanceQueries.class,
+            pe.monitorcampus.application.AcademicRecordAccessQueries.class})
+            assertTrue(context.getBeansOfType(type).isEmpty(), type.getSimpleName());
     }
     @Test void noDefaultLoginOrMlBeans() throws Exception {
         assertEquals(401,get("/api/users/me").statusCode());

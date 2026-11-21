@@ -1,0 +1,172 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Notas y asistencia de lectura pendientes de acuerdo I1 I4 I5",
+    "version": "0.1.0-proposal",
+    "description": "Propuesta sin controladores, DTO compartidos, beans ni adaptadores Oracle nuevos. No modifica MyGrades ni api/openapi.json. Las rutas siguen cerradas. Cada futuro controlador debe mapear el resultado interno y eliminar los IDs de alcance antes de serializarlo. La autenticación, la publicación de notas y las proyecciones Oracle requieren revisión del equipo."
+  },
+  "paths": {
+    "/api/v1/me/cursos/{courseId}/notas": {
+      "get": {
+        "operationId": "listMyGradeRecordsV1",
+        "x-implementation-status": "PROPOSED_NOT_IMPLEMENTED",
+        "x-internal-use-case": "ReadGrades",
+        "x-proposed-roles": ["estudiante"],
+        "summary": "Notas propias de un estudiante matriculado",
+        "description": "El usuario destino se deriva de la identidad autenticada del servidor. No se acepta un ID de estudiante/usuario/rol como query, header o cuerpo. No calcula promedios ni inventa evaluaciones sin nota. La visibilidad de notas pendientes o publicadas debe acordarse antes de implementar HTTP.",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {"$ref": "#/components/parameters/CourseId"},
+          {"$ref": "#/components/parameters/AfterId"},
+          {"$ref": "#/components/parameters/Limit"}
+        ],
+        "responses": {
+          "200": {"$ref": "#/components/responses/Grades"},
+          "400": {"$ref": "#/components/responses/BadRequest"},
+          "401": {"$ref": "#/components/responses/Unauthenticated"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "500": {"$ref": "#/components/responses/InternalError"},
+          "503": {"$ref": "#/components/responses/Unavailable"}
+        }
+      }
+    },
+    "/api/v1/me/cursos/{courseId}/asistencias": {
+      "get": {
+        "operationId": "listMyAttendanceRecordsV1",
+        "x-implementation-status": "PROPOSED_NOT_IMPLEMENTED",
+        "x-internal-use-case": "ReadAttendance",
+        "x-proposed-roles": ["estudiante"],
+        "summary": "Asistencias propias de un estudiante matriculado",
+        "description": "El usuario destino se deriva de la identidad autenticada del servidor. No se aceptan cuerpos GET ni parámetros desconocidos/repetidos. No ofrece datos biométricos ni fusiona TARDE con TARDANZA. Su semántica debe acordarse antes de publicar.",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {"$ref": "#/components/parameters/CourseId"},
+          {"$ref": "#/components/parameters/AfterId"},
+          {"$ref": "#/components/parameters/Limit"}
+        ],
+        "responses": {
+          "200": {"$ref": "#/components/responses/Attendance"},
+          "400": {"$ref": "#/components/responses/BadRequest"},
+          "401": {"$ref": "#/components/responses/Unauthenticated"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "500": {"$ref": "#/components/responses/InternalError"},
+          "503": {"$ref": "#/components/responses/Unavailable"}
+        }
+      }
+    },
+    "/api/v1/cursos/{courseId}/estudiantes/{studentUserId}/notas": {
+      "get": {
+        "operationId": "listAssignedStudentGradeRecordsV1",
+        "x-implementation-status": "PROPOSED_NOT_IMPLEMENTED",
+        "x-internal-use-case": "ReadGrades",
+        "x-proposed-roles": ["profesor"],
+        "summary": "Notas de un estudiante matriculado en un curso asignado al profesor",
+        "description": "studentUserId es el usuario académico destino, no el ID de perfil ESTUDIANTES ni la identidad del actor. Cambiarlo nunca concede acceso: el actor se deriva del contexto verificado y debe tener asignación al curso; el destino debe estar matriculado. El acceso administrativo interno no se publica mediante esta propuesta.",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {"$ref": "#/components/parameters/CourseId"},
+          {"$ref": "#/components/parameters/StudentUserId"},
+          {"$ref": "#/components/parameters/AfterId"},
+          {"$ref": "#/components/parameters/Limit"}
+        ],
+        "responses": {
+          "200": {"$ref": "#/components/responses/Grades"},
+          "400": {"$ref": "#/components/responses/BadRequest"},
+          "401": {"$ref": "#/components/responses/Unauthenticated"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "500": {"$ref": "#/components/responses/InternalError"},
+          "503": {"$ref": "#/components/responses/Unavailable"}
+        }
+      }
+    },
+    "/api/v1/cursos/{courseId}/estudiantes/{studentUserId}/asistencias": {
+      "get": {
+        "operationId": "listAssignedStudentAttendanceRecordsV1",
+        "x-implementation-status": "PROPOSED_NOT_IMPLEMENTED",
+        "x-internal-use-case": "ReadAttendance",
+        "x-proposed-roles": ["profesor"],
+        "summary": "Asistencias de un estudiante matriculado en un curso asignado al profesor",
+        "description": "El actor es siempre la identidad verificada del servidor. studentUserId selecciona el destino y no concede permisos. Se requieren matrícula y asignación vigentes; no hay campos biométricos ni acceso administrativo publicado.",
+        "security": [{"bearerAuth": []}],
+        "parameters": [
+          {"$ref": "#/components/parameters/CourseId"},
+          {"$ref": "#/components/parameters/StudentUserId"},
+          {"$ref": "#/components/parameters/AfterId"},
+          {"$ref": "#/components/parameters/Limit"}
+        ],
+        "responses": {
+          "200": {"$ref": "#/components/responses/Attendance"},
+          "400": {"$ref": "#/components/responses/BadRequest"},
+          "401": {"$ref": "#/components/responses/Unauthenticated"},
+          "403": {"$ref": "#/components/responses/Forbidden"},
+          "500": {"$ref": "#/components/responses/InternalError"},
+          "503": {"$ref": "#/components/responses/Unavailable"}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {"type": "http", "scheme": "bearer", "description": "Diseño pendiente. No existe fuente de autenticación ni validador configurado. La presencia de un header Bearer por sí sola no autentica a nadie."}
+    },
+    "parameters": {
+      "CourseId": {"name": "courseId", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}},
+      "StudentUserId": {"name": "studentUserId", "in": "path", "required": true, "description": "Usuario académico destino. Nunca es prueba de identidad o permiso del actor.", "schema": {"type": "integer", "format": "int64", "minimum": 1}},
+      "AfterId": {"name": "afterId", "in": "query", "description": "ID de registro, orden ascendente; decimal sin signos ni espacios. No es un ID de usuario. Sin instantánea entre solicitudes.", "schema": {"type": "integer", "format": "int64", "minimum": 0, "default": 0}},
+      "Limit": {"name": "limit", "in": "query", "description": "Límite decimal explícito. Sin parámetros vacíos, desconocidos o repetidos ni cuerpos GET. El futuro adaptador debe limitar en SQL y comprobar alcance en la misma consulta.", "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20}}
+    },
+    "schemas": {
+      "GradeSummaryV1": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "evaluacionId", "nota"],
+        "properties": {
+          "id": {"type": "integer", "format": "int64", "minimum": 1},
+          "evaluacionId": {"type": "integer", "format": "int64", "minimum": 1},
+          "nota": {"type": ["number", "null"], "minimum": 0, "maximum": 20, "multipleOf": 0.01, "description": "Un valor nulo se conserva, nunca se transforma en cero. No es un promedio."}
+        }
+      },
+      "AttendanceSummaryV1": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "sesionId", "estado"],
+        "properties": {
+          "id": {"type": "integer", "format": "int64", "minimum": 1},
+          "sesionId": {"type": "integer", "format": "int64", "minimum": 1},
+          "estado": {"type": "string", "enum": ["PRESENTE", "TARDANZA", "AUSENTE", "TARDE"]}
+        }
+      },
+      "RecordPage": {
+        "type": "object",
+        "required": ["items", "limit", "hasNext", "nextAfterId"],
+        "properties": {
+          "items": {"type": "array", "maxItems": 100},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 100},
+          "hasNext": {"type": "boolean"},
+          "nextAfterId": {"type": ["integer", "null"], "format": "int64", "minimum": 1}
+        },
+        "allOf": [{
+          "if": {"properties": {"hasNext": {"const": true}}, "required": ["hasNext"]},
+          "then": {"properties": {"nextAfterId": {"type": "integer", "minimum": 1}, "items": {"minItems": 1}}},
+          "else": {"properties": {"nextAfterId": {"type": "null"}}}
+        }],
+        "description": "Como máximo limit elementos. hasNext exige una fila adicional autorizada y nextAfterId igual al último ID entregado; esas invariantes las comprueba el servicio. No hay total inventado."
+      },
+      "GradesPageV1": {
+        "allOf": [{"$ref": "#/components/schemas/RecordPage"}, {"properties": {"items": {"items": {"$ref": "#/components/schemas/GradeSummaryV1"}}}}],
+        "unevaluatedProperties": false
+      },
+      "AttendancePageV1": {
+        "allOf": [{"$ref": "#/components/schemas/RecordPage"}, {"properties": {"items": {"items": {"$ref": "#/components/schemas/AttendanceSummaryV1"}}}}],
+        "unevaluatedProperties": false
+      }
+    },
+    "responses": {
+      "Grades": {"description": "Página autorizada de registros de notas, también vacía; no inventa evaluaciones ausentes.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GradesPageV1"}}}},
+      "Attendance": {"description": "Página autorizada de asistencia, también vacía; sin datos biométricos.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AttendancePageV1"}}}},
+      "BadRequest": {"description": "Destino, cursor o parámetros inválidos.", "content": {"application/json": {"schema": {"$ref": "../schemas/Error.schema.json"}}}},
+      "Unauthenticated": {"description": "Falta identidad verificada.", "content": {"application/json": {"schema": {"$ref": "../schemas/Error.schema.json"}}}},
+      "Forbidden": {"description": "Actor inactivo, destino no autorizado o vínculo ausente; no revela existencia de otros registros.", "content": {"application/json": {"schema": {"$ref": "../schemas/Error.schema.json"}}}},
+      "InternalError": {"description": "Fallo interno sanitizado.", "content": {"application/json": {"schema": {"$ref": "../schemas/Error.schema.json"}}}},
+      "Unavailable": {"description": "Conexión o lectura temporalmente no disponible, incluidos timeouts; sin reintentos automáticos ni detalles SQL/TLS privados.", "content": {"application/json": {"schema": {"$ref": "../schemas/Error.schema.json"}}}}
+    }
+  }
+}
