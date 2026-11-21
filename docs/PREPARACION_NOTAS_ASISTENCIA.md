@@ -142,3 +142,22 @@ solo en memoria y no se insertan en Oracle.
 La compilación se verifica con Java 21 y `mvnw.cmd -o -B -pl backend -am verify`,
 sin el perfil oracle-readonly-it. Las cuatro pruebas JDBC históricas y su
 corrección TLS_VERSION se conservan; no se repiten durante esta fase offline.
+
+## Entradas específicas de lectura preparadas en fase 7
+
+ReadGrades y ReadAttendance incorporan `readOwn(courseId, page)`, que exige rol
+estudiante y deriva el destino de la identidad confiable, y
+`readAssignedStudent(courseId, studentUserId, page)`, que exige rol profesor,
+matrícula del destino y asignación al curso. Comparten la autorización, lectura
+acotada y comprobaciones de alcance existentes; no crean una segunda política.
+
+Un estudiante no puede usar el método de profesor ni siquiera con su propio ID.
+Un profesor no puede usar la lectura propia de estudiante. El rol administrativo
+tampoco accede por estas entradas. El método `execute` conserva su política
+interna anterior y no debe utilizarse para implementar estas futuras rutas.
+Cada llamada resuelve una sola vez la identidad antes de comprobar sus vínculos.
+
+Las pruebas AcademicRecordRoutesTest verifican esa selección de rol y destino,
+la separación entre actor y estudiante, matrícula y asignación. Siguen vigentes
+las pruebas existentes de estado, paginación, filas cruzadas y errores. No se
+crearon beans, SQL ni controladores adicionales.

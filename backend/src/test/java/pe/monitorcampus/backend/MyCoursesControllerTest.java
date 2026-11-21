@@ -78,6 +78,17 @@ class MyCoursesControllerTest {
         assertFalse(response.getContentAsString().contains("RuntimeException"));
     }
 
+    @Test void identityDependencyFailureIsSanitizedAndStopsBeforeAcademicQueries() throws Exception {
+        var fixture = new Fixture();
+        var useCase = new MyCourses(() -> { throw new pe.monitorcampus.application.identity.AcademicIdentityUnavailable(); }, fixture, fixture);
+        var mvc = MockMvcBuilders.standaloneSetup(new MyCoursesController(new MyCoursesService(useCase)))
+            .setControllerAdvice(new AcademicApiExceptionHandler()).build();
+        var response = mvc.perform(get("/api/v1/me/cursos")).andReturn().getResponse();
+        assertEquals(503, response.getStatus());
+        assertEquals("{\"detail\":\"Servicio de identidad temporalmente no disponible.\"}", response.getContentAsString());
+        assertEquals(0, fixture.actorCalls);
+    }
+
     private static final class Fixture implements PagedCourseQueries, AcademicActorQueries {
         OptionalLong identity = OptionalLong.of(71);
         boolean active = true, failure;

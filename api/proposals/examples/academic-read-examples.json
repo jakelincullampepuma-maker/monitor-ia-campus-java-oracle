@@ -1,0 +1,32 @@
+{
+  "status": "SYNTHETIC_PROPOSAL_NOT_PUBLISHED",
+  "description": "Datos inventados solo para documentación y pruebas de contrato. No son registros Oracle, cuentas ni respuestas de endpoints habilitados. Las peticiones requieren identidad real cuando se apruebe la integración.",
+  "coursesFirst": {
+    "request": {"method": "GET", "path": "/api/v1/me/cursos", "query": {"limit": 1}},
+    "response": {"items": [{"id": 3000000001, "codigo": "SYNTH-101", "nombre": "Curso sintético A", "activo": true}], "limit": 1, "hasNext": true, "nextAfterId": 3000000001}
+  },
+  "coursesNext": {
+    "request": {"method": "GET", "path": "/api/v1/me/cursos", "query": {"afterId": 3000000001, "limit": 1}},
+    "response": {"items": [{"id": 3000000002, "codigo": "SYNTH-102", "nombre": "Curso sintético B", "activo": false}], "limit": 1, "hasNext": false, "nextAfterId": null}
+  },
+  "coursesEmpty": {
+    "request": {"method": "GET", "path": "/api/v1/me/cursos", "query": {}},
+    "response": {"items": [], "limit": 20, "hasNext": false, "nextAfterId": null}
+  },
+  "gradesNullable": {
+    "request": {"method": "GET", "path": "/api/v1/me/cursos/3000000001/notas", "query": {}},
+    "response": {"items": [{"id": 9101, "evaluacionId": 9201, "nota": null}, {"id": 9102, "evaluacionId": 9202, "nota": 18.50}], "limit": 20, "hasNext": false, "nextAfterId": null}
+  },
+  "attendanceStates": {
+    "request": {"method": "GET", "path": "/api/v1/me/cursos/3000000001/asistencias", "query": {}},
+    "response": {"items": [{"id": 9301, "sesionId": 9401, "estado": "PRESENTE"}, {"id": 9302, "sesionId": 9402, "estado": "TARDANZA"}, {"id": 9303, "sesionId": 9403, "estado": "AUSENTE"}, {"id": 9304, "sesionId": 9404, "estado": "TARDE"}], "limit": 20, "hasNext": false, "nextAfterId": null}
+  },
+  "errors": {
+    "invalidPage": {"status": 400, "body": {"detail": "Filtros o paginación no válidos."}},
+    "unauthenticated": {"status": 401, "body": {"detail": "Identidad académica autenticada requerida."}},
+    "forbidden": {"status": 403, "body": {"detail": "Acceso académico no autorizado."}},
+    "unexpected": {"status": 500, "body": {"detail": "No se pudo completar la consulta de cursos."}},
+    "unavailable": {"status": 503, "body": {"detail": "Consulta de cursos temporalmente no disponible."}},
+    "identityUnavailable": {"status": 503, "body": {"detail": "Servicio de identidad temporalmente no disponible."}}
+  }
+}

@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import pe.monitorcampus.application.AcademicAuthenticationRequired;
+import pe.monitorcampus.application.identity.AcademicIdentityUnavailable;
 import pe.monitorcampus.domain.CourseAccess;
 
 /** Scoped to the proposed courses controller; status and other contracts are unaffected. */
@@ -33,6 +34,11 @@ public class AcademicApiExceptionHandler {
     @ExceptionHandler(DataAccessException.class)
     ResponseEntity<Map<String, String>> unavailable() {
         return AcademicErrorResponses.error(503, "Consulta de cursos temporalmente no disponible.");
+    }
+
+    @ExceptionHandler(AcademicIdentityUnavailable.class)
+    ResponseEntity<Map<String, String>> identityUnavailable() {
+        return AcademicErrorResponses.error(503, "Servicio de identidad temporalmente no disponible.");
     }
 
     @ExceptionHandler(Exception.class)

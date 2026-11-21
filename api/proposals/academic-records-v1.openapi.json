@@ -10,7 +10,7 @@
       "get": {
         "operationId": "listMyGradeRecordsV1",
         "x-implementation-status": "PROPOSED_NOT_IMPLEMENTED",
-        "x-internal-use-case": "ReadGrades",
+        "x-internal-use-case": "ReadGrades.readOwn",
         "x-proposed-roles": ["estudiante"],
         "summary": "Notas propias de un estudiante matriculado",
         "description": "El usuario destino se deriva de la identidad autenticada del servidor. No se acepta un ID de estudiante/usuario/rol como query, header o cuerpo. No calcula promedios ni inventa evaluaciones sin nota. La visibilidad de notas pendientes o publicadas debe acordarse antes de implementar HTTP.",
@@ -34,7 +34,7 @@
       "get": {
         "operationId": "listMyAttendanceRecordsV1",
         "x-implementation-status": "PROPOSED_NOT_IMPLEMENTED",
-        "x-internal-use-case": "ReadAttendance",
+        "x-internal-use-case": "ReadAttendance.readOwn",
         "x-proposed-roles": ["estudiante"],
         "summary": "Asistencias propias de un estudiante matriculado",
         "description": "El usuario destino se deriva de la identidad autenticada del servidor. No se aceptan cuerpos GET ni parámetros desconocidos/repetidos. No ofrece datos biométricos ni fusiona TARDE con TARDANZA. Su semántica debe acordarse antes de publicar.",
@@ -58,7 +58,7 @@
       "get": {
         "operationId": "listAssignedStudentGradeRecordsV1",
         "x-implementation-status": "PROPOSED_NOT_IMPLEMENTED",
-        "x-internal-use-case": "ReadGrades",
+        "x-internal-use-case": "ReadGrades.readAssignedStudent",
         "x-proposed-roles": ["profesor"],
         "summary": "Notas de un estudiante matriculado en un curso asignado al profesor",
         "description": "studentUserId es el usuario académico destino, no el ID de perfil ESTUDIANTES ni la identidad del actor. Cambiarlo nunca concede acceso: el actor se deriva del contexto verificado y debe tener asignación al curso; el destino debe estar matriculado. El acceso administrativo interno no se publica mediante esta propuesta.",
@@ -83,7 +83,7 @@
       "get": {
         "operationId": "listAssignedStudentAttendanceRecordsV1",
         "x-implementation-status": "PROPOSED_NOT_IMPLEMENTED",
-        "x-internal-use-case": "ReadAttendance",
+        "x-internal-use-case": "ReadAttendance.readAssignedStudent",
         "x-proposed-roles": ["profesor"],
         "summary": "Asistencias de un estudiante matriculado en un curso asignado al profesor",
         "description": "El actor es siempre la identidad verificada del servidor. studentUserId selecciona el destino y no concede permisos. Se requieren matrícula y asignación vigentes; no hay campos biométricos ni acceso administrativo publicado.",

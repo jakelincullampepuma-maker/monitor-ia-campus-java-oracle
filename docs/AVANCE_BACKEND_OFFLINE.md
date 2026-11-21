@@ -135,3 +135,18 @@ y una autorización separada para cualquier nuevo SELECT.
 Los servicios y pruebas internos quedan disponibles para continuar el backend.
 La publicación HTTP y la validación de los nuevos recorridos contra Oracle
 requieren esos acuerdos y ensayos posteriores de solo lectura autorizados.
+
+## Continuación de fases 6 a 9
+
+El [informe de cierre independiente I1](CIERRE_I1_FASES6_9.md) actualiza este
+inventario después del checkpoint local de fases anteriores. La última
+verificación completa tiene BUILD SUCCESS con Java 21 y 119 pruebas offline,
+sin fallos, errores ni omisiones. Las cifras anteriores describen sus respectivas
+etapas; no se suman como si fueran ejecuciones de casos diferentes.
+
+Se preparó un proveedor interno de identidad verificada con vigencia de sesión,
+vínculo exacto y puertos de revocación sin implementación o registro de producción.
+Notas y asistencia incorporan entradas separadas por rol y destino. Se añadieron
+ejemplos sintéticos, pruebas de consumo Jackson/Gson y una guía de despliegue.
+Las rutas académicas siguen cerradas y los contratos compartidos vigentes no
+cambiaron. Oracle no se contactó y las cuatro pruebas JDBC históricas se conservan.

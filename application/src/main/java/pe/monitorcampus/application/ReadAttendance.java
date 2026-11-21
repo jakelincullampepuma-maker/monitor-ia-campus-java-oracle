@@ -15,7 +15,22 @@ public final class ReadAttendance {
     /** Target IDs never establish actor identity or permission. */
     public AcademicRecordPage<AttendanceQueries.Attendance> execute(long courseId, long studentUserId, AcademicRecordPageRequest page) {
         Objects.requireNonNull(page);
-        var scope = authorization.attendance(courseId, studentUserId);
+        return read(authorization.attendance(courseId, studentUserId), page);
+    }
+
+    /** Student-only entry point: the target is always the verified current user. */
+    public AcademicRecordPage<AttendanceQueries.Attendance> readOwn(long courseId, AcademicRecordPageRequest page) {
+        Objects.requireNonNull(page);
+        return read(authorization.ownAttendance(courseId), page);
+    }
+
+    /** Professor-only entry point; no administrative or self-service shortcut is exposed. */
+    public AcademicRecordPage<AttendanceQueries.Attendance> readAssignedStudent(long courseId, long studentUserId, AcademicRecordPageRequest page) {
+        Objects.requireNonNull(page);
+        return read(authorization.assignedStudentAttendance(courseId, studentUserId), page);
+    }
+
+    private AcademicRecordPage<AttendanceQueries.Attendance> read(AcademicReadScope scope, AcademicRecordPageRequest page) {
         return AcademicRecordPage.from(attendance.readFor(scope, page), page, AttendanceQueries.Attendance::id,
             row -> row.courseId() == scope.courseId() && row.studentUserId() == scope.studentUserId());
     }

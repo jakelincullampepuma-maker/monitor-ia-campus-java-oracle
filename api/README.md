@@ -82,3 +82,20 @@ y límites de las propuestas durante la verificación estructural offline.
 
 La [auditoría de fase 5](../docs/FASE5_ESTABILIZACION_BACKEND.md) contiene el estado
 actual, los riesgos corregidos, la revisión de Git y los acuerdos para I1/I4/I5.
+
+## Preparación de integración de fases 6 a 9
+
+La [guía de integración](../docs/INTEGRACION_I1_API_DESPLIEGUE.md) describe las
+operaciones propuestas, paginación, errores y requisitos de despliegue. El
+[paquete de ejemplos sintéticos](proposals/examples/academic-read-examples.json)
+no representa datos Oracle ni respuestas de endpoints habilitados.
+
+Las pruebas de contrato del backend contrastan el JSON real de cursos con esos
+ejemplos, lo consumen con Jackson y Gson 2.13.2 y comprueban Java 17 en los DTO
+compartidos. No modifican Vaadin/Android ni equivalen a probar sus aplicaciones.
+También verifican notas nulas, estados exactos de asistencia y errores fijos.
+
+Las propuestas de notas/asistencia señalan los métodos de aplicación específicos
+de estudiante y profesor. Los servicios y el recorrido de identidad siguen sin
+registrarse en producción. El [informe de cierre independiente I1](../docs/CIERRE_I1_FASES6_9.md)
+distingue la implementación offline de la autenticación e integración pendientes.

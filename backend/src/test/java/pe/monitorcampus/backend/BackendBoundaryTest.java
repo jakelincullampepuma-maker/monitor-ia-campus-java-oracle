@@ -29,6 +29,8 @@ class BackendBoundaryTest {
         for (String path : new String[]{"/api/cursos", "/api/v1/cursos", "/api/v1/me/cursos", "/api/v1/me/cursos?userId=999", "/api/v1/usuarios", "/api/v1/estudiantes",
             "/api/v1/profesores", "/api/v1/matriculas", "/api/v1/notas", "/api/v1/asistencias",
             "/api/v1/me/notas", "/api/v1/me/asistencias",
+            "/api/v1/me/cursos/10/notas", "/api/v1/me/cursos/10/asistencias",
+            "/api/v1/cursos/10/estudiantes/71/notas", "/api/v1/cursos/10/estudiantes/71/asistencias",
             "/api/v1/auth/login", "/api/v1/biometria", "/api/v1/emoscan", "/api/v1/chatbot", "/api/v1/oracle"})
             assertEquals(401, get(path).statusCode(), path);
     }
@@ -41,6 +43,10 @@ class BackendBoundaryTest {
             pe.monitorcampus.application.ReadAttendance.class, pe.monitorcampus.application.AcademicReadAuthorizer.class,
             pe.monitorcampus.application.GradeQueries.class, pe.monitorcampus.application.AttendanceQueries.class,
             pe.monitorcampus.application.AcademicRecordAccessQueries.class})
+            assertTrue(context.getBeansOfType(type).isEmpty(), type.getSimpleName());
+        for (Class<?> type : new Class<?>[]{pe.monitorcampus.application.identity.VerifiedAcademicActorProvider.class,
+            pe.monitorcampus.application.identity.VerifiedSessionSource.class, pe.monitorcampus.application.identity.AcademicIdentityLinks.class,
+            pe.monitorcampus.application.identity.SessionStateQueries.class})
             assertTrue(context.getBeansOfType(type).isEmpty(), type.getSimpleName());
     }
     @Test void noDefaultLoginOrMlBeans() throws Exception {

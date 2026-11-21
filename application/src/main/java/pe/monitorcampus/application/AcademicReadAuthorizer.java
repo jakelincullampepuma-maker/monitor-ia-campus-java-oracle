@@ -17,16 +17,27 @@ public final class AcademicReadAuthorizer {
         this.links = Objects.requireNonNull(links);
     }
 
-    AcademicReadScope grades(long courseId, long studentUserId) { return authorize(courseId, studentUserId, false); }
-    AcademicReadScope attendance(long courseId, long studentUserId) { return authorize(courseId, studentUserId, true); }
+    AcademicReadScope grades(long courseId, long studentUserId) { return authorize(courseId, studentUserId, null, false); }
+    AcademicReadScope attendance(long courseId, long studentUserId) { return authorize(courseId, studentUserId, null, true); }
+    AcademicReadScope ownGrades(long courseId) { return authorize(courseId, null, CampusRole.estudiante, false); }
+    AcademicReadScope ownAttendance(long courseId) { return authorize(courseId, null, CampusRole.estudiante, true); }
+    AcademicReadScope assignedStudentGrades(long courseId, long studentUserId) {
+        return authorize(courseId, studentUserId, CampusRole.profesor, false);
+    }
+    AcademicReadScope assignedStudentAttendance(long courseId, long studentUserId) {
+        return authorize(courseId, studentUserId, CampusRole.profesor, true);
+    }
 
-    private AcademicReadScope authorize(long courseId, long studentUserId, boolean attendance) {
-        if (courseId <= 0 || studentUserId <= 0) throw new IllegalArgumentException("Positive academic target IDs are required");
+    private AcademicReadScope authorize(long courseId, Long targetStudentUserId, CampusRole requiredRole, boolean attendance) {
+        if (courseId <= 0 || (targetStudentUserId != null && targetStudentUserId <= 0))
+            throw new IllegalArgumentException("Positive academic target IDs are required");
         var identity = identities.authenticatedUserId();
         if (identity == null || identity.isEmpty() || identity.getAsLong() <= 0) throw new AcademicAuthenticationRequired();
         long actorId = identity.getAsLong();
         var actor = actors.findByUserId(actorId).orElseThrow(AcademicAccess.Denied::new);
-        if (actor.userId() != actorId || !actor.active() || actor.role() == null) throw new AcademicAccess.Denied();
+        if (actor.userId() != actorId || !actor.active() || actor.role() == null
+            || (requiredRole != null && actor.role() != requiredRole)) throw new AcademicAccess.Denied();
+        long studentUserId = targetStudentUserId == null ? actorId : targetStudentUserId;
         if (actor.role() == CampusRole.estudiante && actorId != studentUserId) throw new AcademicAccess.Denied();
         var context = links.resolve(actorId, courseId, studentUserId).orElseThrow(AcademicAccess.Denied::new);
         if (context.actorUserId() != actorId || context.courseId() != courseId

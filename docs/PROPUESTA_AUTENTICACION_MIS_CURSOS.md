@@ -188,3 +188,16 @@ pendiente. Cualquier apertura de rutas será un cambio posterior revisado.
 
 La [preparación interna de notas y asistencia](PREPARACION_NOTAS_ASISTENCIA.md)
 permite continuar el backend sin esperar a Oracle. No añade endpoints ni permisos.
+
+## Preparación de identidad de fase 6
+
+El [recorrido de identidad preparado](AUTENTICACION_I1_PREPARACION.md) implementa
+validación temporal, emisor/audiencia explícitos, sesión vigente, vínculo exacto
+y usuario académico activo mediante puertos sin registrar. Reutiliza
+AuthenticatedActorProvider y no sustituye un verificador real ni decide dónde
+guardar los vínculos. Las fallas de dependencias generan un error sanitizado de
+indisponibilidad; no abren acceso ni se presentan como una sesión válida.
+
+La [guía de integración y despliegue](INTEGRACION_I1_API_DESPLIEGUE.md) reúne
+ejemplos sintéticos, pruebas de consumo JSON y las condiciones para conectar
+Vaadin y Android. Los acuerdos de esta propuesta siguen pendientes.

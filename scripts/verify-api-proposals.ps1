@@ -88,6 +88,15 @@ foreach ($file in Get-ChildItem -LiteralPath (Join-Path $apiRoot 'proposals') -F
 }
 Require ($operations -eq 5) 'Only courses and four unimplemented record proposals are expected'
 $records = $documents[[IO.Path]::GetFullPath((Join-Path $apiRoot 'proposals/academic-records-v1.openapi.json'))]
+$recordEntryPoints = @{
+    '/api/v1/me/cursos/{courseId}/notas' = 'ReadGrades.readOwn'
+    '/api/v1/me/cursos/{courseId}/asistencias' = 'ReadAttendance.readOwn'
+    '/api/v1/cursos/{courseId}/estudiantes/{studentUserId}/notas' = 'ReadGrades.readAssignedStudent'
+    '/api/v1/cursos/{courseId}/estudiantes/{studentUserId}/asistencias' = 'ReadAttendance.readAssignedStudent'
+}
+foreach ($entry in $recordEntryPoints.GetEnumerator()) {
+    Require ($records.paths.PSObject.Properties[$entry.Key].Value.get.'x-internal-use-case' -ceq $entry.Value) 'Proposed record routes must use the role-specific application entry point'
+}
 Require (($records.components.schemas.GradeSummaryV1.properties.PSObject.Properties.Name -join ',') -eq 'id,evaluacionId,nota') 'Grade response must omit internal actor/student/course metadata'
 Require (($records.components.schemas.AttendanceSummaryV1.properties.PSObject.Properties.Name -join ',') -eq 'id,sesionId,estado') 'Attendance response must omit identity and biometric metadata'
 Require ($records.components.schemas.GradeSummaryV1.properties.nota.type -contains 'null') 'Pending grade must remain nullable'
