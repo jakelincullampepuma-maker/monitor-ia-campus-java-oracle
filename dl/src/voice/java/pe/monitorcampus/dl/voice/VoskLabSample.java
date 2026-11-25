@@ -7,6 +7,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import pe.monitorcampus.dl.InferenceResult;
+import pe.monitorcampus.dl.lab.EvidenceStore;
 
 /** Reconoce exclusivamente la muestra TTS versionada de D6 en el laboratorio. */
 public final class VoskLabSample implements AutoCloseable {
@@ -41,6 +42,34 @@ public final class VoskLabSample implements AutoCloseable {
 
     public InferenceResult<VoiceRecognizer.Recognition> recognize() {
         return recognizer.recognizeSample(sample);
+    }
+
+    /** Carga el modelo. Cada WAV se verifica contra el catálogo fijo antes de inferir. */
+    public static CatalogSession openCatalog(Path model, EvidenceStore evidence) throws IOException {
+        return new CatalogSession(VoskSpanishRecognizer.open(model), evidence);
+    }
+
+    public static final class CatalogSession implements AutoCloseable {
+        private final VoskSpanishRecognizer recognizer;
+        private final EvidenceStore evidence;
+
+        private CatalogSession(VoskSpanishRecognizer recognizer, EvidenceStore evidence) {
+            this.recognizer = recognizer;
+            this.evidence = evidence;
+        }
+
+        public InferenceResult<VoiceRecognizer.Recognition> recognize(String id) {
+            try {
+                return recognizer.recognizeSample(evidence.wav(id));
+            } catch (IOException failure) {
+                return new InferenceResult.Failure<>(InferenceResult.FailureReason.UNAVAILABLE, 0);
+            }
+        }
+
+        @Override
+        public void close() {
+            recognizer.close();
+        }
     }
 
     @Override

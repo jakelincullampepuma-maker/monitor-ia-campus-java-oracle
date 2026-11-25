@@ -10,7 +10,16 @@ public final class VoskLaboratory {
     public static SyntheticLaboratory.Status open(SyntheticLaboratory lab, Path model, Path wav) {
         return lab.voice().open(() -> {
             var session = VoskLabSample.open(LabFiles.directory(model), LabFiles.file(wav));
-            return new Experiment.Session<>(ignored -> session.recognize(), session);
+            return new Experiment.Session<>(id -> "01-cursos".equals(id) ? session.recognize()
+                    : new pe.monitorcampus.dl.InferenceResult.Failure<>(
+                            pe.monitorcampus.dl.InferenceResult.FailureReason.UNAVAILABLE, 0), session);
+        });
+    }
+
+    public static SyntheticLaboratory.Status openCatalog(SyntheticLaboratory lab, Path model, EvidenceStore evidence) {
+        return lab.voice().open(() -> {
+            var session = VoskLabSample.openCatalog(LabFiles.directory(model), evidence);
+            return new Experiment.Session<>(session::recognize, session);
         });
     }
 

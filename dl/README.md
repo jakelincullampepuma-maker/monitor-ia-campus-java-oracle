@@ -126,8 +126,22 @@ En Windows x64 con JDK 21.0.10 y Maven Wrapper 3.9.16, el reactor de `dl` pasó 
 | D6 | Vosk, 12/12 comandos de ensayo y cinco abstenciones de control. Figuras, 72/72 frente a 62/72 del comparador. | Experimental. Figuras se entrenó en Java e infiere con DJL/ONNX. Entrenamiento mediante DJL pendiente. |
 | D7 | Fachada local, resultados separados, cierre y aislamiento comprobados, propuesta para I1. | Implementado localmente. Puerto compartido, composición efectiva con application/backend y contratos de clientes requieren coordinación. |
 
+## Laboratorio visual de D8
+
+La aplicación de escritorio reúne cinco experimentos, métricas e información técnica. Cada ejecución distingue inferencia en vivo de evidencia histórica. Swing mantiene la ventana reactiva con un trabajador para cargas, inferencias, lectura de evidencias y reproducción de WAV. Las entradas procedurales provienen de los generadores existentes y el catálogo de evidencias se verifica por SHA-256. La UI conserva `ModelAvailability.activated=false`.
+
+En D8 se verificaron 86 pruebas ordinarias, 100 con ONNX y 105 con ambos perfiles, sin fallos, errores ni omisiones. La ventana real se comprobó en Windows. La evaluación prolongada ejecutó 1.080 inferencias en tres ciclos por componente.
+
+La Fase 08.1 añade indicadores por resultado, controles compactos y gráficos Java2D de F00 a F08 y por módulo. Las cifras de Inicio proceden de la auditoría histórica D8. La validación de la revisión se registra en el apéndice del informe de auditoría.
+
+- [Configuración, lanzador y reproducción técnica](GUI-LABORATORIO.md)
+- [Manual de usuario](MANUAL-DE-USUARIO.md)
+- [Guion para la exposición](GUIA-DE-EXPOSICION.md)
+- [Auditoría y validación final](AUDITORIA-FINAL.md)
+- [Propuesta de integración para I1](INTEGRACION-I1.md)
+
 ## Privacidad y alcance
 
 Quien construye un `SyntheticImage` debe garantizar la procedencia sintética de los píxeles. La forma del raster valida sus dimensiones y longitud. Las pruebas se ejecutan sin cámaras, micrófonos, registros biométricos, datos académicos ni conexión a Oracle. Las futuras demostraciones con personas requerirán consentimiento informado, revisión institucional y un procedimiento de retirada y eliminación. Quedan excluidos la identificación de estudiantes, la vigilancia biométrica y el uso de expresiones para atribuir estados psicológicos, rendimiento o disciplina.
 
-El laboratorio trabaja con el catálogo sintético de la fase. El reconocimiento de voz entrega intenciones sin ejecutar acciones académicas. Quedan fuera del alcance de D7 la vigilancia, la identificación, la conexión Oracle, las rutas REST y la interfaz gráfica unificada.
+El laboratorio trabaja con un catálogo sintético registrado. Identificación y prueba de vida permanecen como contratos experimentales sin implementación operativa. EmoScan clasifica rasgos de dibujos, YOLOX-S se usa en escenas de objetos sin personas y la voz entrega intenciones sin ejecutar operaciones académicas. La red de figuras se entrenó en Java e infiere con DJL/ONNX. El entrenamiento directo mediante DJL sigue pendiente. La integración efectiva con Spring Boot y `application` requiere aprobación y coordinación con I1.

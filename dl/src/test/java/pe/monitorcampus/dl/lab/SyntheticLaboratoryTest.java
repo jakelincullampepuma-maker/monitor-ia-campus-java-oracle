@@ -137,7 +137,7 @@ class SyntheticLaboratoryTest {
             return new InferenceResult.Success<>(new FaceDetector.Detections(List.of()), 0);
         }, closes::incrementAndGet));
         try (lab; var executor = Executors.newFixedThreadPool(2)) {
-            var inference = executor.submit(lab::detectFaces);
+            var inference = executor.submit(() -> { return lab.detectFaces(); });
             try {
                 assertTrue(started.await(5, TimeUnit.SECONDS));
                 var unloading = executor.submit(() -> lab.unload(Component.YUNET));

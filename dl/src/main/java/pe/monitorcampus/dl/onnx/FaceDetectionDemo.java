@@ -50,10 +50,7 @@ public final class FaceDetectionDemo {
             SyntheticImage benchmarkImage = null;
             List<Detection> benchmarkDetections = List.of();
             for (var scene : scenes) {
-                BufferedImage source = ImageIO.read(directory.resolve(scene.name() + "-entrada.png").toFile());
-                if (source == null) {
-                    throw new IOException("Cannot read generated PNG for " + scene.name());
-                }
+                BufferedImage source = scene.image();
                 SyntheticImage image = SyntheticFaces.raster(source);
                 var result = requireSuccess(detector.detect(image));
                 var detections = result.value().detections();

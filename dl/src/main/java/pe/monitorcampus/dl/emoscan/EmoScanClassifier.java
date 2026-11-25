@@ -36,6 +36,13 @@ public final class EmoScanClassifier implements EmotionCandidate {
         return SyntheticExpressions.firstTestSample().image();
     }
 
+    public static List<LabDrawing> laboratoryDrawings() {
+        return SyntheticExpressions.generate(Split.TEST).stream()
+                .map(sample -> new LabDrawing(sample.id(), sample.image(), sample.label())).toList();
+    }
+
+    public record LabDrawing(String id, SyntheticImage image, Optional<Expression> expected) {}
+
     @Override
     public InferenceResult<Optional<Prediction>> evaluate(SyntheticImage sample) {
         Objects.requireNonNull(sample, "sample");

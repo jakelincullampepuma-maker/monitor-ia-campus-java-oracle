@@ -55,7 +55,7 @@ public final class SyntheticLaboratory implements AutoCloseable {
     private final Experiment<SyntheticImage, Optional<EmotionCandidate.Prediction>> expressions =
             new Experiment<>(Component.EMOSCAN);
     private final Experiment<RgbImage, ObjectDetector.Detections> objects = new Experiment<>(Component.YOLOX_S);
-    private final Experiment<Component, VoiceRecognizer.Recognition> voice = new Experiment<>(Component.VOICE);
+    private final Experiment<String, VoiceRecognizer.Recognition> voice = new Experiment<>(Component.VOICE);
     private final Experiment<float[], ShapeOnnxSession.Scores> figures = new Experiment<>(Component.FIGURES);
 
     public SyntheticLaboratory() {}
@@ -116,7 +116,27 @@ public final class SyntheticLaboratory implements AutoCloseable {
     }
 
     public InferenceResult<VoiceRecognizer.Recognition> recognizeCommand() {
-        return voice.run(() -> Component.VOICE);
+        return recognizeCommand("01-cursos");
+    }
+
+    public InferenceResult<FaceDetector.Detections> detectFaces(String id) {
+        return faces.run(() -> FixtureInputs.face(id));
+    }
+
+    public InferenceResult<Optional<EmotionCandidate.Prediction>> classifyExpression(String id) {
+        return expressions.run(() -> FixtureInputs.expression(id));
+    }
+
+    public InferenceResult<ObjectDetector.Detections> detectObjects(String id) {
+        return objects.run(() -> FixtureInputs.object(id));
+    }
+
+    public InferenceResult<VoiceRecognizer.Recognition> recognizeCommand(String id) {
+        return voice.run(() -> id);
+    }
+
+    public InferenceResult<ShapeOnnxSession.Scores> classifyFigure(String id) {
+        return figures.run(() -> FixtureInputs.figure(id));
     }
 
     public InferenceResult<ShapeOnnxSession.Scores> classifyFigure() {
@@ -135,7 +155,7 @@ public final class SyntheticLaboratory implements AutoCloseable {
     }
 
     // Punto de composición del perfil de voz y dobles de prueba en el mismo paquete.
-    Experiment<Component, VoiceRecognizer.Recognition> voice() {
+    Experiment<String, VoiceRecognizer.Recognition> voice() {
         return voice;
     }
 

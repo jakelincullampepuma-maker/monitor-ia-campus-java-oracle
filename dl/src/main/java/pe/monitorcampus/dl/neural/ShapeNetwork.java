@@ -72,6 +72,13 @@ public final class ShapeNetwork {
         return features(ShapeCorpus.firstTestSample().image());
     }
 
+    public static List<LabFigure> laboratoryFigures() {
+        return ShapeCorpus.create(ShapeCorpus.Split.TEST).stream()
+                .map(sample -> new LabFigure(sample.id(), sample.image(), sample.label())).toList();
+    }
+
+    public record LabFigure(String id, BufferedImage image, java.util.Optional<Figure> expected) {}
+
     public static float[] features(BufferedImage image) {
         Objects.requireNonNull(image, "image");
         int width = image.getWidth();

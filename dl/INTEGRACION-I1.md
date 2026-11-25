@@ -2,6 +2,8 @@
 
 Estado al 25 de noviembre de 2026. D7 entrega un laboratorio local en `dl/`. La composición con Spring Boot y los contratos compartidos requieren aprobación de Jakelin (I1).
 
+Revisión D8. La aplicación Swing es otro consumidor local de `SyntheticLaboratory`. Conserva los tipos del puerto propuesto y permite elegir muestras de un catálogo fijo verificado. Las selecciones adicionales de la ventana no amplían los DTO HTTP ni el catálogo público propuesto. La evidencia histórica queda en la aplicación local. La preparación de modelos sigue siendo explícita e independiente del transporte.
+
 ## Arquitectura verificada
 
 ```mermaid
