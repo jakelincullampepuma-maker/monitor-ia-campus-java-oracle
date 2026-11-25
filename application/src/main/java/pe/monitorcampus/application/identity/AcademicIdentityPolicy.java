@@ -15,10 +15,17 @@ public record AcademicIdentityPolicy(String issuer, String audience, Duration ma
     }
 
     boolean accepts(VerifiedSession session, Instant now) {
-        return issuer.equals(session.identity().issuer()) && audience.equals(session.audience())
-            && !session.issuedAt().isAfter(now) && !session.notBefore().isAfter(now)
-            && session.expiresAt().isAfter(now) && session.expiresAt().isAfter(session.issuedAt())
-            && session.expiresAt().isAfter(session.notBefore())
-            && Duration.between(session.issuedAt(), session.expiresAt()).compareTo(maximumLifetime) <= 0;
+        return accepts(session.identity(), session.audience(), session.issuedAt(),
+            session.notBefore(), session.expiresAt(), now);
+    }
+
+    /** Shared temporal policy for verified JWT metadata; does not assert a persisted session. */
+    public boolean accepts(ExternalSubject identity, String tokenAudience, Instant issuedAt,
+                           Instant notBefore, Instant expiresAt, Instant now) {
+        return identity != null && issuedAt != null && notBefore != null && expiresAt != null && now != null
+            && issuer.equals(identity.issuer()) && audience.equals(tokenAudience)
+            && !issuedAt.isAfter(now) && !notBefore.isAfter(now)
+            && expiresAt.isAfter(now) && expiresAt.isAfter(issuedAt) && expiresAt.isAfter(notBefore)
+            && Duration.between(issuedAt, expiresAt).compareTo(maximumLifetime) <= 0;
     }
 }
