@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Respuesta propuesta de login académico v1",
+  "type": "object", "additionalProperties": false,
+  "required": ["access_token", "token_type", "expires_in", "rol"],
+  "properties": {
+    "access_token": {"type": "string", "minLength": 1, "description": "JWT firmado; nunca registrar ni incluir tokens de ejemplo."},
+    "token_type": {"type": "string", "const": "bearer"},
+    "expires_in": {"type": "integer", "minimum": 1, "maximum": 300, "description": "Segundos de validez restantes; no autoriza renovación automática."},
+    "rol": {"type": "string", "enum": ["profesor", "estudiante"], "description": "Rol actual de Oracle para la UI, sin conceder autorización por sí mismo."}
+  },
+  "description": "Contrato nuevo solo propuesto para /api/v1/auth/login. No sustituye TokenResponse vigente, que exige nombre. No se inventa nombre ni información de perfil."
+}

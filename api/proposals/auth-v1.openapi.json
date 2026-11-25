@@ -1,0 +1,99 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Autenticación académica propia para revisión I1 I4 I5",
+    "version": "0.1.0-proposal",
+    "description": "Propuesta sin controlador, emisor, validador ni seguridad activa. Spring Security propio, BCrypt y cuenta técnica separada son acuerdos; los detalles de esta propuesta necesitan aprobación. No modifica POST /api/auth/login, LoginRequest ni TokenResponse vigentes."
+  },
+  "x-review-required": true,
+  "x-jwt-policy-proposal": {
+    "algorithm": "RS256",
+    "minimumRsaBits": 3072,
+    "accessTokenLifetimeSeconds": 300,
+    "clockSkewSeconds": 0,
+    "issuer": "PENDIENTE_DOMINIO_HTTPS_APROBADO",
+    "audience": "monitor-campus-academic-api",
+    "refreshToken": false,
+    "persistentSessions": false,
+    "credentialVersionCheckedOnEveryRequest": true,
+    "claimsSchema": {"$ref": "#/components/schemas/AcademicAccessTokenClaimsV1"},
+    "protectedHeaderSchema": {"$ref": "#/components/schemas/AcademicAccessTokenHeaderV1"}
+  },
+  "paths": {
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "loginAcademicV1",
+        "x-implementation-status": "PROPOSED_NOT_IMPLEMENTED",
+        "x-database-writes": false,
+        "summary": "Intercambiar credenciales académicas por un JWT de corta duración",
+        "description": "Solo JSON sobre HTTPS. identificador coincide exactamente con USUARIOS.USERNAME, pendiente de ratificación; no se normaliza ni acepta email como alias implícito. No admite query parameters, cookies como credencial, campos desconocidos o duplicados, roles o IDs de actor. Conservar password sin trim, cambios de mayúsculas, normalización ni truncamiento. Validar Unicode y máximo de 72 bytes UTF-8 antes de BCrypt. Cuenta ausente, password incorrecta, credencial bloqueada/deshabilitada o usuario no activo/no académico producen el mismo 401. Rate limiting y BCrypt de coste comparable incluso si falta el usuario son requisitos previos a habilitar. No ofrece registro, refresh, logout remoto ni escrituras Oracle.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "description": "Máximo propuesto de cuerpo: 4096 bytes antes de deserializar. recordarme solo puede omitirse o ser false.",
+          "content": {"application/json": {"schema": {"$ref": "schemas/AcademicLoginRequestV1.schema.json"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "JWT firmado. rol viene de Oracle y solo orienta la UI; el backend revalida estado y permisos. Sin nombre, refresh_token ni credenciales Oracle.",
+            "headers": {
+              "Cache-Control": {"schema": {"type": "string", "const": "no-store"}},
+              "Pragma": {"schema": {"type": "string", "const": "no-cache"}}
+            },
+            "content": {"application/json": {"schema": {"$ref": "schemas/AcademicTokenResponseV1.schema.json"}}}
+          },
+          "400": {"$ref": "#/components/responses/InvalidRequest"},
+          "401": {"$ref": "#/components/responses/InvalidCredentials"},
+          "413": {"$ref": "#/components/responses/BodyTooLarge"},
+          "415": {"$ref": "#/components/responses/UnsupportedMediaType"},
+          "429": {"$ref": "#/components/responses/RateLimited"},
+          "500": {"$ref": "#/components/responses/InternalError"},
+          "503": {"$ref": "#/components/responses/Unavailable"}
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AcademicAccessTokenHeaderV1": {
+        "type": "object", "additionalProperties": false,
+        "required": ["alg", "typ", "kid"],
+        "properties": {
+          "alg": {"type": "string", "const": "RS256"},
+          "typ": {"type": "string", "const": "at+jwt"},
+          "kid": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$"}
+        },
+        "description": "Diseño del JWT, no un cuerpo HTTP aceptado. kid solo selecciona una clave local aprobada; no seguir jku/x5u/URLs ni elegir algoritmos a partir del token."
+      },
+      "AcademicAccessTokenClaimsV1": {
+        "type": "object", "additionalProperties": false,
+        "required": ["iss", "aud", "sub", "iat", "nbf", "exp", "jti", "cred_ver", "token_use"],
+        "properties": {
+          "iss": {"type": "string", "format": "uri", "description": "Emisor HTTPS exacto aprobado; sin valor productivo predeterminado."},
+          "aud": {"type": "string", "const": "monitor-campus-academic-api"},
+          "sub": {"type": "string", "pattern": "^[1-9][0-9]{0,9}$", "description": "USUARIOS.ID positivo en decimal canónico; validar <= 2147483647 y existencia, después de verificar el JWT."},
+          "iat": {"type": "integer", "format": "int64", "minimum": 0},
+          "nbf": {"type": "integer", "format": "int64", "minimum": 0},
+          "exp": {"type": "integer", "format": "int64", "minimum": 1},
+          "jti": {"type": "string", "format": "uuid", "description": "Identificador aleatorio del token. No prueba una sesión activa ni existe revocación por jti."},
+          "cred_ver": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+          "token_use": {"type": "string", "const": "access"}
+        },
+        "description": "Propuesta: nbf=iat, exp=iat+300; iat/nbf <= ahora y exp > ahora, sin tolerancia de reloj. Sin password, hash, nombre, email ni rol como autoridad. Comparar cred_ver con estado actual; no es una tabla de sesiones."
+      }
+    },
+    "responses": {
+      "InvalidRequest": {"description": "400: solicitud no válida, sin reflejar valores.", "content": {"application/json": {"schema": {"$ref": "../schemas/Error.schema.json"}}}},
+      "InvalidCredentials": {"description": "401: mismo detail para cuenta ausente, password incorrecta, bloqueo, deshabilitación, usuario inactivo o rol no admitido.", "content": {"application/json": {"schema": {"$ref": "../schemas/Error.schema.json"}}}},
+      "BodyTooLarge": {"description": "413: cuerpo superior al límite.", "content": {"application/json": {"schema": {"$ref": "../schemas/Error.schema.json"}}}},
+      "UnsupportedMediaType": {"description": "415: se requiere application/json.", "content": {"application/json": {"schema": {"$ref": "../schemas/Error.schema.json"}}}},
+      "RateLimited": {
+        "description": "429: límite temporal excedido, aplicado también a identificadores inexistentes.",
+        "headers": {"Retry-After": {"schema": {"type": "integer", "minimum": 1}, "description": "Segundos antes de intentar nuevamente."}},
+        "content": {"application/json": {"schema": {"$ref": "../schemas/Error.schema.json"}}}
+      },
+      "InternalError": {"description": "500: fallo interno sanitizado.", "content": {"application/json": {"schema": {"$ref": "../schemas/Error.schema.json"}}}},
+      "Unavailable": {"description": "503: autenticación no disponible; no emitir JWT ni reintentar credenciales automáticamente.", "content": {"application/json": {"schema": {"$ref": "../schemas/Error.schema.json"}}}}
+    }
+  }
+}

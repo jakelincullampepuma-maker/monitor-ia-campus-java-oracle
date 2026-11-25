@@ -99,3 +99,24 @@ Las propuestas de notas/asistencia señalan los métodos de aplicación específ
 de estudiante y profesor. Los servicios y el recorrido de identidad siguen sin
 registrarse en producción. El [informe de cierre independiente I1](../docs/CIERRE_I1_FASES6_9.md)
 distingue la implementación offline de la autenticación e integración pendientes.
+
+## Contratos académicos para revisión con autenticación propia
+
+Los acuerdos actuales fijan Spring Security propio, BCrypt en una nueva tabla
+de credenciales, cuenta técnica separada y JWT sin tabla de sesiones inicial.
+El [contrato de login](proposals/auth-v1.openapi.json) se añade como propuesta
+de POST /api/v1/auth/login. Cursos y registros conservan sus rutas y proyecciones.
+Son cuatro contratos funcionales en tres OpenAPI para evitar duplicar notas
+y asistencia, que comparten parámetros y respuestas.
+
+Los dos esquemas de login nuevos están en proposals/schemas. Reutilizan los
+nombres de LoginRequest y mantienen intactos LoginRequest.schema.json,
+TokenResponse.schema.json y los DTO Java compartidos. La nueva respuesta no
+inventa nombre ni refresh_token. Antes de aprobar el identificador, comprobar
+también que el mínimo heredado de tres caracteres sea compatible con los
+USERNAME existentes; esta revisión no cambia usuarios para adaptarlos.
+
+La [matriz de revisión I1](../docs/REVISION_CONTRATOS_ACADEMICOS_I1.md) y el
+[diseño de seguridad](../docs/AUTENTICACION_ACADEMICA_JWT_REVISION.md) describen
+las decisiones concretas pendientes y el SQL bloqueado para revisión DBA.
+No existe login habilitado, JWT emitido ni nuevo acceso Oracle.

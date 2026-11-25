@@ -3,13 +3,15 @@
   "info": {
     "title": "Mis cursos - preparación offline pendiente de revisión I1/I4/I5",
     "version": "0.1.0-proposal",
-    "description": "Contrato aditivo no publicado. El controlador requiere el perfil academic-courses y una fuente real de identidad aún ausente; Spring Security continúa denegando las rutas académicas. No modifica /api/cursos, Course ni /api/v1/status."
+    "description": "Contrato aditivo no publicado. Requiere el perfil academic-courses y la futura autenticación propia Spring Security/JWT; las rutas continúan denegadas. Los acuerdos no equivalen a una implementación. No modifica /api/cursos, Course ni /api/v1/status."
   },
   "paths": {
     "/api/v1/me/cursos": {
       "get": {
         "operationId": "listMyCoursesV1",
         "x-implementation-status": "OFFLINE_PREPARATION_DISABLED",
+        "x-review-required": true,
+        "x-authorized-oracle-views": ["V_USUARIOS_CURSOS", "V_ESTUDIANTES_CURSOS", "V_PROFESORES_CURSOS", "V_CURSOS_LECTURA", "V_MATRICULAS_CURSOS", "V_ASIGNACIONES_CURSOS"],
         "summary": "Cursos del estudiante o profesor autenticado, sin IDs de actor aportados por el cliente",
         "description": "Orden fijo ID ascendente. afterId es solo un cursor de curso y no prueba autorización. Se consultan hasta limit+1 filas dentro del alcance académico. No hay snapshot ni total inventado. Sin activo se incluyen ambos estados. Solo se aceptan cursores/límites decimales sin signos ni espacios y activo=true o activo=false. Se rechazan cuerpos GET, parámetros vacíos, desconocidos o repetidos. Headers, cuerpos e IDs del cliente no establecen identidad. Roles/estado se comprueban en las vistas; admin no está incluido en este caso de uso.",
         "security": [{"bearerAuth": []}],
@@ -31,7 +33,7 @@
   },
   "components": {
     "securitySchemes": {
-      "bearerAuth": {"type": "http", "scheme": "bearer", "description": "Referencia de diseño. No existe emisor ni validador de tokens implementado en esta fase."}
+      "bearerAuth": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT", "description": "JWT propio según auth-v1.openapi.json, pendiente de revisión e implementación. Validar firma/emisor/audiencia/vigencia y estado actual; nunca aceptar IDs o roles HTTP como identidad."}
     }
   }
 }

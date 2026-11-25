@@ -15,6 +15,7 @@ import pe.monitorcampus.application.AttendanceQueries;
 import pe.monitorcampus.application.GradeQueries;
 import pe.monitorcampus.contracts.CourseSummaryV1;
 import pe.monitorcampus.contracts.MyCoursesPageV1;
+import pe.monitorcampus.contracts.LoginRequest;
 import pe.monitorcampus.domain.AttendanceStatus;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -89,7 +90,7 @@ class ProposedApiCompatibilityTest {
 
     @Test void proposedExamplesAreLabeledAndSharedDtosRemainJava17Bytecode() throws Exception {
         assertEquals("SYNTHETIC_PROPOSAL_NOT_PUBLISHED", examples.get("status").getAsString());
-        for (var type : List.of(CourseSummaryV1.class, MyCoursesPageV1.class)) {
+        for (var type : List.of(CourseSummaryV1.class, MyCoursesPageV1.class, LoginRequest.class)) {
             try (var input = new DataInputStream(type.getResourceAsStream(type.getSimpleName() + ".class"))) {
                 assertEquals(0xCAFEBABE, input.readInt());
                 input.readUnsignedShort();

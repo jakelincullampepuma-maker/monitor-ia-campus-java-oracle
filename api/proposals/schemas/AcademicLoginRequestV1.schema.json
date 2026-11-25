@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Solicitud propuesta de login académico v1",
+  "description": "Especializa el contrato existente sin modificarlo. USERNAME exacto, no email implícito. Los bytes UTF-8 y Unicode requieren validación adicional en servidor.",
+  "allOf": [
+    {"$ref": "../../schemas/LoginRequest.schema.json"},
+    {
+      "properties": {
+        "identificador": {"type": "string", "maxLength": 50, "description": "Coincidencia binaria con USERNAME. No recortar ni cambiar mayúsculas."},
+        "password": {
+          "type": "string", "format": "password", "writeOnly": true,
+          "minLength": 1, "maxLength": 72,
+          "x-max-utf8-bytes": 72, "x-transformations": "NONE",
+          "description": "Entre 1 y 72 bytes UTF-8 en login. Conservar espacios y Unicode válido; rechazar NUL y Unicode mal formado. No truncar, prehashear ni normalizar."
+        },
+        "recordarme": {"type": "boolean", "const": false, "default": false, "description": "Sin refresh ni sesión persistente inicial. true es 400."}
+      }
+    }
+  ]
+}

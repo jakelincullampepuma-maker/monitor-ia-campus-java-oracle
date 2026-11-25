@@ -3,7 +3,14 @@
   "info": {
     "title": "Notas y asistencia de lectura pendientes de acuerdo I1 I4 I5",
     "version": "0.1.0-proposal",
-    "description": "Propuesta sin controladores, DTO compartidos, beans ni adaptadores Oracle nuevos. No modifica MyGrades ni api/openapi.json. Las rutas siguen cerradas. Cada futuro controlador debe mapear el resultado interno y eliminar los IDs de alcance antes de serializarlo. La autenticación, la publicación de notas y las proyecciones Oracle requieren revisión del equipo."
+    "description": "Dos contratos funcionales propuestos: notas y asistencia, cada uno con lectura propia y de profesor. Sin controladores, DTO compartidos, beans ni adaptadores Oracle nuevos. No modifica MyGrades ni api/openapi.json. Rutas cerradas. El futuro controlador elimina IDs internos de alcance. La autenticación propia se diseña en auth-v1.openapi.json; visibilidad y proyecciones Oracle siguen pendientes."
+  },
+  "x-review-required": true,
+  "x-visibility-approval-required": {
+    "grades": "No publicar hasta acordar notas pendientes/publicadas e histórico. La proyección candidata actual no incorpora un indicador de publicación.",
+    "attendance": "Conservar PRESENTE,TARDANZA,AUSENTE,TARDE sin fusionarlos; aprobar su semántica antes de publicar.",
+    "professor": "Solo readAssignedStudent: profesor asignado y estudiante matriculado. No publicar execute ni acceso administrativo.",
+    "additionalFilters": "No hay filtros de fecha, período ni publicación: no están respaldados por estos contratos."
   },
   "paths": {
     "/api/v1/me/cursos/{courseId}/notas": {
@@ -107,7 +114,7 @@
   },
   "components": {
     "securitySchemes": {
-      "bearerAuth": {"type": "http", "scheme": "bearer", "description": "Diseño pendiente. No existe fuente de autenticación ni validador configurado. La presencia de un header Bearer por sí sola no autentica a nadie."}
+      "bearerAuth": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT", "description": "JWT propio propuesto en auth-v1.openapi.json. Aún sin emisor ni validador configurado. Un header Bearer no autentica por sí solo; revalidar identidad y alcance actuales."}
     },
     "parameters": {
       "CourseId": {"name": "courseId", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}},
