@@ -1,5 +1,9 @@
 # Autenticación I1: claves externas, frontera HTTP y almacenamiento compartido
 
+Ampliación del 25/11: ya están preparados los adaptadores JDBC de los tres
+puertos y el DataSource independiente opcional. Véase el [estado de integración](CIERRE_I1_INTEGRACION_PREPARADA.md).
+Las secciones siguientes conservan la revisión del 23/11; ningún login se activa.
+
 Actualización del 23 de noviembre de 2026 sobre el checkpoint offline de 145
 pruebas. Se reutilizan LoginAcademic, los puertos de credenciales/estado/actor,
 BCrypt, Rs256AcademicTokens y los servicios académicos existentes.

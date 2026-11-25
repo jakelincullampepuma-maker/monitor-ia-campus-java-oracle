@@ -1,4 +1,10 @@
 # Contratos compartidos
+
+Estado actual I1: [integración preparada y condiciones de activación](../docs/CIERRE_I1_INTEGRACION_PREPARADA.md).
+Los controladores de registros se validan offline sin abrir rutas. El esquema
+[AcademicWriteIntentV1](proposals/schemas/AcademicWriteIntentV1.schema.json) es
+solo una propuesta de planes internos, sin endpoint, permisos o escritor.
+
 `openapi.json` es la referencia inicial y `schemas/` contiene JSON Schema 2020-12.
 Solo GET `/api/v1/status` es operativo; el resto tiene `PROPOSED_NOT_IMPLEMENTED`.
 No presentar esas rutas como migradas desde FastAPI. El backend deniega su acceso

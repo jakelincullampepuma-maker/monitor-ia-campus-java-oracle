@@ -1,5 +1,8 @@
 # Cierre independiente de I1 en fases 6 a 9
 
+Este documento conserva la evidencia histórica del 21/11. Para el estado actual
+y los pendientes concretos, véase [integración preparada I1](CIERRE_I1_INTEGRACION_PREPARADA.md).
+
 21 de noviembre de 2026. Rama `i1/backend-oracle-integracion`, a partir del
 checkpoint local `e5e92a2`. La preparación independiente de estas fases está
 implementada y validada offline: BUILD SUCCESS con Java 21.0.13 y 119 pruebas,

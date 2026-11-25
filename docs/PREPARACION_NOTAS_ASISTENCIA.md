@@ -1,11 +1,16 @@
 # Preparación interna de notas y asistencia
 
+Actualización 25/11: [integración preparada I1](CIERRE_I1_INTEGRACION_PREPARADA.md)
+registra los controladores y servicios HTTP deshabilitados, la dependencia de
+PublishedGradeQueries y el adaptador de vínculos sobre las seis vistas existentes.
+La evidencia del 21/11 que sigue no acredita vistas nuevas ni JDBC de registros.
+
 21 de noviembre de 2026. Backend de Jakelin en la rama i1/backend-oracle-integracion.
 
 El backend puede avanzar offline con servicios de lectura y reglas de acceso
 independientes de Oracle. ReadGrades y ReadAttendance están implementados como
-servicios internos sin beans de Spring, controladores, adaptadores JDBC ni
-contratos REST publicados. Las seis vistas de cursos siguen siendo el único
+servicios internos; ahora tienen preparación HTTP opcional, sin adaptadores JDBC
+de registros ni contratos REST publicados. Las seis vistas de cursos siguen siendo el único
 alcance Oracle autorizado; esta preparación no solicita ni aplica permisos.
 
 ## Servicios y autorización
@@ -111,10 +116,12 @@ forma explícita junto con esa nueva política. Ahora permanece intacta.
 
 GET `/api/v1/status` sigue operativo en PREPARATION. GET `/api/v1/me/cursos`
 permanece como propuesta cerrada, con controlador, servicio HTTP, caso de uso
-y repositorio preparados. Las rutas de notas y asistencia no tienen controlador.
+y repositorio preparados. Las cuatro rutas propuestas de notas/asistencia tienen
+un controlador bajo academic-records-preparation; permanece denegado incluso
+activando el perfil y requiere un adaptador de publicación aprobado, hoy ausente.
 
 Los errores preparados de cursos mantienen `{detail}` para 400, 401, 403, 500
-y 503. El manejador está limitado a MyCoursesController; no cambia la respuesta
+y 503. El manejador está limitado a los controladores académicos; no cambia la respuesta
 de estado. Las excepciones no exponen mensajes SQL ni detalles internos. La
 cadena de seguridad deniega las rutas académicas también ante una identidad
 autenticada; sus respuestas 401 y 403 usan JSON sanitizado.
