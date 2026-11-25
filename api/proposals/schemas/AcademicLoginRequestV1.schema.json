@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Solicitud propuesta de login académico v1",
-  "description": "Especializa el contrato existente sin modificarlo. USERNAME exacto, no email implícito. Los bytes UTF-8 y Unicode requieren validación adicional en servidor.",
+  "description": "Especializa LoginRequest, cuya politica de password tambien exige 1..72 bytes UTF-8. USERNAME exacto, no email implicito. maxLength cuenta puntos de codigo y no sustituye la validacion adicional de bytes y Unicode en servidor.",
   "allOf": [
     {"$ref": "../../schemas/LoginRequest.schema.json"},
     {

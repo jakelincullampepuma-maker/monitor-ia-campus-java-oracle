@@ -110,8 +110,12 @@ Son cuatro contratos funcionales en tres OpenAPI para evitar duplicar notas
 y asistencia, que comparten parámetros y respuestas.
 
 Los dos esquemas de login nuevos están en proposals/schemas. Reutilizan los
-nombres de LoginRequest y mantienen intactos LoginRequest.schema.json,
-TokenResponse.schema.json y los DTO Java compartidos. La nueva respuesta no
+nombres de LoginRequest. La revision de BCrypt del 25/11/2026 armoniza la
+password del esquema compartido y su copia OpenAPI: maxLength 128 pasa a 72,
+con x-max-utf8-bytes=72 y validacion adicional UTF-8 en servidor. No cambia
+campos del DTO Java ni TokenResponse.schema.json. Es una restriccion de entrada
+que Rose y Jesus deben trasladar a sus clientes; 72 caracteres no garantizan
+72 bytes. La nueva respuesta no
 inventa nombre ni refresh_token. Antes de aprobar el identificador, comprobar
 también que el mínimo heredado de tres caracteres sea compatible con los
 USERNAME existentes; esta revisión no cambia usuarios para adaptarlos.

@@ -17,7 +17,10 @@
       "format": "password",
       "writeOnly": true,
       "minLength": 1,
-      "maxLength": 128
+      "maxLength": 72,
+      "x-max-utf8-bytes": 72,
+      "x-transformations": "NONE",
+      "description": "Entre 1 y 72 bytes UTF-8, no 72 caracteres arbitrarios. maxLength cuenta puntos de codigo; el servidor valida adicionalmente los bytes, NUL y Unicode mal formado antes de BCrypt. Rechazar el exceso sin truncar, normalizar, recortar ni prehashear."
     },
     "recordarme": {
       "type": "boolean",

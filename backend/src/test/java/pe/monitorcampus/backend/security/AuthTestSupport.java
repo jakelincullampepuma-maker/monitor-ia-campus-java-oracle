@@ -13,7 +13,6 @@ import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Map;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import pe.monitorcampus.application.identity.AcademicIdentityPolicy;
 
 /** Ephemeral material only; never serialized to a file, fixture, log or assertion value. */
@@ -40,8 +39,7 @@ public final class AuthTestSupport {
         finally { Arrays.fill(bytes, (byte) 0); }
     }
     public static String hash(char[] password) {
-        return new BCryptPasswordEncoder(BCryptPasswordEncoder.BCryptVersion.$2B, 12)
-            .encode(java.nio.CharBuffer.wrap(password));
+        return new BCryptAcademicPasswordVerifier().encode(password);
     }
     public static final class MutableClock extends Clock {
         public Instant now = NOW;

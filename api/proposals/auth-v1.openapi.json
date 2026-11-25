@@ -3,7 +3,7 @@
   "info": {
     "title": "Autenticación académica propia para revisión I1 I4 I5",
     "version": "0.1.0-proposal",
-    "description": "Propuesta sin controlador, emisor, validador ni seguridad activa. Spring Security propio, BCrypt y cuenta técnica separada son acuerdos; los detalles de esta propuesta necesitan aprobación. No modifica POST /api/auth/login, LoginRequest ni TokenResponse vigentes."
+    "description": "Contrato para revision, sin login ni seguridad academica activos en produccion. Existen emisor, validador y frontera HTTP preparados offline, sin registro productivo. Spring Security propio, BCrypt y cuenta tecnica separada son acuerdos; los detalles necesitan aprobacion. No habilita POST /api/auth/login ni cambia TokenResponse. LoginRequest compartido y su copia OpenAPI declaran ahora el limite de 72 bytes UTF-8, sin cambiar sus campos."
   },
   "x-review-required": true,
   "x-jwt-policy-proposal": {

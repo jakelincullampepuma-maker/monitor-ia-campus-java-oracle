@@ -21,8 +21,13 @@ class AcademicAuthProposalTest {
         assertEquals(72, refinements.getAsJsonObject("password").get("x-max-utf8-bytes").getAsInt());
         assertEquals("NONE", refinements.getAsJsonObject("password").get("x-transformations").getAsString());
         assertFalse(refinements.getAsJsonObject("recordarme").get("const").getAsBoolean());
-        assertEquals(128, legacy.getAsJsonObject("properties").getAsJsonObject("password").get("maxLength").getAsInt(),
-            "The older shared contract must not be narrowed by this proposal");
+        var basePassword = legacy.getAsJsonObject("properties").getAsJsonObject("password");
+        assertEquals(72, basePassword.get("maxLength").getAsInt());
+        assertEquals(72, basePassword.get("x-max-utf8-bytes").getAsInt());
+        assertEquals("NONE", basePassword.get("x-transformations").getAsString());
+        var openapiPassword = document("api/openapi.json").getAsJsonObject("components").getAsJsonObject("schemas")
+            .getAsJsonObject("LoginRequest").getAsJsonObject("properties").getAsJsonObject("password");
+        assertEquals(basePassword, openapiPassword, "Shared schema and bundled OpenAPI must promise the same input");
     }
 
     @Test void loginResponseIsSeparateFromLegacyProfileShapeAndReturnsNoRefreshCredential() {

@@ -9,6 +9,7 @@ import java.util.Objects;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import tools.jackson.core.JsonToken;
+import pe.monitorcampus.application.auth.PasswordInput;
 
 /** Complete proposed input boundary; deliberately NOT a controller/bean or a security-chain registration. */
 public final class AcademicLoginHttpHandler {
@@ -57,7 +58,7 @@ public final class AcademicLoginHttpHandler {
                     switch (name) {
                         case "identificador" -> { if (value!=JsonToken.VALUE_STRING) return error(400); identifier=parser.getString(); }
                         case "password" -> {
-                            if (value!=JsonToken.VALUE_STRING || parser.getStringLength()>72) return error(400);
+                            if (value!=JsonToken.VALUE_STRING || parser.getStringLength()>PasswordInput.MAX_UTF8_BYTES) return error(400);
                             password=Arrays.copyOfRange(parser.getStringCharacters(),parser.getStringOffset(),
                                 parser.getStringOffset()+parser.getStringLength());
                         }

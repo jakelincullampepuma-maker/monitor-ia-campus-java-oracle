@@ -27,14 +27,15 @@ class AcademicLoginHttpBoundaryTest {
     static final String HASH = hash(PASSWORD);
     final MutableClock clock = new MutableClock();
     final Rs256AcademicTokens tokens = tokens(clock);
-    int attempts, credentialReads;
+    int attempts, credentialReads, passwordChecks;
     boolean unavailable, limited;
     final AcademicLoginHttpHandler handler = new AcademicLoginHttpHandler(new AcademicLoginFacade(new LoginAcademic(
         identifier -> { credentialReads++; if (unavailable) throw new IllegalStateException("PRIVATE_SENTINEL");
             return identifier.equals("offline-academic") ? Optional.of(new AcademicCredentials.Credential(
                 new CredentialStateQueries.State(71,1,true,null),HASH)) : Optional.empty(); },
         id -> Optional.of(new CredentialStateQueries.State(71,1,true,null)),
-        id -> Optional.of(new CourseAccess.Actor(71,CampusRole.estudiante,true)),new BCryptAcademicPasswordVerifier(),tokens,
+        id -> Optional.of(new CourseAccess.Actor(71,CampusRole.estudiante,true)),
+        (password, hash) -> { passwordChecks++; return new BCryptAcademicPasswordVerifier().matches(password, hash); },tokens,
         (id,source) -> { attempts++; return new LoginAttemptGate.Decision(!limited,limited?30:0); },clock,HASH)));
     final MockMvc mvc = MockMvcBuilders.standaloneSetup(new Harness(handler)).build();
     final JsonMapper json = new JsonMapper();
@@ -71,7 +72,8 @@ class AcademicLoginHttpBoundaryTest {
         for (String identifier : List.of("ab","\uD83D\uDE00".repeat(2),"a".repeat(51))) {
             error(request(json.writeValueAsBytes(Map.of("identificador",identifier,"password","synthetic"))),400);
         }
-        for (String password : List.of("", "x".repeat(73), "\u00e9".repeat(37), "x\0y")) {
+        for (String password : List.of("", "x".repeat(73), "\u00e9".repeat(37), "\uD83D\uDE00".repeat(19),
+            "\u00e9".repeat(36) + "a", "\uD83D\uDE00".repeat(18) + "a", "x\0y")) {
             error(request(json.writeValueAsBytes(Map.of("identificador","offline-academic","password",password))),400);
         }
         error(request("{\"identificador\":\"\\uD800\",\"password\":\"synthetic\"}".getBytes(StandardCharsets.UTF_8)),400);
@@ -79,6 +81,14 @@ class AcademicLoginHttpBoundaryTest {
         error(request(new byte[]{(byte)0xc3,(byte)0x28}),400);
         error(request("{}".getBytes(StandardCharsets.UTF_16)),400);
         assertEquals(0,attempts); assertEquals(0,credentialReads);
+        assertEquals(0,passwordChecks,"Invalid bytes/Unicode must never reach BCrypt");
+    }
+    @Test void exactly72Utf8BytesReachBcryptThroughHttpForAsciiAccentsAndEmojis() throws Exception {
+        for (String value : List.of("a".repeat(72), "\u00e9".repeat(36), "\uD83D\uDE00".repeat(18))) {
+            // Deliberately different from the ephemeral fixture password: valid input reaches a real mismatch.
+            error(request(json.writeValueAsBytes(Map.of("identificador","offline-academic","password",value))),401);
+        }
+        assertEquals(3,passwordChecks); assertEquals(3,attempts); assertEquals(3,credentialReads);
     }
     @Test void exactBodyLimitIsAcceptedAndBothDeclaredAndStreamingOversizeAreBounded() throws Exception {
         byte[] valid = payload(); byte[] boundary = Arrays.copyOf(valid,4096);

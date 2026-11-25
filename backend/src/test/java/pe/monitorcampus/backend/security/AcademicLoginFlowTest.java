@@ -102,8 +102,14 @@ class AcademicLoginFlowTest {
         var service = login();
         assertThrows(InvalidAcademicLogin.class, () -> service.execute("offline-academic", PASSWORD, true, SOURCE));
         assertThrows(InvalidAcademicLogin.class, () -> service.execute("x", PASSWORD, false, SOURCE));
-        assertThrows(InvalidAcademicLogin.class, () -> service.execute("offline-academic", new char[73], false, SOURCE));
+        for (String value : List.of("a".repeat(73), "\u00e9".repeat(37), "\uD83D\uDE00".repeat(19),
+            "\u00e9".repeat(36) + "a", "\uD83D\uDE00".repeat(18) + "a")) {
+            char[] invalid = value.toCharArray();
+            try { assertThrows(InvalidAcademicLogin.class, () -> service.execute("offline-academic", invalid, false, SOURCE)); }
+            finally { Arrays.fill(invalid, '\0'); }
+        }
         assertEquals(0, attempts);
+        assertEquals(0, checks, "UTF-8 validation must precede every password verifier invocation");
         decision = new LoginAttemptGate.Decision(false, 30);
         var limited = assertThrows(LoginThrottled.class, () -> service.execute("offline-academic", PASSWORD, false, SOURCE));
         assertEquals(30, limited.retryAfterSeconds()); assertEquals(0, checks); assertEquals(0, issues);
