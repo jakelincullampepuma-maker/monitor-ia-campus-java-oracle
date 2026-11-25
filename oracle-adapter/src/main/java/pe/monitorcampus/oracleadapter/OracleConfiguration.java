@@ -9,17 +9,23 @@ import java.security.KeyStore;
 import java.util.Arrays;
 import java.util.Locale;
 import javax.sql.DataSource;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import pe.monitorcampus.application.CourseQueries;
+import pe.monitorcampus.application.AcademicRecordAccessQueries;
 @Configuration(proxyBeanMethods=false)
 @Profile("oracle")
 public class OracleConfiguration {
     @Bean
-    public CourseQueries courseQueries(DataSource oracleDataSource) {
+    public CourseQueries courseQueries(@Qualifier("oracleDataSource") DataSource oracleDataSource) {
         return new JdbcCourseQueries(oracleDataSource);
+    }
+    @Bean
+    public AcademicRecordAccessQueries academicRecordAccessQueries(@Qualifier("oracleDataSource") DataSource oracleDataSource) {
+        return new JdbcAcademicRecordAccessQueries(oracleDataSource);
     }
     @Bean(destroyMethod="close")
     public DataSource oracleDataSource(@Value("${ORACLE_JDBC_URL}") String url,
