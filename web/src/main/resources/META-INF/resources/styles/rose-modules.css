@@ -1887,3 +1887,14 @@
     flex-wrap: wrap;
   }
 }
+
+/* Ajuste de flecha en filtros del directorio de usuarios */
+vaadin-combo-box.people-filter-select::part(toggle-button) {
+    margin-inline-start: auto;
+    flex-shrink: 0;
+}
+
+vaadin-combo-box.people-filter-select::part(input-field) {
+    padding-inline-end: 8px;
+}
+

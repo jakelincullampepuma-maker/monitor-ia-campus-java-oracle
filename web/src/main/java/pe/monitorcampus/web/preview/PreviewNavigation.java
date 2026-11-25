@@ -19,11 +19,14 @@ public final class PreviewNavigation {
                     item("estudiantes","Estudiantes","users"),item("calendario","Sesiones","calendar"),
                     item("asistencia","Asistencia","attendance"),item("actividades","Actividades","document"),
                     item("evaluaciones","Evaluaciones","grade"),item("notas","Calificaciones","activity"),
-                    item("indicadores","Indicadores","activity"),item("anuncios","Anuncios","bell"),
+                    item("indicadores","Indicadores","activity"),item("laboratorio","Laboratorio IA","spark"),
+                    item("anuncios","Anuncios","bell"),
                     item("ayuda","Ayuda","help"),item("perfil","Mi perfil","profile"),
                     item("configuracion","Configuración","shield"));
             case ADMIN -> List.of(item("inicio","Dashboard","home"),item("usuarios","Usuarios","users"),
-                    item("cursos","Cursos","courses"),item("auditoria","Auditoría","shield"),
+                    item("cursos","Cursos","courses"),item("matriculas","Matrículas","document"),
+                    item("laboratorio","Laboratorio IA","spark"),
+                    item("auditoria","Auditoría","shield"),
                     item("perfil","Perfil","profile"),item("ayuda","Ayuda","help"));
         };
     }
