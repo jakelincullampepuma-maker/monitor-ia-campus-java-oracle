@@ -25,6 +25,8 @@ Require ($implemented -eq 1 -and $proposed -eq 9) 'One implemented status route 
 foreach($json in Get-ChildItem -LiteralPath (Join-Path $root 'api') -Recurse -File -Filter '*.json') { $null=Get-Content -Raw -Encoding UTF8 -LiteralPath $json.FullName | ConvertFrom-Json }
 & (Join-Path $root 'scripts/verify-api-proposals.ps1')
 Require ($true) 'API proposal references and disabled operation boundaries validated offline'
+& (Join-Path $root 'scripts/verify-academic-auth-review.ps1')
+Require ($true) 'Academic authentication SQL and contracts remain review-only'
 $sql=Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $root 'database/oracle/001_initial.sql')
 Require ([regex]::Matches($sql,'(?im)^\s*CREATE TABLE ').Count -eq 10) 'Oracle proposal has 10 tables (static check only)'
 Require ([regex]::Matches($sql,'(?i)FOREIGN KEY').Count -eq 12) 'Oracle proposal has 12 foreign keys (static check only)'
