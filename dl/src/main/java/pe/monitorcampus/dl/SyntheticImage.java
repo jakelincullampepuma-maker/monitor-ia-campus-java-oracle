@@ -13,9 +13,7 @@ public final class SyntheticImage {
 
     public SyntheticImage(int width, int height, byte[] pixels) {
         Objects.requireNonNull(pixels, "pixels");
-        if (width <= 0 || height <= 0 || (long) width * height != pixels.length) {
-            throw new IllegalArgumentException("Dimensions must be positive and match the pixel count");
-        }
+        RasterLimits.validate(width, height, 1, pixels.length);
         this.width = width;
         this.height = height;
         this.pixels = pixels.clone();

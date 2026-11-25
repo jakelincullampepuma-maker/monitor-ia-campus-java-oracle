@@ -32,6 +32,10 @@ public final class EmoScanClassifier implements EmotionCandidate {
         return new EmoScanClassifier(network, selectPolicy(validation));
     }
 
+    public static SyntheticImage laboratorySample() {
+        return SyntheticExpressions.firstTestSample().image();
+    }
+
     @Override
     public InferenceResult<Optional<Prediction>> evaluate(SyntheticImage sample) {
         Objects.requireNonNull(sample, "sample");

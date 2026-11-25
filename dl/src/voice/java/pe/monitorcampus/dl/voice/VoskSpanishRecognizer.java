@@ -45,18 +45,24 @@ public final class VoskSpanishRecognizer implements VoiceRecognizer {
 
     public static VoskSpanishRecognizer open(Path directory) throws IOException {
         Path root = Objects.requireNonNull(directory, "model").toRealPath();
-        try (var paths = Files.walk(root)) {
-            var actual = paths.filter(path -> Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS))
+        try (var paths = Files.walk(root, 4)) {
+            var entries = paths.limit(33).toList();
+            var actual = entries.stream().filter(path -> Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS))
                     .map(path -> root.relativize(path).toString().replace('\\', '/')).toList();
-            if (actual.size() != MODEL_FILES.size() || !MODEL_FILES.keySet().containsAll(actual)) {
+            if (entries.size() > 32 || entries.stream().anyMatch(Files::isSymbolicLink)
+                    || actual.size() != MODEL_FILES.size() || !MODEL_FILES.keySet().containsAll(actual)) {
                 throw new IOException("Unexpected Vosk model file inventory");
             }
         }
+        long remainingBytes = 96L * 1024 * 1024;
         for (var entry : MODEL_FILES.entrySet()) {
             Path path = root.resolve(entry.getKey());
-            if (!path.toRealPath().startsWith(root) || !digest(path).equals(entry.getValue())) {
+            long size = Files.size(path);
+            if (!path.toRealPath().startsWith(root) || size > remainingBytes
+                    || !digest(path, size).equals(entry.getValue())) {
                 throw new IOException("Invalid Vosk model integrity for " + entry.getKey());
             }
+            remainingBytes -= size;
         }
         var phrases = new ArrayList<>(SpanishCommands.vocabulary());
         phrases.add("[unk]");
@@ -68,13 +74,20 @@ public final class VoskSpanishRecognizer implements VoiceRecognizer {
         }
     }
 
-    private static String digest(Path path) throws IOException {
+    private static String digest(Path path, long size) throws IOException {
         try (var input = Files.newInputStream(path)) {
             var hash = MessageDigest.getInstance("SHA-256");
             byte[] block = new byte[64 * 1024];
             int read;
             while ((read = input.read(block)) != -1) {
+                size -= read;
+                if (size < 0) {
+                    throw new IOException("Vosk model changed during verification");
+                }
                 hash.update(block, 0, read);
+            }
+            if (size != 0) {
+                throw new IOException("Vosk model changed during verification");
             }
             return HexFormat.of().withUpperCase().formatHex(hash.digest());
         } catch (NoSuchAlgorithmException impossible) {
@@ -85,12 +98,20 @@ public final class VoskSpanishRecognizer implements VoiceRecognizer {
     @Override
     public synchronized InferenceResult<Recognition> recognize(Path wav) {
         Objects.requireNonNull(wav, "wav");
+        return recognize(() -> WavAudio.read(wav));
+    }
+
+    synchronized InferenceResult<Recognition> recognizeSample(byte[] wav) {
+        return recognize(() -> WavAudio.read(wav));
+    }
+
+    private InferenceResult<Recognition> recognize(ClipReader reader) {
         if (!open) {
             return new InferenceResult.Failure<>(InferenceResult.FailureReason.UNAVAILABLE, 0);
         }
         long start = System.nanoTime();
         try {
-            var clip = WavAudio.read(wav);
+            var clip = reader.read();
             var parts = new ArrayList<String>();
             try (var recognizer = new Recognizer(model, WavAudio.SAMPLE_RATE, grammar)) {
                 // Cada instancia procesa un archivo completo y conserva todos sus segmentos.
@@ -112,6 +133,11 @@ public final class VoskSpanishRecognizer implements VoiceRecognizer {
             return new InferenceResult.Failure<>(InferenceResult.FailureReason.INFERENCE_ERROR,
                     System.nanoTime() - start);
         }
+    }
+
+    @FunctionalInterface
+    private interface ClipReader {
+        WavAudio.Clip read() throws IOException;
     }
 
     private static void addText(ArrayList<String> parts, String result) {

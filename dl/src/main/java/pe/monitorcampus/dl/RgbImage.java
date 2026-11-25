@@ -10,10 +10,7 @@ public final class RgbImage {
 
     public RgbImage(int width, int height, byte[] pixels) {
         Objects.requireNonNull(pixels, "pixels");
-        if (width <= 0 || height <= 0 || pixels.length % 3 != 0
-                || (long) width * height != pixels.length / 3) {
-            throw new IllegalArgumentException("Expected positive dimensions and exactly three bytes per pixel");
-        }
+        RasterLimits.validate(width, height, 3, pixels.length);
         this.width = width;
         this.height = height;
         this.pixels = pixels.clone();

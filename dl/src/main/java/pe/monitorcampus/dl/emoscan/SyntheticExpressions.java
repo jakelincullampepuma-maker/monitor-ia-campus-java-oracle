@@ -42,6 +42,12 @@ final class SyntheticExpressions {
 
     private SyntheticExpressions() {}
 
+    static Sample firstTestSample() {
+        var split = Split.TEST;
+        var random = new Random(split.seed);
+        return labelled(split.firstFamily, style(random), random, Expression.values()[0], 0, false);
+    }
+
     static List<Sample> generate(Split split) {
         Random random = new Random(split.seed);
         List<Sample> samples = new ArrayList<>();
@@ -50,19 +56,9 @@ final class SyntheticExpressions {
             Style style = style(random);
             for (Expression label : Expression.values()) {
                 for (int variant = 0; variant < 3; variant++) {
-                    double strength = 3.0 + 2.0 * random.nextDouble();
-                    double subtle = 0.75 + 1.0 * random.nextDouble();
                     // Familias de prueba de trazo sutil, declaradas antes de entrenar.
                     boolean faint = split == Split.TEST && group >= 6 && variant >= 1;
-                    double mouth = switch (label) {
-                        case SMILE -> faint ? subtle : strength;
-                        case FROWN -> -(variant * 1.35) + random.nextDouble() * 0.3;
-                        case NEUTRAL -> (random.nextDouble() - 0.5) * 1.7;
-                    };
-                    double brow = label == Expression.FROWN ? (faint ? subtle : strength)
-                            : (random.nextDouble() - 0.5) * 1.3;
-                    String id = family + "-" + label.name().toLowerCase(java.util.Locale.ROOT) + "-" + variant;
-                    samples.add(render(id, family, style, random, mouth, brow, Optional.of(label), Kind.LABELLED));
+                    samples.add(labelled(family, style, random, label, variant, faint));
                 }
             }
         }
@@ -76,6 +72,20 @@ final class SyntheticExpressions {
             }
         }
         return List.copyOf(samples);
+    }
+
+    private static Sample labelled(int family, Style style, Random random, Expression label, int variant, boolean faint) {
+        double strength = 3.0 + 2.0 * random.nextDouble();
+        double subtle = 0.75 + 1.0 * random.nextDouble();
+        double mouth = switch (label) {
+            case SMILE -> faint ? subtle : strength;
+            case FROWN -> -(variant * 1.35) + random.nextDouble() * 0.3;
+            case NEUTRAL -> (random.nextDouble() - 0.5) * 1.7;
+        };
+        double brow = label == Expression.FROWN ? (faint ? subtle : strength)
+                : (random.nextDouble() - 0.5) * 1.3;
+        String id = family + "-" + label.name().toLowerCase(java.util.Locale.ROOT) + "-" + variant;
+        return render(id, family, style, random, mouth, brow, Optional.of(label), Kind.LABELLED);
     }
 
     private static Style style(Random random) {

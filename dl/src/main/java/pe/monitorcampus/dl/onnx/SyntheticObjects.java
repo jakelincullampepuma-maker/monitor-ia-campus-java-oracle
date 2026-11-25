@@ -52,7 +52,7 @@ final class SyntheticObjects {
 
     static List<Scene> test() {
         return List.of(
-                scene("01-botella", 418, 320, 0, false, figure(BOTTLE, 161, 43, 92, 236, 0x74b5cd)),
+                firstTestScene(),
                 scene("02-pelota", 360, 344, 1, false, figure(SPORTS_BALL, 81, 78, 185, 185, 0xdde5ed)),
                 scene("03-taza", 380, 264, 2, false, figure(CUP, 113, 63, 151, 143, 0xe8b257)),
                 scene("04-botella-y-taza", 530, 295, 0, false, figure(BOTTLE, 110, 28, 87, 213, 0xbce7d5),
@@ -63,6 +63,10 @@ final class SyntheticObjects {
                         figure(SPORTS_BALL, 372, 218, 31, 31, 0xfaf0db)),
                 scene("08-luz-baja", 328, 401, 3, false, figure(BOTTLE, 63, 118, 61, 168, 0x879da6),
                         figure(SPORTS_BALL, 174, 193, 112, 112, 0x97999e)));
+    }
+
+    static Scene firstTestScene() {
+        return scene("01-botella", 418, 320, 0, false, figure(BOTTLE, 161, 43, 92, 236, 0x74b5cd));
     }
 
     private static Figure figure(ObjectCategory label, int x, int y, int width, int height, int rgb) {

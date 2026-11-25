@@ -34,12 +34,18 @@ final class ShapeCorpus {
 
     private ShapeCorpus() {}
 
+    static Sample firstTestSample() {
+        var split = Split.TEST;
+        var random = new Random(split.seed);
+        var label = ShapeNetwork.Figure.values()[0];
+        return draw(split.first + "-" + label.name() + "-0", split.first, Optional.of(label), style(random), random, false);
+    }
+
     static List<Sample> create(Split split) {
         Random random = new Random(split.seed);
         List<Sample> images = new ArrayList<>();
         for (int i = 0; i < split.families; i++) {
-            Style style = new Style(155 + random.nextInt(90), 22 + random.nextInt(83), random.nextDouble() * Math.PI,
-                    0.88 + random.nextDouble() * 0.24, 45 + random.nextInt(100));
+            Style style = style(random);
             int family = split.first + i;
             for (var label : ShapeNetwork.Figure.values()) {
                 for (int variant = 0; variant < 2; variant++) {
@@ -55,6 +61,11 @@ final class ShapeCorpus {
             }
         }
         return List.copyOf(images);
+    }
+
+    private static Style style(Random random) {
+        return new Style(155 + random.nextInt(90), 22 + random.nextInt(83), random.nextDouble() * Math.PI,
+                0.88 + random.nextDouble() * 0.24, 45 + random.nextInt(100));
     }
 
     private static Sample draw(String id, int family, Optional<ShapeNetwork.Figure> label, Style style,

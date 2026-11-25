@@ -9,11 +9,15 @@ import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Objects;
 
-final class LocalOnnxFile {
+/** Lectura acotada de artefactos ONNX fijados por el experimento. */
+public final class LocalOnnxFile {
     private LocalOnnxFile() {}
 
-    static byte[] readVerified(Path path, String model, int size, String sha256) throws IOException {
+    public static byte[] readVerified(Path path, String model, int size, String sha256) throws IOException {
         Objects.requireNonNull(path, "path");
+        if (size <= 0 || size > 64 * 1024 * 1024) {
+            throw new IllegalArgumentException("Invalid expected ONNX size");
+        }
         if (!Files.isRegularFile(path) || !path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".onnx")) {
             throw new IOException("Expected a local regular .onnx file");
         }

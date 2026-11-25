@@ -65,8 +65,9 @@ public final class OnnxObjectDetector implements ObjectDetector, AutoCloseable {
             if (!model.describeInput().keys().equals(List.of(INPUT))) {
                 throw new IllegalStateException("Expected the YOLOX input named images");
             }
+            String version = engine.getVersion();
             var predictor = model.newPredictor(new YoloXTranslator(), Device.cpu());
-            return new OnnxObjectDetector(model, predictor, engine.getVersion(), confidenceThreshold);
+            return new OnnxObjectDetector(model, predictor, version, confidenceThreshold);
         } catch (IOException | MalformedModelException | RuntimeException | LinkageError failure) {
             try {
                 model.close();

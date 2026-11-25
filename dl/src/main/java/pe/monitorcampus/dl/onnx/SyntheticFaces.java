@@ -22,11 +22,15 @@ final class SyntheticFaces {
 
     static List<Scene> scenes() {
         return List.of(
-                scene("01-rostro", 320, 380, new Head(87, 62, 146, 202, 198)),
+                firstScene(),
                 scene("02-sin-rostro", 360, 220),
                 scene("03-dos-rostros", 560, 285,
                         new Head(78, 48, 144, 194, 184), new Head(357, 52, 131, 185, 207)),
                 scene("04-parcial", 280, 340, new Head(-45, 52, 161, 219, 192)));
+    }
+
+    static Scene firstScene() {
+        return scene("01-rostro", 320, 380, new Head(87, 62, 146, 202, 198));
     }
 
     static SyntheticImage raster(BufferedImage image) {

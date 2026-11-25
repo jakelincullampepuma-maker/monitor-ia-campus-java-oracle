@@ -1,21 +1,23 @@
 # Inferencia experimental · I3
 
-Fabián (I3) es responsable del diseño de inferencia, la visión experimental y la evaluación de motores y modelos en Java. D1 define los contratos de visión sintética. D2 verifica inferencia ONNX en CPU con un grafo matemático. D3 aplica el mismo motor a un detector de rostros ilustrados. D4 evalúa expresiones dibujadas con una red entrenada en Java. D5 evalúa YOLOX-S sobre objetos cotidianos sintéticos.
+Fabián (I3) es responsable del diseño de inferencia, la visión experimental y la evaluación de motores y modelos en Java. D7 coordina los experimentos de visión, voz y figuras en un laboratorio local con muestras fijas y prepara la propuesta de integración con I1.
 
 ## Arquitectura
 
 ```mermaid
 flowchart LR
-    E["Raster sintético"] --> C["Contrato local de dl"]
-    C --> D["Dobles JUnit de la Fase 01"]
-    D --> R["Resultado, motivo y latencia"]
+    CLI["Demostración Java"] --> L["SyntheticLaboratory"]
+    L --> F["Catálogo de muestras sintéticas"]
+    L --> P["Sesiones independientes por componente"]
+    P --> E["YuNet · EmoScan · YOLOX-S · Vosk · Figuras"]
+    L --> A["ModelAvailability de application"]
 ```
 
-Los cuatro contratos reciben `SyntheticImage` y devuelven un `InferenceResult`. El paquete `pe.monitorcampus.dl` contiene los tipos de esta fase. Las firmas de los contratos usan tipos Java y tipos locales de `dl/`. `DjlCandidate` conserva su API y, al recibir un `ai.djl.Model` externo, expone su nombre y el estado `ModelAvailability("dl", EXPERIMENTAL, false)`. Los contratos de inferencia tienen un ciclo de uso independiente de ese candidato.
+Los cuatro contratos de visión iniciales usan `SyntheticImage` e `InferenceResult`. Objetos, voz y figuras tienen tipos específicos. `DjlCandidate` conserva su API y, al recibir un `ai.djl.Model` externo, expone su nombre y el estado `ModelAvailability("dl", EXPERIMENTAL, false)`. El laboratorio usa ese contrato de estado de `application` y mantiene las sesiones y los resultados propios de `dl/`.
 
 | Tipo | Responsabilidad |
 |---|---|
-| `SyntheticImage` | Raster de 8 bits en escala de grises, por filas desde la esquina superior izquierda. Valida dimensiones positivas y cantidad exacta de píxeles. Copia el arreglo al recibirlo y al devolverlo. |
+| `SyntheticImage` | Raster de 8 bits en escala de grises. Limita dimensiones a 2.048 por lado y área a 2.097.152 píxeles. Valida longitud exacta y copia el arreglo al recibirlo y al devolverlo. |
 | `BoundingBox` | Origen no negativo, ancho y alto positivos en píxeles. El borde derecho e inferior son exclusivos. `fitsWithin(image)` comprueba los límites de un resultado frente a su entrada. |
 | `Score` | Valor finito en el intervalo cerrado [0, 1]. La operación determina el significado del valor. |
 | `FaceDetector` | Devuelve `Detections`. Cada `Detection` contiene una caja dentro de la imagen y una confianza. `Detections` conserva una copia de solo lectura de la lista. |
@@ -101,8 +103,31 @@ El perfil `voice-cpu` habilita el reconocimiento local de comandos en WAV con Vo
 - [Reconocimiento de voz en CPU](VOICE-CPU.md)
 - [Red neuronal de figuras](NEURAL-NETWORK.md)
 
-## Privacidad y siguientes fases
+## Laboratorio de D7
+
+`SyntheticLaboratory` consulta estado y coordina cinco experimentos con resultados tipados. Cada componente se abre y cierra por separado. Al construir la fachada no se cargan modelos, no se entrenan redes y no se accede a dispositivos. `ModelAvailability` conserva `activated=false`, incluso para sesiones listas localmente. `onnx-cpu` agrega DJL/ONNX Runtime para YuNet, YOLOX-S y Figuras. `voice-cpu` agrega Vosk y usa la versión existente de JNA. La ejecución ordinaria funciona sin estos perfiles ni modelos externos.
+
+- [API, modelos, licencias y reproducción del laboratorio](LABORATORIO-CPU.md)
+- [Propuesta de arquitectura, contratos, DTO y seguridad para I1](INTEGRACION-I1.md)
+
+El puerto futuro pertenecería a `application`, el adaptador a `dl` y la composición a `backend` con autorización de Jakelin. La dependencia actual `dl → application → domain → contracts` evita ciclos. I1 aprobaría límites, seguridad y despliegue. I4 e I5 revisarían DTO y presentación si se aprueba transporte. Fabián mantendría la ejecución local, los perfiles y la evaluación sintética.
+
+En Windows x64 con JDK 21.0.10 y Maven Wrapper 3.9.16, el reactor de `dl` pasó 78 pruebas ordinarias, 92 con ONNX y 96 con ambos perfiles. Las 4 pruebas de voz también se ejecutaron por separado. Hubo cero fallos, errores y omisiones. Las seis demostraciones anteriores se ejecutaron por separado en carpetas temporales. Los conjuntos ampliados incluyen las pruebas de los conjuntos menores.
+
+## Matriz D1–D7
+
+| Fase | Entrega y verificación | Estado |
+|---|---|---|
+| D1 | Contratos de visión, resultados, límites de caja y dobles JUnit. | Implementado como API local. Identificación y prueba de vida permanecen como contratos experimentales sin implementación. |
+| D2 | Grafo `test_add` ejecutado en DJL/ONNX CPU con comparación numérica. | Verificado en laboratorio. |
+| D3 | YuNet en cuatro escenas ilustradas. Tres coincidencias y un rostro parcial omitido. | Experimental. |
+| D4 | EmoScan en dibujos. 69/81 aciertos frente a 60/81 de la regla geométrica. | Experimental. |
+| D5 | YOLOX-S en ocho escenas sin personas. Siete coincidencias, tres omisiones, cero falsos positivos observados. | Experimental. |
+| D6 | Vosk, 12/12 comandos de ensayo y cinco abstenciones de control. Figuras, 72/72 frente a 62/72 del comparador. | Experimental. Figuras se entrenó en Java e infiere con DJL/ONNX. Entrenamiento mediante DJL pendiente. |
+| D7 | Fachada local, resultados separados, cierre y aislamiento comprobados, propuesta para I1. | Implementado localmente. Puerto compartido, composición efectiva con application/backend y contratos de clientes requieren coordinación. |
+
+## Privacidad y alcance
 
 Quien construye un `SyntheticImage` debe garantizar la procedencia sintética de los píxeles. La forma del raster valida sus dimensiones y longitud. Las pruebas se ejecutan sin cámaras, micrófonos, registros biométricos, datos académicos ni conexión a Oracle. Las futuras demostraciones con personas requerirán consentimiento informado, revisión institucional y un procedimiento de retirada y eliminación. Quedan excluidos la identificación de estudiantes, la vigilancia biométrica y el uso de expresiones para atribuir estados psicológicos, rendimiento o disciplina.
 
-D3 localiza representaciones de rostros en entradas sintéticas. D4 clasifica trazos visibles en ilustraciones. D5 detecta objetos cotidianos en escenas sin personas. D6 evalúa comandos artificiales en español y figuras geométricas. `IdentityMatcher` y `LivenessChecker` siguen siendo contratos experimentales. La interfaz compartida queda pendiente de D7 e I1.
+El laboratorio trabaja con el catálogo sintético de la fase. El reconocimiento de voz entrega intenciones sin ejecutar acciones académicas. Quedan fuera del alcance de D7 la vigilancia, la identificación, la conexión Oracle, las rutas REST y la interfaz gráfica unificada.

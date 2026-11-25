@@ -60,8 +60,9 @@ public final class OnnxFaceDetector implements FaceDetector, AutoCloseable {
             if (!model.describeInput().keys().equals(List.of(INPUT))) {
                 throw new IllegalStateException("Expected the YuNet input named input");
             }
+            String version = engine.getVersion();
             var predictor = model.newPredictor(new YuNetTranslator(), Device.cpu());
-            return new OnnxFaceDetector(model, predictor, engine.getVersion());
+            return new OnnxFaceDetector(model, predictor, version);
         } catch (IOException | MalformedModelException | RuntimeException | LinkageError failure) {
             try {
                 model.close();

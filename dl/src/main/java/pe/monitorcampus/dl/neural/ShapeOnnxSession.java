@@ -14,9 +14,11 @@ import ai.djl.translate.Translator;
 import ai.djl.translate.TranslatorContext;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Map;
 import java.util.Objects;
 import pe.monitorcampus.dl.InferenceResult;
+import pe.monitorcampus.dl.onnx.LocalOnnxFile;
 
 /** Inferencia via DJL ONNX Runtime, con exportación local de un modelo entrenado en Java. */
 public final class ShapeOnnxSession implements AutoCloseable {
@@ -36,6 +38,10 @@ public final class ShapeOnnxSession implements AutoCloseable {
         public float[] values() {
             return new float[] {circle, triangle, square};
         }
+
+        public ShapeNetwork.Figure predictedFigure() {
+            return ShapeNetwork.Figure.values()[ShapeNetwork.best(values())];
+        }
     }
 
     private ShapeOnnxSession(Model model, Predictor<float[], Scores> predictor) {
@@ -44,14 +50,23 @@ public final class ShapeOnnxSession implements AutoCloseable {
     }
 
     public static ShapeOnnxSession open(ShapeNetwork network) throws IOException {
-        Objects.requireNonNull(network, "network");
+        return openBytes(Objects.requireNonNull(network, "network").toOnnx());
+    }
+
+    /** Abre los pesos exportados en D6. La carga no ejecuta entrenamiento. */
+    public static ShapeOnnxSession openFile(Path path) throws IOException {
+        return openBytes(LocalOnnxFile.readVerified(path, "D6 figures", 9759,
+                "875c411a2564319378734c813591d6497a7bb617b9557400930d820f47eac92f"));
+    }
+
+    private static ShapeOnnxSession openBytes(byte[] bytes) throws IOException {
         Model model;
         try {
             model = Engine.getEngine("OnnxRuntime").newModel("synthetic-shapes", Device.cpu());
         } catch (RuntimeException | LinkageError failure) {
             throw new IOException("Expected the onnx-cpu profile and CPU runtime", failure);
         }
-        try (var stream = new ByteArrayInputStream(network.toOnnx())) {
+        try (var stream = new ByteArrayInputStream(bytes)) {
             model.load(stream, Map.of("intraOpNumThreads", "1", "interOpNumThreads", "1"));
             return new ShapeOnnxSession(model, model.newPredictor(new ScoringTranslator(), Device.cpu()));
         } catch (IOException | MalformedModelException | RuntimeException | LinkageError failure) {

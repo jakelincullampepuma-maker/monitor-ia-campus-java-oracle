@@ -68,6 +68,10 @@ public final class ShapeNetwork {
         return new Training(Objects.requireNonNull(selected), history, selectedEpoch);
     }
 
+    public static float[] laboratoryFeatures() {
+        return features(ShapeCorpus.firstTestSample().image());
+    }
+
     public static float[] features(BufferedImage image) {
         Objects.requireNonNull(image, "image");
         int width = image.getWidth();
