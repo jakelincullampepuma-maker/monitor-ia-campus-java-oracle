@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Propuesta de intenciones academicas no ejecutables",
+  "description": "Solo revision de planes internos. No define endpoints, permisos concedidos ni una transaccion. Los IDs seleccionan destinos; la identidad del docente proviene del servidor. Requiere aprobar alcance de escritura, auditoria, concurrencia, semantica de nota nula y permisos antes de crear un escritor.",
+  "x-review-required": true,
+  "x-executable": false,
+  "oneOf": [{"$ref": "#/$defs/GradeChange"}, {"$ref": "#/$defs/AttendanceChange"}],
+  "$defs": {
+    "GradeChange": {
+      "type": "object", "additionalProperties": false,
+      "required": ["courseId", "studentUserId", "evaluacionId", "nota"],
+      "properties": {
+        "courseId": {"type": "integer", "format": "int64", "minimum": 1},
+        "studentUserId": {"type": "integer", "format": "int64", "minimum": 1},
+        "evaluacionId": {"type": "integer", "format": "int64", "minimum": 1},
+        "nota": {"type": ["number", "null"], "minimum": 0, "maximum": 20, "multipleOf": 0.01}
+      }
+    },
+    "AttendanceChange": {
+      "type": "object", "additionalProperties": false,
+      "required": ["courseId", "studentUserId", "sesionId", "estado"],
+      "properties": {
+        "courseId": {"type": "integer", "format": "int64", "minimum": 1},
+        "studentUserId": {"type": "integer", "format": "int64", "minimum": 1},
+        "sesionId": {"type": "integer", "format": "int64", "minimum": 1},
+        "estado": {"type": "string", "enum": ["PRESENTE", "TARDANZA", "AUSENTE", "TARDE"]}
+      }
+    }
+  }
+}
