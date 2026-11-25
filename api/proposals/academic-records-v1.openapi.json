@@ -7,7 +7,7 @@
   },
   "x-review-required": true,
   "x-visibility-approval-required": {
-    "grades": "No publicar hasta acordar notas pendientes/publicadas e histórico. La proyección candidata actual no incorpora un indicador de publicación.",
+    "grades": "No publicar hasta acordar notas pendientes/publicadas e historico. El DDL versionado contiene NOTAS.ESTADO; DBA debe confirmar su existencia/tipo y el equipo aprobar valores y semantica de publicacion. La proyeccion futura debe permitir ese filtro del servidor, sin asumir datos ni estados existentes.",
     "attendance": "Conservar PRESENTE,TARDANZA,AUSENTE,TARDE sin fusionarlos; aprobar su semántica antes de publicar.",
     "professor": "Solo readAssignedStudent: profesor asignado y estudiante matriculado. No publicar execute ni acceso administrativo.",
     "additionalFilters": "No hay filtros de fecha, período ni publicación: no están respaldados por estos contratos."

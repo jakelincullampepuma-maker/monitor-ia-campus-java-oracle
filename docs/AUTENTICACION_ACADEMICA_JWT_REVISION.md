@@ -6,6 +6,11 @@ y JWT firmado sin tabla de sesiones inicial. Esos son los acuerdos comunicados
 por Jesús. Los contratos y SQL siguen propuestos: no hay login, claves JWT,
 usuarios nuevos ni consultas Oracle ejecutados por esta entrega.
 
+Actualización 25/11/2026: ya existe implementación offline de BCrypt/JWT,
+sin beans de autenticación productiva ni apertura de rutas. La evidencia y
+los seis bloqueos están en [revisión técnica](REVISION_SEIS_BLOQUEOS_I1.md).
+Las validaciones históricas de esta propuesta no equivalen a aprobación DBA.
+
 ## Identificador y fuente de credenciales
 
 La propuesta reutiliza USUARIOS.USERNAME como identificador exacto. El esquema
@@ -15,7 +20,8 @@ El equipo debe ratificar USERNAME frente a otras opciones antes de implementar.
 La solicitud propuesta hereda el mínimo de tres caracteres del contrato previo
 y reduce el máximo a 50. Jesús debe comprobar si existen USERNAME de uno o dos
 caracteres; si los hay, revisar el esquema nuevo antes de aprobar, sin cambiar
-automáticamente usuarios ni estrechar el contrato anterior.
+automáticamente usuarios. Los tipos, semántica CHAR y unicidad del esquema
+versionado son candidatos: deben contrastarse con metadatos reales.
 No se recorta, cambia de mayúsculas ni normaliza: la consulta usa comparación
 binaria con parámetros y deniega resultados ambiguos.
 
@@ -30,6 +36,13 @@ sincronización, actualización ni migración automática. Antes de activar,
 Jesús y el equipo deben confirmar esta fuente única y revisar si algún sistema
 anterior sigue autenticando con ese campo. No se mantienen dos verificaciones
 alternativas dentro del nuevo backend.
+
+El DDL versionado declara USUARIOS.PASSWORD_HASH NOT NULL. La nueva tabla no
+resuelve esa obligación para futuras altas. Hasta acordar con el equipo y DBA
+la transición y retirar consumidores antiguos, el alta de usuarios queda
+bloqueada: no generar hashes ficticios, copiar contraseñas, sincronizar dos
+fuentes ni alterar la columna real para sortearla. Las filas existentes no se
+modifican. La política de transición requiere aprobación separada.
 
 USUARIOS también contiene INTENTOS_FALLIDOS, BLOQUEADO_HASTA y ULTIMO_LOGIN.
 No se escriben ni se interpretan silenciosamente como parte del nuevo mecanismo.
@@ -84,9 +97,12 @@ y revisar; jamás volver a una versión anterior ni reutilizar IDs borrados.
 
 Propuesta a aprobar: BCrypt versión 2b, coste inicial 12, permitiendo futuros
 costes 13 y 14 después de medir rendimiento. La columna exige 60 bytes y formato
-compatible. Se usará BCryptPasswordEncoder explícito; el almacenamiento no lleva
+compatible. El adaptador offline usa BCryptPasswordEncoder explícito, versión
+$2B y coste 12; el almacenamiento no lleva
 prefijo {bcrypt}. Usar el DelegatingPasswordEncoder por defecto sin adaptar ese
-formato sería incompatible. No hay encoder ni bean añadido ahora.
+formato sería incompatible. No se registra como bean ni se habilita login.
+Las pruebas generan y verifican hashes reales en memoria y contrastan el
+patrón del CHECK propuesto; no prueban su ejecución en Oracle.
 
 Spring recomienda ajustar el coste según el hardware. BCrypt tiene un límite
 de entrada de 72 bytes; la validación debe contar UTF-8, no solo caracteres.
@@ -96,10 +112,17 @@ y [OWASP Password Storage](https://cheatsheetseries.owasp.org/cheatsheets/Passwo
 El login acepta 1 a 72 bytes para comprobar exactamente lo introducido; no
 normaliza, recorta, transforma a minúsculas, trunca o prehashea. Rechaza NUL y
 Unicode mal formado antes de codificar, sin sustituir caracteres silenciosamente.
+LoginRequest.schema.json y su copia en OpenAPI declaran ahora maxLength 72,
+x-max-utf8-bytes 72 y ninguna transformación. maxLength cuenta puntos de código,
+no bytes: la validación autoritativa está en PasswordInput antes de BCrypt.
+72 ASCII, 36 caracteres é o 18 emojis de cuatro bytes alcanzan el mismo límite.
+Los DTO Java siguen siendo transporte, sin validación implícita de constructor.
 La política de alta propuesta exige al menos 15 caracteres Unicode y como
 máximo 72 bytes UTF-8, rechaza contraseñas comprometidas y no impone composición
 arbitraria. El mínimo y el procedimiento deben aprobarse; no se aplica a datos
 existentes mediante scripts.
+No están implementados alta ni cambio de contraseña. El cálculo de hash
+preparado usa el mismo PasswordInput; no constituye un flujo de aprovisionamiento.
 
 El aprovisionamiento futuro requiere verificar presencialmente o por un canal
 institucional aprobado que la persona corresponde a un USUARIOS.ID existente.

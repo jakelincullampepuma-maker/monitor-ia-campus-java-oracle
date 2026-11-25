@@ -81,10 +81,19 @@ proyecciones mínimas candidatas, no vistas existentes ni SQL listo para ejecuta
 
 | Proyección candidata | Columnas mínimas según los puertos actuales | Relación |
 | --- | --- | --- |
-| V_NOTAS_LECTURA | ID, EVALUACION_ID, ESTUDIANTE_ID, NOTA | Perfil de estudiante y evaluación |
+| V_NOTAS_LECTURA | ID, EVALUACION_ID, ESTUDIANTE_ID, NOTA; ESTADO interno pendiente de aprobación | Perfil de estudiante y evaluación; filtro de publicación acordado |
 | V_EVALUACIONES_LECTURA | ID, CURSO_ID | Curso de la evaluación |
 | V_ASISTENCIAS_LECTURA | ID, USUARIO_ID, SESION_ID, ESTADO | Usuario académico y sesión |
 | V_SESIONES_LECTURA | ID, CURSO_ID | Curso de la sesión |
+
+El DDL local ya declara NOTAS.ESTADO VARCHAR2(20 CHAR) NOT NULL. Eso no
+confirma su presencia ni los valores existentes en Oracle, ni determina qué
+significa publicada. El DBA debe verificar metadatos y el equipo acordar los
+estados visibles para estudiante/profesor, nulos e histórico. Solo entonces se
+podrá filtrar en servidor mediante una proyección autorizada; el campo interno
+no se añade automáticamente al contrato público. No hay nuevo SQL de estas
+vistas ni autorización para consultar las tablas base. TARDE y TARDANZA siguen
+sin transformación hasta un acuerdo explícito.
 
 La conversión entre ESTUDIANTE_ID y el usuario académico usaría la vista de
 estudiantes ya autorizada. La matrícula, asignación, rol y estado seguirían

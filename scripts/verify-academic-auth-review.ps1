@@ -29,6 +29,8 @@ foreach ($file in $sqlFiles) {
 }
 
 $ddl = Sql-Text '010_credentials.review.sql'
+Require ($ddl -match "CHAR_USED = 'C'" -and $ddl -match "CHAR_LENGTH = 50" -and $ddl -match "DATA_PRECISION = 10 AND DATA_SCALE = 0") 'Candidate ID and USERNAME types fail closed rather than assuming live compatibility'
+Require ($ddl -match 'DBA_CONS_COLUMNS' -and $ddl -match "c.VALIDATED = 'VALIDATED'" -and $ddl -match 'ID > 2147483647') 'PK/uniqueness and Java/JWT range are explicit preflight requirements'
 Require ($ddl -match 'CREATE USER MONITOR_AUTH_OWNER NO AUTHENTICATION') 'Credential owner has no login'
 Require ($ddl -match 'CREATE USER CAMPUS_AUTH NO AUTHENTICATION ACCOUNT LOCK') 'Technical account starts unusable pending private provisioning'
 Require ([regex]::Matches($ddl, '(?im)^\s*CREATE USER\b').Count -eq 2) 'Only the two reviewed accounts'
@@ -60,7 +62,9 @@ Require ($lookup.Contains("NLSSORT(:identificador, 'NLS_SORT=BINARY')") -and $lo
 Require ($lookup -match 'VERSION_CREDENCIAL = :verifiedCredentialVersion' -and $lookup -match 'u\.ESTADO = ''activo''') 'JWT recheck includes credential version and active academic user'
 Require ($lookup -match 'c\.HABILITADA = 1' -and $lookup -match 'BLOQUEADA_HASTA <= SYSTIMESTAMP') 'Disabled/blocked credentials cannot pass state recheck'
 $audit = Sql-Text '020_verify.review.sql'
-Require ($audit -notmatch '(?i)\bPASSWORD_BCRYPT\b|\bPASSWORD_HASH\b') 'Metadata audit never selects credential material'
+$auditIdentifiers = [regex]::Replace($audit, "'(?:''|[^'])*'", "''")
+Require ($auditIdentifiers -notmatch '(?i)\bPASSWORD_BCRYPT\b|\bPASSWORD_HASH\b') 'Metadata audit may name a column as a string but never select hash values'
+Require ($audit -match 'DATA_LENGTH, CHAR_LENGTH, CHAR_USED, NULLABLE, COLLATION' -and $audit -match 'USERNAMES_OUTSIDE_PROPOSED_LOGIN_LENGTH') 'DBA evidence covers actual character semantics, collation and existing username length compatibility'
 $rollback = Sql-Text '090_rollback.review.sql'
 Require ($rollback -notmatch '(?i)\bCASCADE\b|\bPURGE\b' -and $rollback -match 'IF n <> 0 THEN') 'Rollback stops for populated credentials and avoids cascade/purge'
 Require ($rollback.Contains("REFERENCED_NAME = 'V_USUARIOS_AUTH'") -and $rollback.Contains("target_key.TABLE_NAME = 'CREDENCIALES_ACADEMICAS'")) 'Rollback reviews both cross-schema view consumers and incoming foreign keys'
@@ -74,7 +78,12 @@ $policy = $auth.'x-jwt-policy-proposal'
 Require ($policy.persistentSessions -eq $false -and $policy.refreshToken -eq $false -and $policy.credentialVersionCheckedOnEveryRequest -eq $true) 'JWT design does not invent persistent sessions or revocation by jti'
 Require ($policy.algorithm -ceq 'RS256' -and $policy.minimumRsaBits -ge 3072 -and $policy.accessTokenLifetimeSeconds -eq 300 -and $policy.clockSkewSeconds -eq 0) 'Explicit proposed algorithm, lifetime and clock policy'
 $request = Read-Json 'api/proposals/schemas/AcademicLoginRequestV1.schema.json'
-Require ($request.allOf[0].'$ref' -ceq '../../schemas/LoginRequest.schema.json') 'New request reuses legacy field names without changing shared schema'
+Require ($request.allOf[0].'$ref' -ceq '../../schemas/LoginRequest.schema.json') 'Versioned request reuses the shared login fields'
+$baseRequest = Read-Json 'api/schemas/LoginRequest.schema.json'
+$bundled = Read-Json 'api/openapi.json'
+foreach ($passwordSchema in @($baseRequest.properties.password,$bundled.components.schemas.LoginRequest.properties.password,$request.allOf[1].properties.password)) {
+    Require ($passwordSchema.maxLength -eq 72 -and $passwordSchema.'x-max-utf8-bytes' -eq 72 -and $passwordSchema.'x-transformations' -ceq 'NONE') 'Every login schema declares the same UTF-8 byte ceiling and no transformations'
+}
 Require ($request.allOf[1].properties.password.'x-max-utf8-bytes' -eq 72 -and $request.allOf[1].properties.password.'x-transformations' -ceq 'NONE') 'BCrypt byte limit and preservation documented beyond JSON maxLength'
 Require ($request.allOf[1].properties.recordarme.const -eq $false) 'No persistent remember-me promised'
 $response = Read-Json 'api/proposals/schemas/AcademicTokenResponseV1.schema.json'

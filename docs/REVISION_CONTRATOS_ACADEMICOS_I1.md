@@ -1,5 +1,17 @@
 # Contratos académicos y decisiones para cerrar I1
 
+## Enmienda técnica del 25/11/2026
+
+El resto del documento conserva el inventario y resultados históricos de la
+entrega inicial. La implementación offline posterior y el estado Git actual
+no se deducen de ese inventario. Véase [los seis bloqueos](REVISION_SEIS_BLOQUEOS_I1.md)
+para la revisión actual: BCrypt real $2b$/12, límite de 72 bytes UTF-8 y
+preflight de metadatos. Se corrige expresamente el contrato compartido de
+password de maxLength 128 a 72, tanto en JSON Schema como en api/openapi.json,
+sin cambiar campos Java ni respuestas. Los clientes deben aplicar el límite
+en bytes; x-max-utf8-bytes es una anotación y no lo valida por sí sola.
+Login y rutas académicas continúan cerrados en producción. No hay SQL aprobado.
+
 El alcance es autenticación, cursos, notas, asistencia y su seguridad e
 integración. Estos entregables son propuestas revisables, sin publicación,
 sin cambios Oracle y sin sincronizar la divergencia Git pendiente.
@@ -31,8 +43,11 @@ las cuatro pruebas JDBC históricas no acreditan ese recorrido con actores reale
 Notas propone id, evaluacionId y nota decimal nullable, compatible con
 GradeQueries. No convierte null en cero, calcula promedios o inventa evaluaciones.
 Falta acordar pendientes/publicadas e histórico. Las proyecciones candidatas
-actuales no contienen un campo de publicación: si se necesita, se diseñará
-y aprobará explícitamente antes de implementar el filtro.
+actuales no contienen un campo de publicación. El DDL versionado sí contiene
+NOTAS.ESTADO VARCHAR2(20 CHAR) NOT NULL, pero no define qué literal significa
+publicada. Jesús debe verificarlo en Oracle y el equipo aprobar su semántica y
+proyección interna antes de implementar un filtro. No se propone alterar NOTAS
+ni añadir un estado público al DTO para resolver esta incertidumbre.
 
 Asistencia propone id, sesionId y estado, compatible con AttendanceQueries.
 Conserva PRESENTE, TARDANZA, AUSENTE y TARDE. La equivalencia entre los dos
