@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Monitor Campus Java</string>
+    <string name="demo_badge_text">MODO DEMO / DATOS SINTÉTICOS</string>
+    <string name="demo_badge_desc">Operando sin conexión al backend Oracle</string>
+    
+    <!-- Login -->
+    <string name="login_title">Monitor IA Campus</string>
+    <string name="login_subtitle">Portal Académico del Estudiante</string>
+    <string name="login_hint_user">Usuario institucional (ej. estudiante.demo)</string>
+    <string name="login_hint_pass">Contraseña</string>
+    <string name="login_btn_enter">Iniciar Sesión</string>
+    <string name="login_toggle_demo">Forzar Modo Demo (Sin Backend)</string>
+    
+    <!-- Dashboard -->
+    <string name="dash_welcome">Bienvenido,</string>
+    <string name="dash_next_class">Próxima Clase</string>
+    <string name="dash_summary_attendance">Asistencia Global</string>
+    <string name="dash_summary_average">Promedio Ponderado</string>
+    
+    <!-- Módulos -->
+    <string name="menu_cursos">Mis Cursos</string>
+    <string name="menu_asistencias">Asistencias</string>
+    <string name="menu_notas">Mis Notas</string>
+    <string name="menu_recomendaciones">Recomendaciones IA</string>
+    <string name="menu_carne">Carné Digital</string>
+    <string name="menu_logout">Cerrar Sesión</string>
+</resources>
