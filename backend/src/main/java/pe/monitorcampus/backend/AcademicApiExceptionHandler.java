@@ -1,6 +1,7 @@
 package pe.monitorcampus.backend;
 
 import java.util.Map;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.context.annotation.Profile;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.ResponseEntity;
@@ -11,17 +12,18 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import pe.monitorcampus.application.AcademicAuthenticationRequired;
 import pe.monitorcampus.application.identity.AcademicIdentityUnavailable;
 import pe.monitorcampus.domain.CourseAccess;
+import pe.monitorcampus.domain.AcademicAccess;
 
-/** Scoped to the proposed courses controller; status and other contracts are unaffected. */
-@RestControllerAdvice(assignableTypes = MyCoursesController.class)
-@Profile("academic-courses")
+/** Scoped to disabled academic controllers; status and existing courses responses are preserved. */
+@RestControllerAdvice(assignableTypes = {MyCoursesController.class,AcademicRecordsController.class})
+@Profile({"academic-courses","academic-records-preparation"})
 public class AcademicApiExceptionHandler {
     @ExceptionHandler(AcademicAuthenticationRequired.class)
     ResponseEntity<Map<String, String>> unauthenticated() {
         return AcademicErrorResponses.error(401, "Identidad académica autenticada requerida.");
     }
 
-    @ExceptionHandler({CourseAccess.Denied.class, AccessDeniedException.class})
+    @ExceptionHandler({CourseAccess.Denied.class, AcademicAccess.Denied.class, AccessDeniedException.class})
     ResponseEntity<Map<String, String>> forbidden() {
         return AcademicErrorResponses.error(403, "Acceso académico no autorizado.");
     }
@@ -32,8 +34,9 @@ public class AcademicApiExceptionHandler {
     }
 
     @ExceptionHandler(DataAccessException.class)
-    ResponseEntity<Map<String, String>> unavailable() {
-        return AcademicErrorResponses.error(503, "Consulta de cursos temporalmente no disponible.");
+    ResponseEntity<Map<String, String>> unavailable(HttpServletRequest request) {
+        return AcademicErrorResponses.error(503, courses(request)
+            ? "Consulta de cursos temporalmente no disponible." : "Consulta académica temporalmente no disponible.");
     }
 
     @ExceptionHandler(AcademicIdentityUnavailable.class)
@@ -42,7 +45,12 @@ public class AcademicApiExceptionHandler {
     }
 
     @ExceptionHandler(Exception.class)
-    ResponseEntity<Map<String, String>> unexpected() {
-        return AcademicErrorResponses.error(500, "No se pudo completar la consulta de cursos.");
+    ResponseEntity<Map<String, String>> unexpected(HttpServletRequest request) {
+        return AcademicErrorResponses.error(500, courses(request)
+            ? "No se pudo completar la consulta de cursos." : "No se pudo completar la consulta académica.");
+    }
+
+    private static boolean courses(HttpServletRequest request) {
+        return request.getRequestURI().equals(request.getContextPath()+"/api/v1/me/cursos");
     }
 }

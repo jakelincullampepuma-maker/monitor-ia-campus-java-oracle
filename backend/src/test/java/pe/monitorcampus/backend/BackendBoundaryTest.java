@@ -43,6 +43,9 @@ class BackendBoundaryTest {
         assertEquals(0,context.getBeansOfType(DataSource.class).size());
         assertEquals(0,context.getBeansOfType(CourseQueries.class).size());
         assertEquals(0,context.getBeansOfType(MyCoursesController.class).size());
+        assertTrue(context.getBeansOfType(AcademicRecordsController.class).isEmpty());
+        assertTrue(context.getBeansOfType(AcademicRecordsService.class).isEmpty());
+        assertTrue(context.getBeansOfType(pe.monitorcampus.oracleadapter.JdbcAcademicAuthQueries.class).isEmpty());
         assertEquals(0,context.getBeansOfType(pe.monitorcampus.application.AuthenticatedActorProvider.class).size());
         for (Class<?> type : new Class<?>[]{pe.monitorcampus.application.ReadGrades.class,
             pe.monitorcampus.application.ReadAttendance.class, pe.monitorcampus.application.AcademicReadAuthorizer.class,

@@ -3,7 +3,7 @@
   "info": {
     "title": "Notas y asistencia de lectura pendientes de acuerdo I1 I4 I5",
     "version": "0.1.0-proposal",
-    "description": "Dos contratos funcionales propuestos: notas y asistencia, cada uno con lectura propia y de profesor. Sin controladores, DTO compartidos, beans ni adaptadores Oracle nuevos. No modifica MyGrades ni api/openapi.json. Rutas cerradas. El futuro controlador elimina IDs internos de alcance. La autenticación propia se diseña en auth-v1.openapi.json; visibilidad y proyecciones Oracle siguen pendientes."
+    "description": "Contratos propuestos de notas y asistencia con controlador y servicio HTTP preparados offline y deshabilitados. No modifica DTO compartidos, MyGrades ni api/openapi.json. El perfil academic-records-preparation no abre la cadena de seguridad y exige PublishedGradeQueries, sin implementacion productiva hasta aprobar publicacion y proyecciones. Las respuestas eliminan IDs internos de alcance. No hay JDBC de registros ni permisos nuevos."
   },
   "x-review-required": true,
   "x-visibility-approval-required": {
@@ -16,11 +16,11 @@
     "/api/v1/me/cursos/{courseId}/notas": {
       "get": {
         "operationId": "listMyGradeRecordsV1",
-        "x-implementation-status": "PROPOSED_NOT_IMPLEMENTED",
+        "x-implementation-status": "OFFLINE_PREPARATION_DISABLED",
         "x-internal-use-case": "ReadGrades.readOwn",
         "x-proposed-roles": ["estudiante"],
         "summary": "Notas propias de un estudiante matriculado",
-        "description": "El usuario destino se deriva de la identidad autenticada del servidor. No se acepta un ID de estudiante/usuario/rol como query, header o cuerpo. No calcula promedios ni inventa evaluaciones sin nota. La visibilidad de notas pendientes o publicadas debe acordarse antes de implementar HTTP.",
+        "description": "El usuario destino se deriva de la identidad autenticada del servidor. No se acepta un ID de estudiante/usuario/rol como query, header o cuerpo. No calcula promedios ni inventa evaluaciones sin nota. HTTP esta preparado pero bloqueado; requiere un adaptador que filtre en servidor la publicacion aprobada antes de paginar.",
         "security": [{"bearerAuth": []}],
         "parameters": [
           {"$ref": "#/components/parameters/CourseId"},
@@ -40,7 +40,7 @@
     "/api/v1/me/cursos/{courseId}/asistencias": {
       "get": {
         "operationId": "listMyAttendanceRecordsV1",
-        "x-implementation-status": "PROPOSED_NOT_IMPLEMENTED",
+        "x-implementation-status": "OFFLINE_PREPARATION_DISABLED",
         "x-internal-use-case": "ReadAttendance.readOwn",
         "x-proposed-roles": ["estudiante"],
         "summary": "Asistencias propias de un estudiante matriculado",
@@ -64,7 +64,7 @@
     "/api/v1/cursos/{courseId}/estudiantes/{studentUserId}/notas": {
       "get": {
         "operationId": "listAssignedStudentGradeRecordsV1",
-        "x-implementation-status": "PROPOSED_NOT_IMPLEMENTED",
+        "x-implementation-status": "OFFLINE_PREPARATION_DISABLED",
         "x-internal-use-case": "ReadGrades.readAssignedStudent",
         "x-proposed-roles": ["profesor"],
         "summary": "Notas de un estudiante matriculado en un curso asignado al profesor",
@@ -89,7 +89,7 @@
     "/api/v1/cursos/{courseId}/estudiantes/{studentUserId}/asistencias": {
       "get": {
         "operationId": "listAssignedStudentAttendanceRecordsV1",
-        "x-implementation-status": "PROPOSED_NOT_IMPLEMENTED",
+        "x-implementation-status": "OFFLINE_PREPARATION_DISABLED",
         "x-internal-use-case": "ReadAttendance.readAssignedStudent",
         "x-proposed-roles": ["profesor"],
         "summary": "Asistencias de un estudiante matriculado en un curso asignado al profesor",

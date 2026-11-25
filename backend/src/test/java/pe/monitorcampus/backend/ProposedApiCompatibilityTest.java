@@ -78,8 +78,9 @@ class ProposedApiCompatibilityTest {
 
     @Test void proposedErrorExamplesMatchTheActualSanitizedHandlers() {
         var handler = new AcademicApiExceptionHandler();
+        var coursesRequest = new org.springframework.mock.web.MockHttpServletRequest("GET","/api/v1/me/cursos");
         var responses = Map.of("invalidPage", handler.invalidPage(), "unauthenticated", handler.unauthenticated(),
-            "forbidden", handler.forbidden(), "unexpected", handler.unexpected(), "unavailable", handler.unavailable(),
+            "forbidden", handler.forbidden(), "unexpected", handler.unexpected(coursesRequest), "unavailable", handler.unavailable(coursesRequest),
             "identityUnavailable", handler.identityUnavailable());
         for (var entry : responses.entrySet()) {
             var expected = examples.getAsJsonObject("errors").getAsJsonObject(entry.getKey());

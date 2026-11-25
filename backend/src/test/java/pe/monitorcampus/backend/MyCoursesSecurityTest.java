@@ -34,7 +34,7 @@ import pe.monitorcampus.domain.CourseAccess;
 
 /** A registered controller must still be denied by the actual security chain. No Oracle. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@ActiveProfiles({"preparation", "academic-courses"})
+@ActiveProfiles({"preparation", "academic-courses", "academic-records-preparation"})
 @Import(MyCoursesSecurityTest.UnreachablePorts.class)
 class MyCoursesSecurityTest {
     @LocalServerPort int port;
@@ -74,7 +74,9 @@ class MyCoursesSecurityTest {
             testChains.add(new DefaultSecurityFilterChain(actual.getRequestMatcher(), filters));
         }
         var mvc = MockMvcBuilders.webAppContextSetup(context).addFilters(new FilterChainProxy(testChains)).build();
-        for (String path : List.of("/api/v1/me/cursos", "/api/v1/me/notas", "/api/v1/me/asistencias")) {
+        for (String path : List.of("/api/v1/me/cursos", "/api/v1/me/notas", "/api/v1/me/asistencias",
+            "/api/v1/me/cursos/10/notas","/api/v1/me/cursos/10/asistencias",
+            "/api/v1/cursos/10/estudiantes/71/notas","/api/v1/cursos/10/estudiantes/71/asistencias")) {
             var response = mvc.perform(get(path)).andReturn().getResponse();
             assertEquals(403, response.getStatus());
             assertEquals("{\"detail\":\"Acceso académico no autorizado.\"}", response.getContentAsString());
@@ -101,6 +103,15 @@ class MyCoursesSecurityTest {
             return () -> { throw new AssertionError("Security must stop the request before identity resolution"); };
         }
         @Bean CourseQueries queries() { return new UnreachableQueries(); }
+        @Bean AcademicRecordAccessQueries links() {
+            return (actor,course,student) -> { throw new AssertionError("Closed routes cannot read scope"); };
+        }
+        @Bean PublishedGradeQueries publishedGrades() {
+            return (scope,page) -> { throw new AssertionError("Closed routes cannot read grades"); };
+        }
+        @Bean AttendanceQueries attendance() {
+            return (scope,page) -> { throw new AssertionError("Closed routes cannot read attendance"); };
+        }
     }
 
     @Test void courseProfileCannotCreateTheUseCaseWithoutARealIdentitySource() {
@@ -114,6 +125,21 @@ class MyCoursesSecurityTest {
                 while (failure.getCause() != null) failure = failure.getCause();
                 assertInstanceOf(org.springframework.beans.factory.NoSuchBeanDefinitionException.class, failure);
                 assertTrue(failure.getMessage().contains("AuthenticatedActorProvider"));
+            });
+    }
+
+    @Test void recordProfileCannotSubstituteRawGradesForAnApprovedPublicationAdapter() {
+        new ApplicationContextRunner()
+            .withInitializer(context -> context.getEnvironment().setActiveProfiles("academic-records-preparation"))
+            .withUserConfiguration(AcademicRecordsPreparationConfiguration.class)
+            .withBean(AuthenticatedActorProvider.class,() -> () -> java.util.OptionalLong.empty())
+            .withBean(CourseQueries.class,UnreachableQueries::new)
+            .withBean(AcademicRecordAccessQueries.class,() -> (actor,course,student) -> java.util.Optional.empty())
+            .withBean(GradeQueries.class,() -> (scope,page) -> List.of())
+            .withBean(AttendanceQueries.class,() -> (scope,page) -> List.of())
+            .run(context -> {
+                assertNotNull(context.getStartupFailure());
+                assertTrue(context.getStartupFailure().getMessage().contains("PublishedGradeQueries"));
             });
     }
 
