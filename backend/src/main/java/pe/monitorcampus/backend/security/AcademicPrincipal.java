@@ -9,4 +9,5 @@ public record AcademicPrincipal(long userId) {
     public AcademicPrincipal {
         if (userId <= 0) throw new IllegalArgumentException("An academic user ID must be positive");
     }
+    @Override public String toString() { return "AcademicPrincipal[redacted]"; }
 }

@@ -1,5 +1,11 @@
 # Propuesta de autenticación y API de Mis cursos
 
+La elección del mecanismo ya fue acordada: Spring Security propio, nueva
+tabla de credenciales con BCrypt, cuenta técnica independiente y JWT sin
+tabla de sesiones inicial. La [revisión actual de contratos](REVISION_CONTRATOS_ACADEMICOS_I1.md)
+precisa los parámetros pendientes. Este texto conserva el análisis previo;
+no debe interpretarse su selección de proveedor como una decisión aún abierta.
+
 21 de noviembre de 2026. Para Jakelin, Jesús, Rose y el equipo de Monitor IA Campus.
 
 El backend tiene preparado el caso de uso de lectura de cursos y su contrato

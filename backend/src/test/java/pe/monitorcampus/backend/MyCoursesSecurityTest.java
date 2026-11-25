@@ -27,6 +27,7 @@ import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import pe.monitorcampus.application.*;
 import pe.monitorcampus.backend.security.AcademicPrincipal;
 import pe.monitorcampus.domain.CourseAccess;
@@ -39,6 +40,15 @@ class MyCoursesSecurityTest {
     @LocalServerPort int port;
     @Autowired WebApplicationContext context;
     @Autowired List<SecurityFilterChain> securityChains;
+
+    @Test void proposedLoginRemainsClosedAndCannotIssueCredentials() throws Exception {
+        var mvc = MockMvcBuilders.webAppContextSetup(context)
+            .addFilters(new FilterChainProxy(securityChains)).build();
+        var response = mvc.perform(post("/api/v1/auth/login")
+            .contentType("application/json").content("{}")).andReturn().getResponse();
+        assertEquals(403, response.getStatus(), "Production CSRF/security must reject this POST");
+        assertFalse(response.getContentAsString().contains("access_token"));
+    }
 
     @Test void evenMappedAuthenticatedIdentityCannotOpenProductionAcademicRoutes() throws Exception {
         // Retain every production filter, including its denyAll authorization and error handlers.

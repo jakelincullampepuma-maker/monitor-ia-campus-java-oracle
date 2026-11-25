@@ -1,6 +1,19 @@
 # Preparación de identidad académica del backend I1
 
-La fase 6 prepara la validación de una identidad ya verificada y su vínculo con
+Estado al 22/11/2026: se añadió la
+[implementación interna BCrypt/RS256 offline](AUTENTICACION_I1_IMPLEMENTACION_OFFLINE.md).
+Login, filtro y fuente de credenciales siguen sin registrarse en producción.
+Las secciones siguientes describen la preparación genérica original, que no
+se usa como registro ficticio de sesiones para los nuevos JWT.
+
+Actualización de acuerdos: el equipo eligió autenticación propia Spring Security,
+BCrypt en una tabla separada y JWT sin tabla de sesiones inicial. El diseño
+revisable está en [autenticación JWT](AUTENTICACION_ACADEMICA_JWT_REVISION.md).
+Los puertos descritos debajo conservan su preparación genérica anterior; su
+registro de sesiones no se implementará mediante un adaptador "siempre activo".
+No hay nueva autenticación registrada en producción.
+
+La fase 6 original prepara la validación de una identidad ya verificada y su vínculo con
 un usuario académico existente. No implementa login, verificación criptográfica,
 emisión de tokens ni almacenamiento de sesiones. Todos los componentes nuevos
 son clases y puertos internos sin beans, filtros o rutas registrados.

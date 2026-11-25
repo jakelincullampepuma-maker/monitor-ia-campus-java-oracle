@@ -22,6 +22,10 @@ $unquotedAssignmentPattern = @'
 '@
 
 function Check-Text([string]$content, [string]$path, [string]$area) {
+    if (($content -match '"kty"\s*:\s*"(RSA|EC|OKP)"' -and $content -match '"d"\s*:\s*"[A-Za-z0-9_-]{16,}"') -or
+        ($content -match '"kty"\s*:\s*"oct"' -and $content -match '"k"\s*:\s*"[A-Za-z0-9_-]{16,}"')) {
+        $findings.Add(@{file=$path;area=$area;rule='privateJwkMaterial'})
+    }
     foreach ($rule in $rules.GetEnumerator()) {
         if ([regex]::IsMatch($content, $rule.Value)) { $findings.Add(@{file=$path;area=$area;rule=$rule.Key}) }
     }
@@ -31,7 +35,16 @@ function Check-Text([string]$content, [string]$path, [string]$area) {
             $findings.Add(@{file=$path;area=$area;rule='literalCredentialAssignment'})
         }
     }
-    if ($path -match '/src/main/' -and $content -match '(UsernamePasswordAuthenticationToken\.authenticated|TestingAuthenticationToken|\.setAuthentication\s*\()') {
+    # Narrow exception for the unregistered, cryptographically verified request boundary.
+    # Supplement this heuristic with real JWT/HTTP and absent-bean/denyAll tests.
+    $verifiedBoundary = ($path -eq 'backend/src/main/java/pe/monitorcampus/backend/security/VerifiedAcademicContextFilter.java' -and
+        $content -match 'long id = authentication\.authenticate\(headers\.getFirst\(\)\.substring\(7\)\)' -and
+        $content -match 'UsernamePasswordAuthenticationToken\.authenticated\(new AcademicPrincipal\(id\), null, List\.of\(\)\)' -and
+        ([regex]::Matches($content,'UsernamePasswordAuthenticationToken\.authenticated')).Count -eq 1 -and
+        ([regex]::Matches($content,'\.setAuthentication\s*\(')).Count -eq 1 -and
+        $content -match 'finally\s*\{\s*SecurityContextHolder\.clearContext\(\)' -and
+        $content -notmatch '@(Component|Bean|Configuration|RestController)\b|TestingAuthenticationToken')
+    if ($path -match '/src/main/' -and -not $verifiedBoundary -and $content -match '(UsernamePasswordAuthenticationToken\.authenticated|TestingAuthenticationToken|\.setAuthentication\s*\()') {
         $findings.Add(@{file=$path;area=$area;rule='productionIdentityFixture'})
     }
 }
