@@ -33,6 +33,11 @@ class BackendBoundaryTest {
             "/api/v1/cursos/10/estudiantes/71/notas", "/api/v1/cursos/10/estudiantes/71/asistencias",
             "/api/v1/auth/login", "/api/v1/biometria", "/api/v1/emoscan", "/api/v1/chatbot", "/api/v1/oracle"})
             assertEquals(401, get(path).statusCode(), path);
+        var tokens = pe.monitorcampus.backend.security.AuthTestSupport.tokens(
+            java.time.Clock.fixed(pe.monitorcampus.backend.security.AuthTestSupport.NOW, java.time.ZoneOffset.UTC));
+        var signedRequest = HttpRequest.newBuilder(URI.create("http://127.0.0.1:"+port+"/api/v1/me/cursos"))
+            .header("Authorization","Bearer "+tokens.issue(71,1).value()).GET().build();
+        assertEquals(401,HttpClient.newHttpClient().send(signedRequest,HttpResponse.BodyHandlers.ofString()).statusCode());
     }
     @Test void defaultStartupHasNoDatabase() {
         assertEquals(0,context.getBeansOfType(DataSource.class).size());
@@ -43,6 +48,24 @@ class BackendBoundaryTest {
             pe.monitorcampus.application.ReadAttendance.class, pe.monitorcampus.application.AcademicReadAuthorizer.class,
             pe.monitorcampus.application.GradeQueries.class, pe.monitorcampus.application.AttendanceQueries.class,
             pe.monitorcampus.application.AcademicRecordAccessQueries.class})
+            assertTrue(context.getBeansOfType(type).isEmpty(), type.getSimpleName());
+        for (Class<?> type : new Class<?>[]{pe.monitorcampus.application.auth.LoginAcademic.class,
+            pe.monitorcampus.application.auth.AuthenticateAcademicToken.class,
+            pe.monitorcampus.application.auth.AcademicCredentials.class,
+            pe.monitorcampus.application.auth.CredentialStateQueries.class,
+            pe.monitorcampus.application.auth.LoginAttemptGate.class,
+            pe.monitorcampus.backend.security.Rs256AcademicTokens.class,
+            pe.monitorcampus.backend.security.BCryptAcademicPasswordVerifier.class,
+            pe.monitorcampus.backend.security.AcademicLoginFacade.class,
+            pe.monitorcampus.backend.security.AcademicLoginHttpHandler.class,
+            pe.monitorcampus.backend.security.AcademicAuthenticationPreparation.class,
+            pe.monitorcampus.backend.security.ExternalJwtKeyLoader.class,
+            pe.monitorcampus.backend.security.ExternalJwtKeySource.class,
+            pe.monitorcampus.backend.security.PrivateJwtKeyFile.class,
+            pe.monitorcampus.backend.security.JwtSigningConfiguration.class,
+            pe.monitorcampus.backend.security.SharedLoginAttemptStore.class,
+            pe.monitorcampus.application.auth.SharedLoginBudgetBackend.class,
+            pe.monitorcampus.backend.security.VerifiedAcademicContextFilter.class})
             assertTrue(context.getBeansOfType(type).isEmpty(), type.getSimpleName());
         for (Class<?> type : new Class<?>[]{pe.monitorcampus.application.identity.VerifiedAcademicActorProvider.class,
             pe.monitorcampus.application.identity.VerifiedSessionSource.class, pe.monitorcampus.application.identity.AcademicIdentityLinks.class,

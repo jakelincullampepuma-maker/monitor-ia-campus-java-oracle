@@ -105,8 +105,11 @@ y la cadena de seguridad mantiene `denyAll`.
 
 ## Condiciones antes de desplegar e integrar
 
-1. Aprobar proveedor, vínculo, sesiones y política temporal según la
-   [preparación de identidad](AUTENTICACION_I1_PREPARACION.md).
+1. Aprobar los detalles de la autenticación propia ya elegida: vínculo directo
+   de credenciales, JWT, política temporal y control de versión por usuario,
+   según la [revisión actual](AUTENTICACION_ACADEMICA_JWT_REVISION.md).
+   La preparación genérica anterior de sesiones no se registra como un
+   mecanismo ficticio para suplir la ausencia de una tabla de sesiones.
 2. Aprobar rutas, campos, semántica de notas/estados y versiones con I1/I4/I5.
 3. Definir destino, origen HTTPS público, proxy y terminación TLS. El enlace TCPS
    backend–Oracle conserva su CA y verificación de identidad independientes.
