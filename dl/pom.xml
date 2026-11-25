@@ -30,5 +30,41 @@
         </plugins>
       </build>
     </profile>
+    <profile>
+      <id>voice-cpu</id>
+      <dependencies>
+        <dependency>
+          <groupId>com.alphacephei</groupId>
+          <artifactId>vosk</artifactId>
+          <version>0.3.45</version>
+          <exclusions>
+            <exclusion><groupId>net.java.dev.jna</groupId><artifactId>jna</artifactId></exclusion>
+          </exclusions>
+        </dependency>
+      </dependencies>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>build-helper-maven-plugin</artifactId>
+            <version>3.6.1</version>
+            <executions>
+              <execution>
+                <id>voice-sources</id>
+                <phase>generate-sources</phase>
+                <goals><goal>add-source</goal></goals>
+                <configuration><sources><source>src/voice/java</source></sources></configuration>
+              </execution>
+              <execution>
+                <id>voice-tests</id>
+                <phase>generate-test-sources</phase>
+                <goals><goal>add-test-source</goal></goals>
+                <configuration><sources><source>src/voice-test/java</source></sources></configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
   </profiles>
 </project>

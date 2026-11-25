@@ -94,8 +94,15 @@ Consulta [EmoScan en CPU](EMOSCAN-CPU.md) para conocer las particiones, la compa
 
 Consulta [YOLOX en CPU](YOLO-CPU.md) para verificar el modelo, reproducir la evaluación y revisar el CSV, incluidos los objetos omitidos.
 
+## Voz y red neuronal experimental de D6
+
+El perfil `voice-cpu` habilita el reconocimiento local de comandos en WAV con Vosk y un vocabulario en español. La red de figuras se entrena en Java y se exporta a ONNX para inferencia explícita con `onnx-cpu`. Los experimentos son independientes y tienen demostraciones separadas.
+
+- [Reconocimiento de voz en CPU](VOICE-CPU.md)
+- [Red neuronal de figuras](NEURAL-NETWORK.md)
+
 ## Privacidad y siguientes fases
 
 Quien construye un `SyntheticImage` debe garantizar la procedencia sintética de los píxeles. La forma del raster valida sus dimensiones y longitud. Las pruebas se ejecutan sin cámaras, micrófonos, registros biométricos, datos académicos ni conexión a Oracle. Las futuras demostraciones con personas requerirán consentimiento informado, revisión institucional y un procedimiento de retirada y eliminación. Quedan excluidos la identificación de estudiantes, la vigilancia biométrica y el uso de expresiones para atribuir estados psicológicos, rendimiento o disciplina.
 
-D3 localiza representaciones de rostros en entradas sintéticas. D4 clasifica trazos visibles en ilustraciones. D5 detecta objetos cotidianos en escenas sin personas. `IdentityMatcher` y `LivenessChecker` siguen siendo contratos experimentales. D6 queda pendiente de revisión y la interfaz compartida se acordará en D7 con I1.
+D3 localiza representaciones de rostros en entradas sintéticas. D4 clasifica trazos visibles en ilustraciones. D5 detecta objetos cotidianos en escenas sin personas. D6 evalúa comandos artificiales en español y figuras geométricas. `IdentityMatcher` y `LivenessChecker` siguen siendo contratos experimentales. La interfaz compartida queda pendiente de D7 e I1.
