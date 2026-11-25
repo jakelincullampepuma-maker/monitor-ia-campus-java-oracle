@@ -15,13 +15,8 @@ import ai.djl.translate.Translator;
 import ai.djl.translate.TranslatorContext;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.HashSet;
-import java.util.HexFormat;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -56,7 +51,7 @@ public final class OnnxAddModel implements AutoCloseable {
 
     /** Lee un archivo local, verifica sus bytes y abre explícitamente una sesión CPU. */
     public static OnnxAddModel open(Path path) throws IOException {
-        byte[] bytes = readVerified(path);
+        byte[] bytes = LocalOnnxFile.readVerified(path, "test_add", MODEL_BYTES, MODEL_SHA256);
         Engine engine;
         Model model;
         try {
@@ -118,28 +113,6 @@ public final class OnnxAddModel implements AutoCloseable {
         open = false;
         try (model) {
             predictor.close();
-        }
-    }
-
-    private static byte[] readVerified(Path path) throws IOException {
-        Objects.requireNonNull(path, "path");
-        if (!Files.isRegularFile(path) || !path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".onnx")) {
-            throw new IOException("Expected a local regular .onnx file");
-        }
-        try (var stream = Files.newInputStream(path)) {
-            byte[] bytes = stream.readNBytes(MODEL_BYTES + 1);
-            if (bytes.length != MODEL_BYTES || !MODEL_SHA256.equals(sha256(bytes))) {
-                throw new IOException("Invalid size or SHA-256 for the test_add model");
-            }
-            return bytes;
-        }
-    }
-
-    private static String sha256(byte[] bytes) {
-        try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
-        } catch (NoSuchAlgorithmException impossible) {
-            throw new IllegalStateException("SHA-256 is required by Java", impossible);
         }
     }
 

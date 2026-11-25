@@ -1,6 +1,6 @@
 # Inferencia experimental · I3
 
-Fabián (I3) es responsable del diseño de inferencia, la visión experimental y la evaluación de motores y modelos en Java. La Fase 01 (D1) define los contratos locales de visión sintética. La Fase 02 (D2) verifica inferencia ONNX real en CPU con un grafo matemático y una sesión explícita.
+Fabián (I3) es responsable del diseño de inferencia, la visión experimental y la evaluación de motores y modelos en Java. D1 define los contratos de visión sintética. D2 verifica inferencia ONNX en CPU con un grafo matemático. D3 aplica el mismo motor a un detector de rostros ilustrados y genera evidencias locales.
 
 ## Arquitectura
 
@@ -76,8 +76,14 @@ El perfil Maven `onnx-cpu` incorpora el adaptador oficial DJL para ONNX Runtime.
 
 Consulta [Inferencia ONNX en CPU](ONNX-CPU.md) para la procedencia del fixture, las licencias, los comandos de integración y demostración, y los resultados medidos en Windows.
 
+## Detección facial sintética de D3
+
+`OnnxFaceDetector` implementa `FaceDetector` con el modelo YuNet local verificado. La demostración de Java genera cuatro escenas procedurales y exporta PNG con cajas y puntuaciones. Una sesión cerrada devuelve `UNAVAILABLE`, un fallo de procesamiento devuelve `INFERENCE_ERROR` y una escena sin detecciones devuelve una lista vacía exitosa.
+
+Consulta [Detección de rostros sintéticos en CPU](VISION-CPU.md) para obtener el modelo fijado, ejecutar las pruebas nativas y la demostración, y revisar el falso negativo del caso parcialmente visible.
+
 ## Privacidad y siguientes fases
 
 Quien construye un `SyntheticImage` debe garantizar la procedencia sintética de los píxeles. La forma del raster valida sus dimensiones y longitud. Las pruebas se ejecutan sin cámaras, micrófonos, registros biométricos, datos académicos ni conexión a Oracle. Las futuras demostraciones con personas requerirán consentimiento informado, revisión institucional y un procedimiento de retirada y eliminación. Quedan excluidos la identificación de estudiantes, la vigilancia biométrica y el uso de expresiones para atribuir estados psicológicos, rendimiento o disciplina.
 
-D1 deja implementados los contratos, las validaciones y las pruebas sintéticas de visión. D2 demuestra el ciclo de vida local de un modelo matemático y mide su inferencia CPU. Quedan pendientes los adaptadores visuales, su evaluación con modelos autorizados y la integración con el sistema académico. La interfaz compartida se acordará en D7 con I1.
+D3 se limita a localizar representaciones de rostros en entradas sintéticas. `IdentityMatcher` y `LivenessChecker` siguen siendo contratos experimentales. Para D4 se propone un experimento separado de expresiones visibles con ilustraciones sintéticas y abstención. La interfaz compartida se acordará en D7 con I1.
