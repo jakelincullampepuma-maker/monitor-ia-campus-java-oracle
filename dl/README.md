@@ -1,6 +1,6 @@
 # Inferencia experimental · I3
 
-Fabián (I3) es responsable del diseño de inferencia, la visión experimental y la evaluación de motores y modelos en Java. D1 define los contratos de visión sintética. D2 verifica inferencia ONNX en CPU con un grafo matemático. D3 aplica el mismo motor a un detector de rostros ilustrados y genera evidencias locales.
+Fabián (I3) es responsable del diseño de inferencia, la visión experimental y la evaluación de motores y modelos en Java. D1 define los contratos de visión sintética. D2 verifica inferencia ONNX en CPU con un grafo matemático. D3 aplica el mismo motor a un detector de rostros ilustrados. D4 evalúa expresiones dibujadas con una red entrenada en Java sobre datos artificiales.
 
 ## Arquitectura
 
@@ -82,8 +82,14 @@ Consulta [Inferencia ONNX en CPU](ONNX-CPU.md) para la procedencia del fixture, 
 
 Consulta [Detección de rostros sintéticos en CPU](VISION-CPU.md) para obtener el modelo fijado, ejecutar las pruebas nativas y la demostración, y revisar el falso negativo del caso parcialmente visible.
 
+## EmoScan experimental de D4
+
+`EmoScanClassifier` implementa `EmotionCandidate` para clasificar `SMILE`, `FROWN` y `NEUTRAL` según rasgos visibles de ilustraciones procedurales. La red se entrena por una llamada explícita y puede abstenerse. La evaluación exporta un PNG y una fila de resultados por cada muestra de prueba, incluidos los errores.
+
+Consulta [EmoScan en CPU](EMOSCAN-CPU.md) para conocer las particiones, la comparación con la regla geométrica, las métricas y los comandos.
+
 ## Privacidad y siguientes fases
 
 Quien construye un `SyntheticImage` debe garantizar la procedencia sintética de los píxeles. La forma del raster valida sus dimensiones y longitud. Las pruebas se ejecutan sin cámaras, micrófonos, registros biométricos, datos académicos ni conexión a Oracle. Las futuras demostraciones con personas requerirán consentimiento informado, revisión institucional y un procedimiento de retirada y eliminación. Quedan excluidos la identificación de estudiantes, la vigilancia biométrica y el uso de expresiones para atribuir estados psicológicos, rendimiento o disciplina.
 
-D3 se limita a localizar representaciones de rostros en entradas sintéticas. `IdentityMatcher` y `LivenessChecker` siguen siendo contratos experimentales. Para D4 se propone un experimento separado de expresiones visibles con ilustraciones sintéticas y abstención. La interfaz compartida se acordará en D7 con I1.
+D3 localiza representaciones de rostros en entradas sintéticas. D4 clasifica trazos visibles en ilustraciones del experimento. `IdentityMatcher` y `LivenessChecker` siguen siendo contratos experimentales. D5 queda pendiente de revisión y la interfaz compartida se acordará en D7 con I1.
