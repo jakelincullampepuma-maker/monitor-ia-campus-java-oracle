@@ -1,6 +1,6 @@
 # Inferencia experimental · I3
 
-Fabián (I3) es responsable del diseño de inferencia, la visión experimental y la evaluación de motores y modelos en Java. D1 define los contratos de visión sintética. D2 verifica inferencia ONNX en CPU con un grafo matemático. D3 aplica el mismo motor a un detector de rostros ilustrados. D4 evalúa expresiones dibujadas con una red entrenada en Java sobre datos artificiales.
+Fabián (I3) es responsable del diseño de inferencia, la visión experimental y la evaluación de motores y modelos en Java. D1 define los contratos de visión sintética. D2 verifica inferencia ONNX en CPU con un grafo matemático. D3 aplica el mismo motor a un detector de rostros ilustrados. D4 evalúa expresiones dibujadas con una red entrenada en Java. D5 evalúa YOLOX-S sobre objetos cotidianos sintéticos.
 
 ## Arquitectura
 
@@ -88,8 +88,14 @@ Consulta [Detección de rostros sintéticos en CPU](VISION-CPU.md) para obtener 
 
 Consulta [EmoScan en CPU](EMOSCAN-CPU.md) para conocer las particiones, la comparación con la regla geométrica, las métricas y los comandos.
 
+## Detección experimental de objetos de D5
+
+`OnnxObjectDetector` implementa `ObjectDetector`. Recibe un raster `RgbImage`, abre YOLOX-S en CPU desde un archivo local verificado y devuelve cajas y confianza para botellas, tazas y pelotas. La demo opera sobre escenas propias de Java2D.
+
+Consulta [YOLOX en CPU](YOLO-CPU.md) para verificar el modelo, reproducir la evaluación y revisar el CSV, incluidos los objetos omitidos.
+
 ## Privacidad y siguientes fases
 
 Quien construye un `SyntheticImage` debe garantizar la procedencia sintética de los píxeles. La forma del raster valida sus dimensiones y longitud. Las pruebas se ejecutan sin cámaras, micrófonos, registros biométricos, datos académicos ni conexión a Oracle. Las futuras demostraciones con personas requerirán consentimiento informado, revisión institucional y un procedimiento de retirada y eliminación. Quedan excluidos la identificación de estudiantes, la vigilancia biométrica y el uso de expresiones para atribuir estados psicológicos, rendimiento o disciplina.
 
-D3 localiza representaciones de rostros en entradas sintéticas. D4 clasifica trazos visibles en ilustraciones del experimento. `IdentityMatcher` y `LivenessChecker` siguen siendo contratos experimentales. D5 queda pendiente de revisión y la interfaz compartida se acordará en D7 con I1.
+D3 localiza representaciones de rostros en entradas sintéticas. D4 clasifica trazos visibles en ilustraciones. D5 detecta objetos cotidianos en escenas sin personas. `IdentityMatcher` y `LivenessChecker` siguen siendo contratos experimentales. D6 queda pendiente de revisión y la interfaz compartida se acordará en D7 con I1.
