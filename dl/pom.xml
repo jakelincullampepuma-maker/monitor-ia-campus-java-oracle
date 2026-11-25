@@ -2,5 +2,33 @@
   <parent><groupId>pe.monitorcampus</groupId><artifactId>monitor-ia-campus-java-oracle</artifactId><version>0.1.0-SNAPSHOT</version></parent>
   <artifactId>campus-dl</artifactId>
   <dependencies><dependency><groupId>pe.monitorcampus</groupId><artifactId>campus-application</artifactId><version>${project.version}</version></dependency><dependency><groupId>ai.djl</groupId><artifactId>api</artifactId></dependency><dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency></dependencies>
-
+  <profiles>
+    <profile>
+      <id>onnx-cpu</id>
+      <dependencies>
+        <dependency>
+          <groupId>ai.djl.onnxruntime</groupId>
+          <artifactId>onnxruntime-engine</artifactId>
+          <scope>runtime</scope>
+        </dependency>
+      </dependencies>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <includes>
+                <include>**/Test*.java</include>
+                <include>**/*Test.java</include>
+                <include>**/*Tests.java</include>
+                <include>**/*TestCase.java</include>
+                <include>**/OnnxAddModelIT.java</include>
+              </includes>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>
