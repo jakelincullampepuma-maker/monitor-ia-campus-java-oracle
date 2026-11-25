@@ -1,0 +1,9 @@
+/* The original Tailwind preflight normalized native HTML. Equivalent small reset
+   for Flow's semantic components; no Tailwind runtime or generated utilities. */
+*,::before,::after { box-sizing:border-box; border-width:0; border-style:solid; }
+h1,h2,h3,h4,h5,h6 { font-size:inherit; font-weight:inherit; }
+button,input,select,textarea { font:inherit; letter-spacing:inherit; color:inherit; border-radius:0; background-color:transparent; }
+button,input,select,textarea { margin:0; }
+img { display:block; max-width:100%; }
+summary { display:list-item; }
+table { border-collapse:collapse; }
