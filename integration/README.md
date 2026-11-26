@@ -1,75 +1,87 @@
-# Integración local I1–I3–I4–I5
+# Integración local de los cinco módulos — 26/11/2026
 
-Rama `integracion/i1-i3-i4-i5`, worktree `.runtime/worktrees/i1-i3-i4-i5` del repositorio principal. Base I1 `bf8299e`. Fuentes exactas en [sources.json](sources.json).
+Rama `integracion/i1-i3-i4-i5`, worktree `.runtime/worktrees/i1-i3-i4-i5`. Base I1 `bf8299e`; fuentes fijadas y adaptaciones explícitas en [sources.json](sources.json). No se fusionaron historiales, publicaron cambios ni modificaron ramas originales.
 
-## Qué se incorporó
+## Implementación y límites
 
-- I4 `24832b0`: fuentes y recursos Vaadin, tests, licencias y documentación de entrega. Login visual deshabilitado y preview opt-in sin autoridad académica.
-- I3 `6609bde`: módulo DL completo y sus perfiles opcionales; sin importar POM raíz, contratos ni backend de esa rama. No se descargan modelos ni se habilitan motores.
-- I5 `8da815c`: proyecto Android completo, conservando Gradle y DTO Java 17. Sin dependencias Spring en Android.
-- I1: backend, contratos v1, Oracle, seguridad y ML conservados. Solo se añade LaboratoryStatusQueries a application y su adaptador/test en DL. No hay bean, endpoint ni acceso Oracle nuevo.
+| Parte | Integración realizada |
+| --- | --- |
+| I1 | Backend, contratos v1 y configuración Oracle preservados. Login y rutas académicas continúan denegados. Se añaden puertos internos a application; no se registran servicios experimentales al arrancar. |
+| I2 `74695c1` | ML completo, documentación/evidencia y CSV/diccionario originales: 600 filas SYN, TRAIN/VALIDATION/TEST. SyntheticAcademicMlAdapter implementa SyntheticAcademicMlPort mediante AcademicMlService/TribuoAcademicMlService existentes. Entrena solo al solicitar prepareSyntheticExperiment y únicamente con el corpus sintético I2; no inventa resultados ni activa modelos. |
+| I3 `6609bde` | Cinco experimentos y Swing conservados. DlLaboratoryStatusAdapter conecta el puerto interno de estados. Construcción/consulta no cargan ONNX/Vosk ni conectan Oracle. No relaciona EmoScan con asistencia. Inferencia compartida y datos reales quedan fuera de esta activación. |
+| I4 `24832b0` | I1AcademicHttpClient implementa los puertos originales de autenticación, cursos y registros, incluidos destinos docentes. WebAcademicSession mantiene el token en memoria del servidor, rota sesión al autenticar y pierde credenciales al serializarse. AcademicWorkspace ofrece login, cursos/paginación, notas/asistencia propias y lecturas docentes. No tiene @Route productiva: solo se monta en la aplicación DEMO de tests. Las vistas Figma originales siguen como preview, sin autoridad académica. |
+| I5 `8da815c` | RemoteCampusDataSource consume v1; CampusRepository ya no convierte fallos en mocks. Nuevas AcademicCoursesActivity/AcademicRecordsActivity leen páginas por curso sin campos inventados. Login conserva contraseña/identificador exactos y valida bytes UTF-8. JWT no viaja en Intents/archivos/logs; actividades privadas, pantalla segura y limpieza del historial al cambiar sesión. Las Activities todavía requieren compilación y ejecución con SDK. |
 
-Son importaciones por rutas en el árbol de trabajo, no una fusión de historias. No hay commits nuevos. No ejecutar un merge automático para reemplazar estos cambios. Las ramas originales y main permanecen en sus commits.
+La biblioteca nueva `academic-client` comparte protocolo, validaciones, transporte y sesión Java 17 entre Vaadin y Android, sin Spring/Vaadin/Oracle. Android la consume por sourceSet y conserva Gradle; el reactor tiene nueve módulos JVM. No se modificaron esquemas ni DTO compartidos de I1.
 
-**Conflicto pendiente:** I1 y Rose cambiaron web/pom.xml. I1 incluye vaadin-dev como dependencia opcional general; I4 lo mueve al perfil development activo por defecto. Se mantiene el POM I1 para esta compilación; no se eligió ni fusionó el POM I4. Revisar con Rose antes de una integración definitiva. No se sustituyeron contratos compartidos por las versiones antiguas de otras ramas.
+**POM Vaadin resuelto:** vaadin-dev queda en development activo por defecto, siguiendo I4; production conserva prepare-frontend/build-frontend y desactiva ese perfil por la selección explícita de production. No se cambiaron versiones. Se añadió la dependencia al cliente compartido.
 
-## Código y pruebas añadidos
+## Seguridad y procedencia
 
-- LaboratoryStatusQueries / DlLaboratoryStatusAdapter: puerto Java interno de estados del laboratorio, sin tipos DJL, rutas, multimedia, identidad ni Oracle. No carga motores; el dueño del laboratorio controla apertura/cierre. La inferencia completa del boceto I3 sigue pendiente de contrato y revisión.
-- DlLaboratoryStatusAdapterTest: verifica aislamiento, estado inicial y cierre sin activación.
-- contract-tests: harness Maven independiente, sin agregar módulos al POM raíz. Compila como código **de test** las fuentes JVM puras reales seleccionadas de I4/I5 y contracts; release 17, ejecutado por JDK 21. No empaqueta Android ni sustituye Gradle/SDK.
-- PublishedClientsHttpContractTest: siete pruebas contra un servidor HTTP de fixtures en 127.0.0.1, puerto efímero. No verifica credenciales ni emite JWT válidos. Prueba tipos Vaadin/páginas/nulos/estados y reproduce incompatibilidades Android de rutas, token, formato y fallback. Los casos que esperan un defecto aprobado como diagnóstico NO declaran compatible al cliente.
+- Rutas canónicas: POST `/api/v1/auth/login`, GET `/api/v1/me/cursos`, registros propios `/api/v1/me/cursos/{courseId}/notas|asistencias`, docentes `/api/v1/cursos/{courseId}/estudiantes/{studentUserId}/notas|asistencias`. No hay aliases ni IDs de actor proporcionados por el cliente.
+- Password 1–72 bytes UTF-8 estrictos, sin trim/normalización/truncamiento; recordarme=false. Respuesta de login exacta con access_token/token_type/expires_in/rol. Token y rol visual no sustituyen autorización del servidor.
+- Curso: id/codigo/nombre/activo. Registros: id/evaluacionId/nota nullable o id/sesionId/estado. Orden/cursor/límite y publicación previos a paginar; no se inventan promedios, horarios, porcentajes ni perfil.
+- HTTPS por defecto, origen raíz sin /api duplicado, sin redirects ni reenvío automático de credenciales, timeouts 5 s, respuesta limitada y JSON estricto sin duplicados. 401 limpia la sesión correspondiente, 429 conserva Retry-After, fallos/503 se muestran sanitizados. Una respuesta tardía no restaura una sesión cerrada ni un 401 antiguo invalida la nueva.
+- DEMO local requiere selección expresa. El backend HTTP de tests usa `X-Campus-Test-Source: DEMO`, se rotula en las pantallas y no puede mostrarse como real. El transporte productivo rechaza esa fuente. No hay sustitución de errores/vacíos reales por datos sintéticos.
+- DemoAcademicServer y DemoWebApplication están **solo en src/test**; sus tokens opacos de fixtures no son JWT ni autenticación Oracle. No están dentro del JAR productivo. El backend I1 conserva firma/estado/versión/roles preparados, aún sin abrir rutas.
 
-## Ejecución segura
+## Evidencia actual
 
-Desde este worktree, con JDK 21 externo:
+| Ejecución con Java 21 | Resultado |
+| --- | --- |
+| Reactor completo | **BUILD SUCCESS**, 373 pruebas: contracts 4, academic-client 4, domain 10, application 47, oracle-adapter 40, ml 63, dl 82, backend 99, web 24. |
+| Harness HTTP/JVM Android | **BUILD SUCCESS**, 33 pruebas: ocho intercambios HTTP de consumidores y 25 pruebas JVM Android originales/actualizadas mediante Vintage. |
+| Vaadin production | **BUILD SUCCESS**; pruebas de contracts/cliente/web ya contadas arriba. No se necesitó reconstruir el bundle. |
+| JAR backend iniciado en loopback | status 200; login 403; cursos 401; indicadores apagados, sin runtimes ML/DL y sin JDBC. Proceso detenido al terminar. |
+| DEMO web, classpath de test | Comprobación de arranque y registro Flow `/demo-academico`; proceso detenido al terminar. No equivale a inspección visual o prueba de navegador. |
+| Gradle | AGP 8.13.2 resuelto desde repositorios oficiales, sin cambiar versiones. Configuración `help`: **BUILD SUCCESSFUL**. assembleDebug/testDebugUnitTest/lintDebug: **BUILD FAILED**, `SDK location not found`, antes de compilar. |
+| Controles estáticos | API 885, SQL/auth 65, metadatos 1151, cursos/permisos 106, plantillas privadas 11 y estructura 25 aprobados. SQL inspeccionado como texto. |
+
+**406 pruebas JUnit distintas**, cero fallos/errores/omisiones. No se suman otra vez ejecuciones parciales o production. No se ejecutaron OracleReadOnlyIT ni perfiles nativos DL/voz; no se consideran aprobados. Los tests JVM Android no validan APK, D8/desugaring, lint, Activities o dispositivo. XML y logs/JSON actuales quedan ignorados en `.runtime/integration-validation`; se retiró del conteo el XML histórico de los antiguos probes sustituidos.
+
+La verificación ampliada del arranque DEMO detectó un registro de ruta duplicado introducido en el listener de test; se sustituyó por una comprobación del registro automático. No afectó rutas productivas. El primer wrapper del sandbox no pudo acceder a la caché; las ejecuciones finales usaron permiso de caché y dependencias públicas. No se emplearon credenciales reales.
+
+## Reproducir
+
+Desde este worktree, usando un JDK 21 externo:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File integration/check-boundaries.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify-structure.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File integration/verify-offline.ps1 -JavaHome C:\ruta\jdk-21 -Mode reactor
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File integration/verify-offline.ps1 -JavaHome C:\ruta\jdk-21 -Mode contracts
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File integration/verify-offline.ps1 -JavaHome C:\ruta\jdk-21 -Mode web-production
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File integration/verify-offline.ps1 -JavaHome C:\ruta\jdk-21 -Mode android
 ```
 
-El runner limpia variables privadas/profiles heredados solo en su proceso, deshabilita el perfil JDBC y conserva logs ignorados en `.runtime/integration-validation`. Offline no instala dependencias/SDK ni ejecuta scripts SQL. El modo web-production construye el frontend, sin arrancarlo; Android necesita caché Gradle/AGP y SDK 36 configurados por separado. No copiar configuración privada al worktree.
+El runner limpia perfiles/variables privadas heredadas solo en su proceso y deshabilita JDBC. Los modos con sufijo resolve requieren permiso de red para dependencias. Las comprobaciones check-backend-start.ps1 y check-web-demo.ps1 arrancan exclusivamente en loopback y detienen los procesos.
 
-## Resultados reales — 26/11/2026, America/Lima
+Para revisión manual DEMO, después de compilar production y test-classes, el launcher de pruebas (no desplegarlo) es:
 
-| Validación | Resultado |
-| --- | --- |
-| Reactor Java 21, 10:06:17–10:09:10 | **BUILD SUCCESS**; 306 pruebas, 0 fallos, 0 errores, 0 omisiones. |
-| HTTP consumidores, 10:32:35–10:33:07 | **BUILD SUCCESS**; 7 pruebas, 0 fallos, 0 errores, 0 omisiones; confirma también defectos esperados de los clientes actuales. |
-| Vaadin production | **BUILD SUCCESS**, 25 pruebas de contracts/web aprobadas, ya incluidas en el reactor. prepare-frontend/build-frontend terminan; el plugin informa que no necesita reconstruir el bundle. No se realizó inspección visual ni arranque de servidor. |
-| Gradle Android offline | **BUILD FAILED** antes de compilar: no puede resolver com.android.application:8.13.2 desde la caché. No se instalaron dependencias. Tampoco se detectaron ANDROID_HOME/ANDROID_SDK_ROOT, SDK en las ubicaciones convencionales ni local.properties. APK, lint y tests Android siguen pendientes; no se cuentan como aprobados. |
-| Límites/procedencia | 89 archivos I4, 115 I3 y 143 I5 coinciden con sus blobs fijados. Backend/API/contracts/Oracle/ML/POM raíz y web POM siguen idénticos a I1. |
-| Estructura/API/SQL textual | 885 controles API, 65 auth/review SQL, 1151 metadatos, 106 acceso a cursos, 11 plantillas privadas y 24 estructurales aprobados; ninguna ejecución SQL. |
-| Higiene | git diff --check aprobado; nueve archivos propios revisados sin claves, JWT ni hashes completos. Índice vacío; no se añadieron artefactos privados al staging. |
+```powershell
+& 'C:\ruta\jdk-21\bin\java.exe' '-Dloader.path=web/target/test-classes' '-Dloader.main=pe.monitorcampus.web.api.DemoWebApplication' -cp web/target/campus-web-0.1.0-SNAPSHOT.jar org.springframework.boot.loader.launch.PropertiesLauncher
+```
 
-Desglose del reactor: contracts 4, domain 10, application 47, oracle-adapter 40, ml 3, dl 82, backend 99, web 21. Total distinto **313** incluyendo el harness HTTP; no se suman nuevamente las pruebas de producción Vaadin ni ejecuciones previas. Los perfiles nativos opcionales DL/voz y OracleReadOnlyIT no se ejecutaron; no se afirma validación de motores, modelos externos, APK ni Oracle.
+Abrir `http://127.0.0.1:8082/demo-academico`. Identificadores de fixtures: synthetic.student o synthetic.teacher; usar solo texto sintético de prueba como contraseña, nunca una clave real. El destino docente autorizado de fixture es curso 11 / estudiante 71; otros destinos se deniegan. Cerrar la JVM al terminar. El login visual original permanece deshabilitado y esta aplicación no se empaqueta ni activa en producción.
 
-Evidencia reproducible: XML en target/surefire-reports de cada módulo y del harness, logs/JSON ignorados en `.runtime/integration-validation`. La primera ejecución del wrapper dentro del sandbox no pudo resolver la caché; las validaciones finales usaron el mismo wrapper con permiso para la caché, Java 21 y modo offline. La configuración real de perfiles y secretos se limpió en el proceso de verificación.
+## Pendientes exactos
 
-## Cambios concretos por responsable
+1. **Android/Jesús:** configurar SDK. Instalar SDK Platform 36, Build-Tools 35.0.0, Platform-Tools y Command-line Tools con Android Studio compatible; aceptar licencias personalmente. Definir ANDROID_HOME o local.properties privado. Después ejecutar assembleDebug, testDebugUnitTest y lintDebug, y probar Activities en dispositivo/emulador. [Compatibilidad oficial AGP](https://developer.android.com/build/releases/agp-8-13-0-release-notes). No se instaló SDK ni cambiaron versiones para ocultar el bloqueo.
+2. **Oracle/DBA:** confirmar ID/USERNAME reales y transición de PASSWORD_HASH NOT NULL; revisar/aprobar cuentas y proyecciones auth. No se crearon CAMPUS_AUTH/MONITOR_AUTH_OWNER. CAMPUS_APP conserva sus seis SELECT; faltan vistas/SELECT aprobados para notas y asistencia. Los formatos BCrypt/72 bytes están resueltos offline, no certifican DDL ejecutado.
+3. **Equipo:** aprobar publicación de notas, TARDE/TARDANZA (sin equiparar FALTA/JUSTIFICADO del prototipo), fuente única de credenciales y contratos v1. Elegir almacenamiento atómico del limitador; issuer, custodia/rotación de claves y despliegue HTTPS. No son pendientes exclusivamente del DBA.
+4. **I1 después de esas decisiones:** implementar JDBC de registros con proyecciones exactas y filtro de publicación/alcance en SQL; adaptador del limitador elegido; registrar composición/filtro/rutas tras revisión. El código actual de lectura HTTP no elimina esos bloqueos.
+5. **Rose/Jesús:** llevar los componentes/clientes preparados a los flujos finales una vez aprobada la identidad; mantener tokens en servidor Vaadin/memoria Android y probar expiración, 401/403/429/503, páginas y aislamiento sin mocks. El diseño Figma enriquecido sigue como preview mientras no existan datos respaldados.
+6. **Jhoshef/Fabián:** revisar los puertos internos nuevos y acordar transporte/contratos experimentales antes de consumo compartido de inferencias. Modelos siguen experimentales e inactivos; ninguna predicción concede permisos o registra asistencia.
 
-| Responsable | Trabajo necesario |
-| --- | --- |
-| Rose / I4 | Resolver el POM pendiente; implementar cliente HTTP de los puertos existentes. Mapear access_token/token_type/expires_in a Access; custodiar token en servidor Vaadin y configurar sesión/cookies/CSRF. No enviar activo a registros, solo a cursos. Consumir páginas y `{detail}` sin convertir preview/roles UI en identidad. |
-| Jesús / I5 | Cambiar login a /api/v1/auth/login y cursos a /api/v1/me/cursos. Quitar trim de identificador/password y validar 72 bytes UTF-8 sin transformar. Mapear respuesta de token y usarla en lugar del marcador fijo de Activities/Dashboard. Adaptar páginas, IDs numéricos, cuatro campos de curso y registros mínimos por curso. Separar demo de fallos reales, interpretar 401/403/429/503 y expiración. No inventar perfil, promedios, horarios o porcentajes. |
-| Fabián / I3 | Revisar el nuevo puerto de estados y su ciclo de vida; actualizar INTEGRACION-I1.md, cuya auditoría de ramas es histórica. Aprobar firmas de inferencia y traducción de fallos antes de composición backend. Mantener rutas/pesos/transcripciones y motores opcionales dentro del laboratorio; no usar inferencias como asistencia, identidad ni diagnóstico real. |
-| Jhoshef / I2 | La rama remota sigue en 477137b. Falta entrega verificable del modelo/objetivo, entradas/salidas, métricas, datos/licencias, versiones y requisitos de ejecución. TribuoCandidate sigue experimental e inactivo; no se inventa modelo ni endpoint. |
-| I1 + equipo | Ratificar contratos v1 y sus diferencias con los esquemas iniciales. Elegir almacenamiento atómico del limitador e implementar su adaptador; aprobar issuer, claves externas y despliegue. Completar JDBC de notas/asistencia solo con proyecciones aprobadas. Registrar seguridad únicamente tras revisión y ensayos autorizados; no hay activación ahora. |
+## Ventana Oracle futura — NO ejecutar ahora
 
-Contratos propuestos preservados en api/proposals: login; cursos propios; notas/asistencias propias por curso; lectura docente con courseId y studentUserId destino. En todos los casos el actor procede exclusivamente de identidad verificada del servidor. Errores `{detail}`; cursor afterId/limit con orden ID; no aliases ni campos adicionales aprobados por esta integración.
+Las cuatro OracleReadOnlyIT existentes se conservan, incluida TLS_VERSION. Solo tras autorización específica del DBA y entrada privada nueva: confirmar conectividad/TCPS, cuenta y estado de datos, ejecutar primero la mínima y luego las cuatro, verificando XML nuevo y cero omisiones. El perfil Maven es oracle-readonly-it y el opt-in ORACLE_RUN_READ_ONLY_CHECKS=true; el runner offline nunca lo activa.
 
-## Oracle y activación: condiciones pendientes
+Variables CAMPUS_APP: ORACLE_JDBC_URL, ORACLE_DB_USER, ORACLE_DB_PASSWORD, ORACLE_TRUSTSTORE_PATH, ORACLE_TRUSTSTORE_PASSWORD, ORACLE_TRUSTSTORE_TYPE. DNS del certificado, TCPS, FREEPDB1 y truststore externo; sin cuentas DBA. Vistas: V_USUARIOS_CURSOS, V_ESTUDIANTES_CURSOS, V_PROFESORES_CURSOS, V_CURSOS_LECTURA, V_MATRICULAS_CURSOS, V_ASIGNACIONES_CURSOS.
 
-Solo se preserva el acceso CAMPUS_APP a las seis vistas de cursos autorizadas y sus comprobaciones estáticas. No se ejecutó SQL/JDBC ni se dio por existente ninguna cuenta/proyección nueva. Los SQL review conservan su barrera y no forman parte del arranque.
+Preparación auth separada y apagada: ORACLE_AUTH_JDBC_URL, ORACLE_AUTH_DB_USER, ORACLE_AUTH_DB_PASSWORD, ORACLE_AUTH_TRUSTSTORE_PATH, ORACLE_AUTH_TRUSTSTORE_PASSWORD, ORACLE_AUTH_TRUSTSTORE_TYPE. Sus proyecciones V_CREDENCIALES_LOGIN, V_CREDENCIALES_ESTADO y V_USUARIOS_AUTH son propuestas, no existencia comprobada. No reutilizar CAMPUS_APP como cuenta auth ni abrir rutas antes de ensayar estados/versiones/roles y denegaciones.
 
-1. DBA: confirmar ID/USERNAME reales, restricciones/collation/rangos y transición de PASSWORD_HASH NOT NULL con fuente única. Equipo: resolver TARDE/TARDANZA y estados publicados de notas; Android también usa FALTA/JUSTIFICADO sin equivalencia aprobada.
-2. DBA: aprobar por separado cuentas/proyecciones auth y permisos mínimos. CAMPUS_AUTH/MONITOR_AUTH_OWNER no se crean aquí; CAMPUS_APP no recibe más permisos. Faltan vistas/SELECT aprobados para registros de notas y asistencia, junto con relaciones de matrícula/asignación.
-3. I1: terminar adaptadores exactos y limitador compartido elegido; revisar wiring, secretos externos, HTTPS y errores de indisponibilidad. No basta activar un perfil ni permitir /api/**.
-4. Con autorización específica: probar auth por TCPS, estados/versiones/roles, bloqueo, JWT vencido/manipulado, Oracle y limitador caídos; repetir lecturas de cursos y aislamiento/paginación; después notas publicadas/asistencia con vistas autorizadas. Las cuatro JDBC históricas no acreditan estos componentes.
-5. Rose/Jesús/I1: pruebas extremo a extremo con token real, sin fixtures/fallback, sesión vencida, 401/403/429/503 y datos cruzados. Compilar y probar APK con SDK/dispositivo y Vaadin con sesión real. Aprobar la apertura de cada ruta por separado; status debe conservarse.
+El cierre real exige Web/Android → I1 autenticado → Oracle con identidades/datos autorizados, fallos de Oracle/limitador sanitizados y aislamiento por matrícula/asignación. No se ejecutó SQL, JDBC real o migraciones en esta integración.
 
-No se publica ni activa nada con esta entrega. Los tests HTTP locales son evidencia de contrato y diagnóstico de consumidores; no equivalen a Oracle, autenticación productiva o certificación de modelos.
+## Recuperación y Git
+
+Respaldo privado íntegro fuera del repositorio, con inventario SHA-256, verificación de cada entrada ZIP y bundle de historia. Incluye archivos ignorados/no versionados; consultar RESTORE.txt del respaldo y restaurar solo en un directorio nuevo, excluyendo el puntero .git del ZIP. Checkpoint base local: db238c4. El avance final se guarda solo en esta rama de integración; consultar git log. No hay push, merge de PR, rebase o cambios en main/ramas personales.

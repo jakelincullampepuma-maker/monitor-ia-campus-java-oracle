@@ -16,17 +16,11 @@
             <artifactId>campus-contracts</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <dependency><groupId>pe.monitorcampus</groupId><artifactId>campus-academic-client</artifactId><version>${project.version}</version></dependency>
 
         <dependency>
             <groupId>com.vaadin</groupId>
             <artifactId>vaadin-spring-boot-starter</artifactId>
-        </dependency>
-
-        <!-- Dependencia necesaria para el modo desarrollo -->
-        <dependency>
-            <groupId>com.vaadin</groupId>
-            <artifactId>vaadin-dev</artifactId>
-            <optional>true</optional>
         </dependency>
 
         <dependency>
@@ -46,6 +40,10 @@
     </build>
 
     <profiles>
+        <profile>
+            <id>development</id><activation><activeByDefault>true</activeByDefault></activation>
+            <dependencies><dependency><groupId>com.vaadin</groupId><artifactId>vaadin-dev</artifactId><optional>true</optional></dependency></dependencies>
+        </profile>
         <profile>
             <id>production</id>
             <properties>

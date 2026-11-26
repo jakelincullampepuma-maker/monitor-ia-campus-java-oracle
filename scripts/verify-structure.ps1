@@ -4,7 +4,7 @@ $checks = [System.Collections.Generic.List[string]]::new()
 function Require([bool]$condition,[string]$message) { if (-not $condition) { throw $message }; $checks.Add($message) }
 $pom=[xml](Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $root 'pom.xml'))
 $modules=@($pom.project.modules.module)
-Require ($modules.Count -eq 8) 'Eight Maven modules declared'
+Require ($modules.Count -eq 9 -and $modules -contains 'academic-client' -and $modules -notcontains 'android') 'Nine JVM modules; shared Java client; Android remains Gradle'
 foreach($module in $modules) { Require (Test-Path -LiteralPath (Join-Path $root ($module+'/pom.xml'))) ('POM exists: '+$module) }
 Require ($pom.project.properties.'java.version' -eq '21') 'JVM baseline Java 21'
 $contracts=[xml](Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $root 'contracts/pom.xml'))

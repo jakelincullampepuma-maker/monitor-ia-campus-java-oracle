@@ -1,0 +1,10 @@
+# Future HTTPS web deployment preparation; not an activation switch and not active by default.
+server:
+  servlet:
+    session:
+      timeout: 5m
+      tracking-modes: cookie
+      cookie:
+        http-only: true
+        secure: true
+        same-site: strict

@@ -25,7 +25,7 @@ public class CarneDigitalActivity extends Activity {
         btnVolver.setOnClickListener(v -> finish());
 
         CampusRepository.getInstance().ejecutarAsync(
-                () -> CampusRepository.getInstance().getCarneDigital("token", null),
+                () -> CampusRepository.getInstance().getCarneDigital(null, null),
                 new CampusRepository.RepositoryCallback<CarneDigital>() {
                     @Override
                     public void onSuccess(CarneDigital carne, boolean esFallback) {

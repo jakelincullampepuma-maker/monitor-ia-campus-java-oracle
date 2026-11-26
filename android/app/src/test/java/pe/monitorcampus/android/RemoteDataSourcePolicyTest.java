@@ -9,21 +9,21 @@ public class RemoteDataSourcePolicyTest {
 
     @Test
     public void testAceptaUrlEmuladorDebug() {
-        RemoteCampusDataSource ds = new RemoteCampusDataSource("http://10.0.2.2:8080/");
+        RemoteCampusDataSource ds = new RemoteCampusDataSource("http://10.0.2.2:8080/",true);
         assertEquals("http://10.0.2.2:8080/", ds.getBaseUrl());
         assertFalse(ds.esModoDemo());
     }
 
     @Test
     public void testAceptaUrlLoopbackDebug() {
-        RemoteCampusDataSource ds = new RemoteCampusDataSource("http://127.0.0.1:8080");
+        RemoteCampusDataSource ds = new RemoteCampusDataSource("http://127.0.0.1:8080",true);
         assertEquals("http://127.0.0.1:8080/", ds.getBaseUrl());
     }
 
     @Test
     public void testAceptaHttpsProduccion() {
-        RemoteCampusDataSource ds = new RemoteCampusDataSource("https://campus.universidad.edu.pe/api/");
-        assertEquals("https://campus.universidad.edu.pe/api/", ds.getBaseUrl());
+        RemoteCampusDataSource ds = new RemoteCampusDataSource("https://campus.universidad.edu.pe/");
+        assertEquals("https://campus.universidad.edu.pe/", ds.getBaseUrl());
     }
 
     @Test(expected = IllegalArgumentException.class)

@@ -126,7 +126,7 @@ public class RutasActivity extends Activity {
 
     private void cargarRutaParaOrigen(String origen) {
         CampusRepository.getInstance().ejecutarAsync(
-                () -> CampusRepository.getInstance().getRutasCampus("token", origen),
+                () -> CampusRepository.getInstance().getRutasCampus(null, origen),
                 new CampusRepository.RepositoryCallback<InfoRutaCampus>() {
                     @Override
                     public void onSuccess(InfoRutaCampus info, boolean esFallback) {

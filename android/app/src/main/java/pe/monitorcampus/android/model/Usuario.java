@@ -9,14 +9,19 @@ public final class Usuario implements Serializable {
     private final String rol;
     private final String token;
     private final boolean modoDemo;
+    private final boolean backendPruebas;
 
     public Usuario(String id, String identificador, String nombreCompleto, String rol, String token, boolean modoDemo) {
+        this(id,identificador,nombreCompleto,rol,token,modoDemo,false);
+    }
+    public Usuario(String id,String identificador,String nombreCompleto,String rol,String token,boolean modoDemo,boolean backendPruebas){
         this.id = id;
         this.identificador = identificador;
         this.nombreCompleto = nombreCompleto;
         this.rol = rol;
         this.token = token;
         this.modoDemo = modoDemo;
+        this.backendPruebas=backendPruebas;
     }
 
     public String getId() { return id; }
@@ -25,9 +30,10 @@ public final class Usuario implements Serializable {
     public String getRol() { return rol; }
     public String getToken() { return token; }
     public boolean isModoDemo() { return modoDemo; }
+    public boolean isBackendPruebas(){return backendPruebas;}
 
     @Override
     public String toString() {
-        return "Usuario[id=" + id + ", identificador=" + identificador + ", rol=" + rol + ", modoDemo=" + modoDemo + "]";
+        return "Usuario[redacted,modoDemo=" + modoDemo + ",backendPruebas="+backendPruebas+"]";
     }
 }

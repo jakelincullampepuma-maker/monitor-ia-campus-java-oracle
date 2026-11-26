@@ -1,12 +1,32 @@
 {
   "base": {"branch": "i1/backend-oracle-integracion", "commit": "bf8299eccad56d798a45cf088e0c5b1869cb5643"},
   "workBranch": "integracion/i1-i3-i4-i5",
-  "method": "Explicit path imports into an independent worktree; no history merge or commit",
+  "method": "Explicit path imports and reviewed adaptations in an independent worktree; local checkpoints, no history merge or publication",
+  "baseCheckpoint": "db238c46d9388c16f2d54774b7d0d4401247bd83",
   "imports": [
     {"branch": "i4/web-vaadin", "commit": "24832b0a241507f8db7895cce3ec67ac975755a3", "paths": ["web/src", "web/README.md", "docs/I4_ARCHIVOS_ENTREGA.md", "docs/I4_INTEGRACION_BACKEND_PROPUESTA.md", "docs/I4_INVENTARIO_FIGMA_MAKE.md", "docs/I4_MIGRACION_VAADIN.md", "docs/I4_PR_PROPUESTO.md", "docs/I4_RECURSOS_DISENO.md", "docs/I4_VALIDACION_VAADIN.md", "docs/capturas/i4"]},
     {"branch": "i3/deep-learning-vision-java", "commit": "6609bde876f811e6ead8332d29eb00f1ad8c4297", "paths": ["dl"]},
-    {"branch": "i5/android-java", "commit": "8da815c310a795bee06c44dda9395cd47306482e", "paths": ["android"]}
+    {"branch": "i5/android-java", "commit": "8da815c310a795bee06c44dda9395cd47306482e", "paths": ["android"]},
+    {"branch": "i2/machine-learning-java", "commit": "74695c10607edf31eed38ea304be0c5030dc533a", "paths": ["ml","datasets/synthetic/I2-DICCIONARIO.md","datasets/synthetic/i2-academic-v1.csv"]}
   ],
-  "deferred": ["web/pom.xml: conflicting development dependency organization; I1 version preserved for this build"],
+  "adaptedPaths": [
+    "android/README.md", "android/GUIA_INSTALACION_DESPLIEGUE.md", "android/app/build.gradle", "android/app/src/main/AndroidManifest.xml",
+    "android/app/src/main/java/pe/monitorcampus/android/AsistenciaActivity.java",
+    "android/app/src/main/java/pe/monitorcampus/android/CarneDigitalActivity.java",
+    "android/app/src/main/java/pe/monitorcampus/android/CursosActivity.java",
+    "android/app/src/main/java/pe/monitorcampus/android/DashboardActivity.java",
+    "android/app/src/main/java/pe/monitorcampus/android/LoginActivity.java",
+    "android/app/src/main/java/pe/monitorcampus/android/NotasActivity.java",
+    "android/app/src/main/java/pe/monitorcampus/android/RecomendacionesActivity.java",
+    "android/app/src/main/java/pe/monitorcampus/android/RutasActivity.java",
+    "android/app/src/main/java/pe/monitorcampus/android/data/CampusRepository.java",
+    "android/app/src/main/java/pe/monitorcampus/android/data/RemoteCampusDataSource.java",
+    "android/app/src/main/java/pe/monitorcampus/android/model/Usuario.java",
+    "android/app/src/main/res/layout/activity_login.xml",
+    "android/app/src/test/java/pe/monitorcampus/android/CampusDataTest.java",
+    "android/app/src/test/java/pe/monitorcampus/android/HybridRepositoryFallbackTest.java",
+    "android/app/src/test/java/pe/monitorcampus/android/RemoteDataSourcePolicyTest.java"
+  ],
+  "resolved": ["web/pom.xml: vaadin-dev confined to development profile as proposed by I4; production profile preserved; shared Java 17 HTTP client added"],
   "safety": {"oracle": false, "productionAuthentication": false, "academicEndpoints": false, "optionalNativeModels": false}
 }

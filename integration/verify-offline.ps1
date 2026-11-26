@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory=$true)][string]$JavaHome,
-    [ValidateSet('reactor','contracts','web-production','android')][string]$Mode = 'reactor'
+    [ValidateSet('reactor','reactor-resolve','contracts','contracts-resolve','web-production','web-test-compile','android','android-resolve','android-config')][string]$Mode = 'reactor'
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
@@ -24,9 +24,14 @@ try {
     $ErrorActionPreference = 'Continue'
     switch ($Mode) {
         'reactor' { & .\mvnw.cmd -o -B '-P!oracle-readonly-it,!onnx-cpu,!voice-cpu' verify *> $log }
+        'reactor-resolve' { & .\mvnw.cmd -B '-P!oracle-readonly-it,!onnx-cpu,!voice-cpu' verify *> $log }
         'contracts' { & .\mvnw.cmd -o -B -f integration/contract-tests/pom.xml verify *> $log }
+        'contracts-resolve' { & .\mvnw.cmd -B -f integration/contract-tests/pom.xml verify *> $log }
         'web-production' { & .\mvnw.cmd -o -B -pl web -am '-Pproduction,!oracle-readonly-it' verify *> $log }
+        'web-test-compile' { & .\mvnw.cmd -o -B -pl web -am '-Pproduction,!oracle-readonly-it' test-compile *> $log }
         'android' { & .\android\gradlew.bat --offline -p android :app:assembleDebug :app:testDebugUnitTest :app:lintDebug *> $log }
+        'android-resolve' { & .\android\gradlew.bat --no-daemon -p android :app:assembleDebug :app:testDebugUnitTest :app:lintDebug *> $log }
+        'android-config' { & .\android\gradlew.bat --offline --no-daemon -p android help *> $log }
     }
     $result = $LASTEXITCODE
 } finally { Pop-Location }

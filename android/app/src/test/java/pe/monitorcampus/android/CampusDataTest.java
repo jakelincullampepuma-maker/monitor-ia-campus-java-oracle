@@ -25,6 +25,7 @@ public class CampusDataTest {
     public void setUp() {
         repository = CampusRepository.getInstance();
         repository.setDataSource(new MockCampusDataSource());
+        repository.setForzarModoDemo(true);
         gson = new Gson();
     }
 

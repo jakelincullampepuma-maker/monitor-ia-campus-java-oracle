@@ -23,7 +23,7 @@ public class AsistenciaActivity extends Activity {
         btnVolver.setOnClickListener(v -> finish());
 
         CampusRepository.getInstance().ejecutarAsync(
-                () -> CampusRepository.getInstance().getAsistencias("token", null),
+                () -> CampusRepository.getInstance().getAsistencias(null, null),
                 new CampusRepository.RepositoryCallback<AsistenciaResumen>() {
                     @Override
                     public void onSuccess(AsistenciaResumen resumen, boolean esFallback) {

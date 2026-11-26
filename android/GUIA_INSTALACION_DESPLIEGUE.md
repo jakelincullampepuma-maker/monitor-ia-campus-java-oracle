@@ -78,8 +78,9 @@ Si es la primera vez que lo abres:
 ## 5. Cómo Probar Todas las Pantallas y el Modo Demo
 
 1. **Login:**
-   - Al abrir la app, puedes dejar marcada la casilla **"Forzar Modo Demo (Sin Backend)"** (por si el servidor de Spring Boot de Jakelin no está encendido) y presionar **"Iniciar sesión"**.
-   - Usuario de prueba precargado: `estudiante.demo` / Contraseña: `campus2026`.
+   - La casilla **"Forzar Modo Demo (Sin Backend)"** empieza desmarcada. Selecciónala expresamente para explorar el prototipo local con datos sintéticos. No introduzcas credenciales reales en DEMO.
+   - No hay credenciales precargadas. El prototipo local admite textos de prueba no vacíos. Un error del backend real nunca activa DEMO automáticamente.
+   - El flujo HTTP v1 abre las nuevas pantallas de cursos y registros por curso, con sesión en memoria. No reutiliza promedios, horarios o perfiles del prototipo. Un servidor exclusivo de pruebas se rotula DEMO y no acredita autenticación Oracle.
 2. **Navegación Inferior (Tab Bar Cristal Flotante):**
    - **Inicio:** Próxima clase, métricas (Asistencia 96%, Notas por curso), recomendación IA destacada, últimas sesiones y **Campanita de Notificaciones** (con estado leída/no leída y fecha/hora).
    - **Cursos:** Lista de cursos con búsqueda expandible (`🔍`).

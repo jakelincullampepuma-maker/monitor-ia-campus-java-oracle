@@ -1,7 +1,5 @@
 package pe.monitorcampus.android.data;
 
-import java.io.IOException;
-import java.net.SocketTimeoutException;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
@@ -46,15 +44,19 @@ public class CampusRepository {
     }
 
     public synchronized void setRemoteDataSource(CampusDataSource remoteDataSource) {
+        cerrarSesion();
         this.remoteDataSource = remoteDataSource;
+        this.ultimoLlamadoFueFallback=false;this.ultimoMensajeError="";
     }
 
     public synchronized void setDataSource(CampusDataSource dataSource) {
-        this.remoteDataSource = dataSource;
+        setRemoteDataSource(dataSource);
     }
 
     public synchronized void setForzarModoDemo(boolean forzar) {
+        if(forzarModoDemo!=forzar)cerrarSesion();
         this.forzarModoDemo = forzar;
+        this.ultimoLlamadoFueFallback=false;this.ultimoMensajeError="";
     }
 
     public synchronized boolean isForzarModoDemo() {
@@ -70,7 +72,7 @@ public class CampusRepository {
     }
 
     public synchronized boolean isModoDemoActivo() {
-        return forzarModoDemo || remoteDataSource == null || ultimoLlamadoFueFallback;
+        return forzarModoDemo;
     }
 
     // Interfaz funcional para ejecutar acciones contra el DataSource
@@ -79,31 +81,23 @@ public class CampusRepository {
         T execute(CampusDataSource ds) throws Exception;
     }
 
-    /**
-     * Ejecuta una operación con estrategia Fallback:
-     * 1. Si forzarModoDemo está activo o no hay remoteDataSource -> usa MockCampusDataSource directamente.
-     * 2. Si hay remoteDataSource, intenta ejecutar la llamada remota.
-     * 3. Si la llamada remota falla por red (IOException, SocketTimeoutException, ConnectException, etc.),
-     *    captura el fallo, activa la bandera Fallback y devuelve los datos sintéticos de MockCampusDataSource.
-     * 4. Si el error es de seguridad (401/403) o validación, NO hace fallback silencioso: propaga la excepción.
-     */
+    /** Historical method name retained for the demo UI. There is NO network/error fallback. */
     public synchronized <T> T ejecutarConFallback(DataSourceAction<T> action) throws Exception {
-        if (forzarModoDemo || remoteDataSource == null) {
+        if (forzarModoDemo) {
             this.ultimoLlamadoFueFallback = true;
-            this.ultimoMensajeError = forzarModoDemo ? "Modo Demo forzado manualmente por el usuario" : "Sin origen remoto configurado";
+            this.ultimoMensajeError = "DEMO explicito: solo datos sinteticos locales";
             return action.execute(mockDataSource);
         }
-
+        this.ultimoLlamadoFueFallback=false;
+        if(remoteDataSource==null || remoteDataSource.esModoDemo())throw new pe.monitorcampus.client.AcademicFailure(503);
         try {
             T resultado = action.execute(remoteDataSource);
             this.ultimoLlamadoFueFallback = false;
             this.ultimoMensajeError = "";
             return resultado;
-        } catch (IOException e) {
-            // Falla de conectividad de red / backend inaccesible -> activar contingencia segura
-            this.ultimoLlamadoFueFallback = true;
-            this.ultimoMensajeError = "Backend inaccesible (" + e.getClass().getSimpleName() + ": " + e.getMessage() + "). Activando datos de contingencia.";
-            return action.execute(mockDataSource);
+        } catch (Exception e) {
+            this.ultimoMensajeError="Servicio real no disponible; no se sustituyeron datos.";
+            throw e;
         }
     }
 
@@ -112,6 +106,22 @@ public class CampusRepository {
     public Usuario login(String identificador, String password) throws Exception {
         return ejecutarConFallback(ds -> ds.autenticar(identificador, password));
     }
+
+    private synchronized RemoteCampusDataSource real() {
+        if(forzarModoDemo || !(remoteDataSource instanceof RemoteCampusDataSource real))throw new pe.monitorcampus.client.AcademicFailure(503);
+        return real;
+    }
+    public synchronized void cerrarSesion(){
+        if(remoteDataSource instanceof RemoteCampusDataSource real)real.cerrarSesion();
+    }
+    public synchronized boolean sesionAcademicaActiva(){return !forzarModoDemo && remoteDataSource instanceof RemoteCampusDataSource real && real.sesionActiva();}
+    public synchronized boolean sesionRealActiva(){return sesionAcademicaActiva() && !real().backendPruebas();}
+    public boolean backendPruebas(){return real().backendPruebas();}
+    public pe.monitorcampus.client.AcademicApiClient.Page<pe.monitorcampus.client.AcademicApiClient.Course> cursos(long after,int limit,Boolean active){return real().cursos(after,limit,active);}
+    public pe.monitorcampus.client.AcademicApiClient.Page<pe.monitorcampus.client.AcademicApiClient.Grade> notas(long course,long after,int limit){return real().notas(course,after,limit);}
+    public pe.monitorcampus.client.AcademicApiClient.Page<pe.monitorcampus.client.AcademicApiClient.Attendance> asistencias(long course,long after,int limit){return real().asistencias(course,after,limit);}
+    public pe.monitorcampus.client.AcademicApiClient.Page<pe.monitorcampus.client.AcademicApiClient.Grade> notasDocente(long course,long student,long after,int limit){return real().notasDocente(course,student,after,limit);}
+    public pe.monitorcampus.client.AcademicApiClient.Page<pe.monitorcampus.client.AcademicApiClient.Attendance> asistenciasDocente(long course,long student,long after,int limit){return real().asistenciasDocente(course,student,after,limit);}
 
     public List<Curso> getCursos(String token) throws Exception {
         return ejecutarConFallback(ds -> ds.obtenerCursos(token));

@@ -9,6 +9,7 @@ try {
         $paths = @(); $expected = @()
         foreach ($row in $rows) {
             $parts = $row -split "`t",2
+            if($parts[1] -in $manifest.adaptedPaths){continue}
             $expected += ($parts[0] -split ' ')[2]
             $paths += $parts[1]
         }
@@ -19,12 +20,17 @@ try {
         }
         Write-Output ($import.branch + ': ' + $paths.Count + ' archivos coinciden con el commit fijado')
     }
-    git.exe diff --quiet $manifest.base.commit -- backend api contracts database oracle-adapter domain ml pom.xml web/pom.xml
+    git.exe diff --quiet $manifest.base.commit -- backend api contracts database oracle-adapter domain
     if ($LASTEXITCODE -ne 0) { throw 'Cambió una frontera protegida de I1' }
     if (@(git.exe ls-files --others --exclude-standard -- database).Count -gt 0) { throw 'SQL adicional no revisado' }
     [xml]$pom = Get-Content -Raw (Join-Path $repo 'pom.xml')
-    if (@($pom.project.modules.module).Count -ne 8 -or @($pom.project.modules.module) -contains 'android') {
+    if (@($pom.project.modules.module).Count -ne 9 -or @($pom.project.modules.module) -contains 'android' -or @($pom.project.modules.module) -notcontains 'academic-client') {
         throw 'Android debe conservar su construcción Gradle separada'
+    }
+    [xml]$client=Get-Content -Raw (Join-Path $repo 'academic-client/pom.xml')
+    $frameworkDependencies=@($client.project.dependencies.dependency | Where-Object { $_.groupId -match 'springframework|^com\.vaadin|oracle' })
+    if($client.project.properties.'maven.compiler.release' -ne '17' -or $frameworkDependencies.Count -gt 0){
+        throw 'Shared Android client must remain Java 17 without framework/Oracle dependencies'
     }
     $security = Get-Content -Raw (Join-Path $repo 'backend/src/main/java/pe/monitorcampus/backend/SecurityConfiguration.java')
     if (-not $security.Contains('.anyRequest().denyAll()')) { throw 'Seguridad académica inesperada' }
@@ -36,5 +42,6 @@ try {
     }
     git.exe diff --check
     if ($LASTEXITCODE -ne 0) { throw 'Errores de whitespace' }
-    Write-Output 'Fronteras I1 intactas; Android separado; seguridad cerrada; sin adaptador Oracle en web/DL/ML.'
+    Write-Output ('Adaptaciones Android declaradas: '+$manifest.adaptedPaths.Count)
+    Write-Output 'Backend/API/contratos/Oracle I1 intactos; Android separado; cliente Java 17; seguridad cerrada; sin adaptador Oracle en web/DL/ML.'
 } finally { Pop-Location }

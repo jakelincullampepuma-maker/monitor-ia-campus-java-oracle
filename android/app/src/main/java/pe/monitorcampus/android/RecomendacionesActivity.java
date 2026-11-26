@@ -27,7 +27,7 @@ public class RecomendacionesActivity extends Activity {
         btnVolver.setOnClickListener(v -> finish());
 
         CampusRepository.getInstance().ejecutarAsync(
-                () -> CampusRepository.getInstance().getRecomendaciones("token", null),
+                () -> CampusRepository.getInstance().getRecomendaciones(null, null),
                 new CampusRepository.RepositoryCallback<List<RecomendacionIA>>() {
                     @Override
                     public void onSuccess(List<RecomendacionIA> recs, boolean esFallback) {

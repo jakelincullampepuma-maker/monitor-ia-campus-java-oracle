@@ -273,7 +273,7 @@ public class DashboardActivity extends Activity {
 
     private void cargarCursosAsync(LinearLayout container, TextView chipCursos, TextView chipCreditos) {
         CampusRepository.getInstance().ejecutarAsync(
-                () -> CampusRepository.getInstance().getCursos("token"),
+                () -> CampusRepository.getInstance().getCursos(null),
                 new CampusRepository.RepositoryCallback<List<Curso>>() {
                     @Override
                     public void onSuccess(List<Curso> cursos, boolean esFallback) {
@@ -514,7 +514,7 @@ public class DashboardActivity extends Activity {
         View cardHero = viewAsistencia.findViewById(R.id.card_hero_asistencia);
 
         CampusRepository.getInstance().ejecutarAsync(
-                () -> CampusRepository.getInstance().getAsistencias("token", null),
+                () -> CampusRepository.getInstance().getAsistencias(null, null),
                 new CampusRepository.RepositoryCallback<AsistenciaResumen>() {
                     @Override
                     public void onSuccess(AsistenciaResumen resumen, boolean esFallback) {
@@ -686,7 +686,7 @@ public class DashboardActivity extends Activity {
 
     private void cargarNotasAsync(LinearLayout container) {
         CampusRepository.getInstance().ejecutarAsync(
-                () -> CampusRepository.getInstance().getNotas("token", null),
+                () -> CampusRepository.getInstance().getNotas(null, null),
                 new CampusRepository.RepositoryCallback<List<NotaCurso>>() {
                     @Override
                     public void onSuccess(List<NotaCurso> notas, boolean esFallback) {

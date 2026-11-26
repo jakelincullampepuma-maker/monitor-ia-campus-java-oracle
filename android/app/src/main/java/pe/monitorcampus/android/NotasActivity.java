@@ -24,7 +24,7 @@ public class NotasActivity extends Activity {
         btnVolver.setOnClickListener(v -> finish());
 
         CampusRepository.getInstance().ejecutarAsync(
-                () -> CampusRepository.getInstance().getNotas("token", null),
+                () -> CampusRepository.getInstance().getNotas(null, null),
                 new CampusRepository.RepositoryCallback<List<NotaCurso>>() {
                     @Override
                     public void onSuccess(List<NotaCurso> notas, boolean esFallback) {

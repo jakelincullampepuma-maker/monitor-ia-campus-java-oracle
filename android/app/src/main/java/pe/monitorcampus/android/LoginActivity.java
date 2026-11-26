@@ -41,8 +41,8 @@ public class LoginActivity extends Activity {
         // Si hay una URL en BuildConfig, se configura el origen remoto
         if (BuildConfig.API_BASE_URL != null && !BuildConfig.API_BASE_URL.isEmpty()) {
             try {
-                repository.setRemoteDataSource(new RemoteCampusDataSource(BuildConfig.API_BASE_URL));
-            } catch (Exception ignored) {}
+                repository.setRemoteDataSource(new RemoteCampusDataSource(BuildConfig.API_BASE_URL,BuildConfig.DEBUG));
+            } catch (Exception unavailable) { repository.setRemoteDataSource(null); }
         }
 
         etIdentificador = findViewById(R.id.et_identificador);
@@ -54,9 +54,9 @@ public class LoginActivity extends Activity {
         bannerDemo = findViewById(R.id.banner_demo_login);
         tvDemoMsg = findViewById(R.id.tv_demo_login_msg);
 
-        // Valor por defecto para pruebas rápidas
-        etIdentificador.setText("estudiante.demo");
-        etPassword.setText("campus2026");
+        // No prefilled credentials. DEMO requires an explicit user choice.
+        cbForzarDemo.setChecked(false);
+        repository.setForzarModoDemo(false);
 
         // Animación suave de entrada de la tarjeta de login
         android.view.animation.Animation anim = android.view.animation.AnimationUtils.loadAnimation(this, R.anim.card_slide_in);
@@ -76,12 +76,12 @@ public class LoginActivity extends Activity {
     }
 
     private void intentarLogin() {
-        String id = etIdentificador.getText().toString().trim();
-        String pass = etPassword.getText().toString().trim();
+        String id = etIdentificador.getText().toString();
+        String pass = etPassword.getText().toString();
 
-        if (id.isEmpty() || pass.isEmpty()) {
-            dispararErrorAnimado("Por favor complete usuario y contraseña.");
-            return;
+        if (!cbForzarDemo.isChecked()) {
+            try { pe.monitorcampus.client.AcademicInput.login(id,pass); }
+            catch (pe.monitorcampus.client.AcademicFailure invalid) { dispararErrorAnimado(invalid.getMessage());return; }
         }
 
         tvError.setVisibility(View.GONE);
@@ -89,6 +89,7 @@ public class LoginActivity extends Activity {
         btnLogin.setEnabled(false);
 
         repository.setForzarModoDemo(cbForzarDemo.isChecked());
+        etPassword.setText("");
 
         repository.ejecutarAsync(() -> repository.login(id, pass), new CampusRepository.RepositoryCallback<Usuario>() {
             @Override
@@ -97,9 +98,11 @@ public class LoginActivity extends Activity {
                     pbLoading.setVisibility(View.GONE);
                     btnLogin.setEnabled(true);
 
-                    Intent intent = new Intent(LoginActivity.this, DashboardActivity.class);
-                    intent.putExtra("usuario", usuario);
-                    intent.putExtra("esFallback", esFallback || usuario.isModoDemo());
+                    Intent intent = new Intent(LoginActivity.this, usuario.isModoDemo()?DashboardActivity.class:AcademicCoursesActivity.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    if(usuario.isModoDemo()) {
+                        intent.putExtra("usuario",usuario);intent.putExtra("esFallback",true);
+                    }
                     startActivity(intent);
                     finish();
                 });

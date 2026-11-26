@@ -9,6 +9,8 @@
   <dependencies>
     <dependency><groupId>com.google.code.gson</groupId><artifactId>gson</artifactId><version>2.13.2</version><scope>test</scope></dependency>
     <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>junit</groupId><artifactId>junit</artifactId><version>4.13.2</version><scope>test</scope></dependency>
+    <dependency><groupId>org.junit.vintage</groupId><artifactId>junit-vintage-engine</artifactId><scope>test</scope></dependency>
   </dependencies>
   <build>
     <!-- Compile selected existing JVM-only client sources as TEST code. Never copy or package them. -->
@@ -21,12 +23,19 @@
           <testIncludes>
             <testInclude>integration/contract-tests/src/test/java/**/*.java</testInclude>
             <testInclude>contracts/src/main/java/**/*.java</testInclude>
-            <testInclude>web/src/main/java/pe/monitorcampus/web/api/*.java</testInclude>
+            <testInclude>academic-client/src/main/java/**/*.java</testInclude>
+            <testInclude>web/src/main/java/pe/monitorcampus/web/api/AcademicAuthentication.java</testInclude>
+            <testInclude>web/src/main/java/pe/monitorcampus/web/api/AcademicBackend.java</testInclude>
+            <testInclude>web/src/main/java/pe/monitorcampus/web/api/AcademicRecordsBackend.java</testInclude>
+            <testInclude>web/src/main/java/pe/monitorcampus/web/api/I1AcademicHttpClient.java</testInclude>
+            <testInclude>web/src/test/java/pe/monitorcampus/web/api/DemoAcademicServer.java</testInclude>
             <testInclude>android/app/src/main/java/pe/monitorcampus/android/model/*.java</testInclude>
             <testInclude>android/app/src/main/java/pe/monitorcampus/android/data/CampusDataSource.java</testInclude>
             <testInclude>android/app/src/main/java/pe/monitorcampus/android/data/CampusRepository.java</testInclude>
             <testInclude>android/app/src/main/java/pe/monitorcampus/android/data/MockCampusDataSource.java</testInclude>
             <testInclude>android/app/src/main/java/pe/monitorcampus/android/data/RemoteCampusDataSource.java</testInclude>
+            <testInclude>android/app/src/main/java/pe/monitorcampus/android/StatusClient.java</testInclude>
+            <testInclude>android/app/src/test/java/**/*.java</testInclude>
           </testIncludes>
         </configuration>
       </plugin>

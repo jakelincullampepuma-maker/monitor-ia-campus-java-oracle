@@ -23,7 +23,7 @@ public class CursosActivity extends Activity {
         btnVolver.setOnClickListener(v -> finish());
 
         CampusRepository.getInstance().ejecutarAsync(
-                () -> CampusRepository.getInstance().getCursos("token"),
+                () -> CampusRepository.getInstance().getCursos(null),
                 new CampusRepository.RepositoryCallback<List<Curso>>() {
                     @Override
                     public void onSuccess(List<Curso> cursos, boolean esFallback) {
