@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Paleta Oficial Figma Make (Rose) -->
+    <!-- Violeta Institucional de Marca -->
+    <color name="primary_violet">#6556A8</color>
+    <color name="primary_violet_dark">#594A99</color>
+    <color name="primary_violet_light">#EEEBF8</color>
+
+    <!-- Mapeo a tokens de aplicación -->
+    <color name="primary_blue">#6556A8</color>
+    <color name="primary_navy">#20242C</color>
+    <color name="primary_light_blue">#8BCAC3</color>
+    <color name="primary_accent">#3E9C91</color>
+
+    <!-- Fondos y Superficies Cálidas del Figma -->
+    <color name="background_light">#F7F6F2</color>
+    <color name="surface_card">#FFFFFF</color>
+    <color name="surface_card_stroke">#E2E1DC</color>
+
+    <!-- Tipografía y Textos -->
+    <color name="text_primary">#20242C</color>
+    <color name="text_secondary">#73777F</color>
+    <color name="text_muted">#9DA1AA</color>
+    <color name="text_on_primary">#FFFFFF</color>
+
+    <!-- Estados Académicos Armonizados (Teal y Amber de Figma) -->
+    <color name="status_presente">#3E9C91</color>
+    <color name="status_presente_bg">#E6F5F3</color>
+    <color name="status_tardanza">#D99A4A</color>
+    <color name="status_tardanza_bg">#FDF6EB</color>
+    <color name="status_falta">#C07366</color>
+    <color name="status_falta_bg">#FDF0EE</color>
+
+    <!-- Contingencia: Banner Modo Demo Oficial -->
+    <color name="demo_banner_bg">#FDF6EB</color>
+    <color name="demo_banner_border">#D99A4A</color>
+    <color name="demo_banner_text">#8A5818</color>
+
+    <!-- Separadores y Sombras -->
+    <color name="divider">#E2E1DC</color>
+</resources>

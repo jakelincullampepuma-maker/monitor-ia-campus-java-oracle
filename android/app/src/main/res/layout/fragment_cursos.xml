@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background_light"
+    android:fillViewport="true"
+    android:overScrollMode="never">
+
+    <LinearLayout
+        android:id="@+id/layout_cursos_root"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="104dp">
+
+        <!-- Cabecera con Título y Botón de Búsqueda -->
+        <LinearLayout
+            android:id="@+id/header_cursos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="12dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Mis Cursos"
+                    android:textColor="@color/text_primary"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Asignaturas inscritas en el periodo 2026-II"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp"
+                    android:layout_marginTop="2dp" />
+            </LinearLayout>
+
+            <!-- Botón Búsqueda -->
+            <LinearLayout
+                android:id="@+id/btn_search_cursos"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="@drawable/bg_bell_btn"
+                android:gravity="center"
+                android:elevation="2dp"
+                android:clickable="true"
+                android:focusable="true">
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_search_modern" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Barra de búsqueda expandible (Oculta por defecto) -->
+        <EditText
+            android:id="@+id/et_search_cursos"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:hint="Buscar curso o docente..."
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_muted"
+            android:textSize="13sp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:background="@drawable/bg_input_login"
+            android:layout_marginBottom="12dp"
+            android:visibility="gone" />
+
+        <!-- Chips de Resumen (3 cursos · 11 créditos · Hoy: 1 clase) -->
+        <LinearLayout
+            android:id="@+id/chips_resumen_cursos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="18dp">
+
+            <TextView
+                android:id="@+id/chip_total_cursos"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0 cursos"
+                android:textColor="@color/primary_violet"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:paddingTop="5dp"
+                android:paddingBottom="5dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_pill_ciclo" />
+
+            <TextView
+                android:id="@+id/chip_total_creditos"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0 créditos"
+                android:textColor="@color/primary_violet"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:paddingTop="5dp"
+                android:paddingBottom="5dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_pill_ciclo" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Hoy: 1 clase"
+                android:textColor="#2F7F75"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:paddingTop="5dp"
+                android:paddingBottom="5dp"
+                android:background="@drawable/bg_pill_teal" />
+        </LinearLayout>
+
+        <!-- Contenedor dinámico de tarjetas de cursos -->
+        <LinearLayout
+            android:id="@+id/container_cursos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+    </LinearLayout>
+</ScrollView>

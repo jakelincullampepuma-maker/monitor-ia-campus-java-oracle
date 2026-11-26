@@ -1,0 +1,12 @@
+{
+  "base": {"branch": "i1/backend-oracle-integracion", "commit": "bf8299eccad56d798a45cf088e0c5b1869cb5643"},
+  "workBranch": "integracion/i1-i3-i4-i5",
+  "method": "Explicit path imports into an independent worktree; no history merge or commit",
+  "imports": [
+    {"branch": "i4/web-vaadin", "commit": "24832b0a241507f8db7895cce3ec67ac975755a3", "paths": ["web/src", "web/README.md", "docs/I4_ARCHIVOS_ENTREGA.md", "docs/I4_INTEGRACION_BACKEND_PROPUESTA.md", "docs/I4_INVENTARIO_FIGMA_MAKE.md", "docs/I4_MIGRACION_VAADIN.md", "docs/I4_PR_PROPUESTO.md", "docs/I4_RECURSOS_DISENO.md", "docs/I4_VALIDACION_VAADIN.md", "docs/capturas/i4"]},
+    {"branch": "i3/deep-learning-vision-java", "commit": "6609bde876f811e6ead8332d29eb00f1ad8c4297", "paths": ["dl"]},
+    {"branch": "i5/android-java", "commit": "8da815c310a795bee06c44dda9395cd47306482e", "paths": ["android"]}
+  ],
+  "deferred": ["web/pom.xml: conflicting development dependency organization; I1 version preserved for this build"],
+  "safety": {"oracle": false, "productionAuthentication": false, "academicEndpoints": false, "optionalNativeModels": false}
+}

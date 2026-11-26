@@ -1,0 +1,39 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>pe.monitorcampus</groupId><artifactId>monitor-ia-campus-java-oracle</artifactId>
+    <version>0.1.0-SNAPSHOT</version><relativePath>../../pom.xml</relativePath>
+  </parent>
+  <artifactId>campus-client-contract-probes</artifactId>
+  <!-- Standalone TEST harness, not an Android build or an application module. -->
+  <dependencies>
+    <dependency><groupId>com.google.code.gson</groupId><artifactId>gson</artifactId><version>2.13.2</version><scope>test</scope></dependency>
+    <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
+  </dependencies>
+  <build>
+    <!-- Compile selected existing JVM-only client sources as TEST code. Never copy or package them. -->
+    <testSourceDirectory>${project.basedir}/../..</testSourceDirectory>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <testRelease>17</testRelease>
+          <testIncludes>
+            <testInclude>integration/contract-tests/src/test/java/**/*.java</testInclude>
+            <testInclude>contracts/src/main/java/**/*.java</testInclude>
+            <testInclude>web/src/main/java/pe/monitorcampus/web/api/*.java</testInclude>
+            <testInclude>android/app/src/main/java/pe/monitorcampus/android/model/*.java</testInclude>
+            <testInclude>android/app/src/main/java/pe/monitorcampus/android/data/CampusDataSource.java</testInclude>
+            <testInclude>android/app/src/main/java/pe/monitorcampus/android/data/CampusRepository.java</testInclude>
+            <testInclude>android/app/src/main/java/pe/monitorcampus/android/data/MockCampusDataSource.java</testInclude>
+            <testInclude>android/app/src/main/java/pe/monitorcampus/android/data/RemoteCampusDataSource.java</testInclude>
+          </testIncludes>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId>
+        <configuration><systemPropertyVariables><integration.repo>${project.basedir}/../..</integration.repo></systemPropertyVariables></configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

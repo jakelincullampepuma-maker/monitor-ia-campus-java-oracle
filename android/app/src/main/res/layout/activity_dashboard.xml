@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background_light">
+
+    <!-- Contenedor central donde se intercambian las 5 pantallas -->
+    <FrameLayout
+        android:id="@+id/fragment_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:paddingBottom="96dp"
+        android:clipToPadding="false"
+        android:fitsSystemWindows="true" />
+
+    <!-- Tab Bar Flotante: 07 Cristal flotante -->
+    <LinearLayout
+        android:id="@+id/bottom_navigation_bar"
+        android:layout_width="match_parent"
+        android:layout_height="68dp"
+        android:layout_alignParentBottom="true"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="18dp"
+        android:padding="5dp"
+        android:orientation="horizontal"
+        android:background="@drawable/bg_tab_bar_floating"
+        android:elevation="12dp">
+
+        <!-- Tab 1: Inicio -->
+        <FrameLayout
+            android:id="@+id/tab_inicio"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true">
+
+            <View
+                android:id="@+id/halo_tab_inicio"
+                android:layout_width="54dp"
+                android:layout_height="54dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_tab_halo_glow" />
+
+            <ImageView
+                android:id="@+id/icon_tab_inicio"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_tab_inicio" />
+        </FrameLayout>
+
+        <!-- Tab 2: Cursos -->
+        <FrameLayout
+            android:id="@+id/tab_cursos"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true">
+
+            <View
+                android:id="@+id/halo_tab_cursos"
+                android:layout_width="54dp"
+                android:layout_height="54dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_tab_halo_glow"
+                android:visibility="invisible" />
+
+            <ImageView
+                android:id="@+id/icon_tab_cursos"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_tab_cursos" />
+        </FrameLayout>
+
+        <!-- Tab 3: Asistencia -->
+        <FrameLayout
+            android:id="@+id/tab_asistencia"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true">
+
+            <View
+                android:id="@+id/halo_tab_asistencia"
+                android:layout_width="54dp"
+                android:layout_height="54dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_tab_halo_glow"
+                android:visibility="invisible" />
+
+            <ImageView
+                android:id="@+id/icon_tab_asistencia"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_tab_asistencia" />
+        </FrameLayout>
+
+        <!-- Tab 4: Notas -->
+        <FrameLayout
+            android:id="@+id/tab_notas"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true">
+
+            <View
+                android:id="@+id/halo_tab_notas"
+                android:layout_width="54dp"
+                android:layout_height="54dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_tab_halo_glow"
+                android:visibility="invisible" />
+
+            <ImageView
+                android:id="@+id/icon_tab_notas"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_tab_notas" />
+        </FrameLayout>
+
+        <!-- Tab 5: Más -->
+        <FrameLayout
+            android:id="@+id/tab_mas"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true">
+
+            <View
+                android:id="@+id/halo_tab_mas"
+                android:layout_width="54dp"
+                android:layout_height="54dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_tab_halo_glow"
+                android:visibility="invisible" />
+
+            <ImageView
+                android:id="@+id/icon_tab_mas"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_tab_mas" />
+        </FrameLayout>
+
+    </LinearLayout>
+</RelativeLayout>

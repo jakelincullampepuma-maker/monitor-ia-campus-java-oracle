@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MonitorCampus" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/primary_blue</item>
+        <item name="android:colorPrimaryDark">@color/primary_navy</item>
+        <item name="android:colorAccent">@color/primary_accent</item>
+        <item name="android:windowBackground">@color/background_light</item>
+    </style>
+</resources>
