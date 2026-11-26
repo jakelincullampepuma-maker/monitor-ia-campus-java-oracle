@@ -1,0 +1,9 @@
+I2 | M5 | SIMULACION SINTETICA
+Umbral distancia P95 TRAIN: 1.79767774
+particion,modelo,tp,tn,fp,fn,precision,recall,fpr,f1
+VALIDATION,tukey,16,96,0,8,1.000000,0.666667,0.000000,0.800000
+VALIDATION,centroide_p95,24,93,3,0,0.888889,1.000000,0.031250,0.941176
+TEST,tukey,16,95,1,8,0.941176,0.666667,0.010417,0.780488
+TEST,centroide_p95,24,90,6,0,0.800000,1.000000,0.062500,0.888889
+
+Alertas orientativas: revision docente, nunca sancion.

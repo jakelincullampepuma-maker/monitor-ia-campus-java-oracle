@@ -1,0 +1,7 @@
+I2 | M3 K-MEANS | DATOS SINTETICOS
+K seleccionado: 2
+Silhouette validacion: 0.465211
+ARI estabilidad validacion: 1.000000
+Silhouette test: 0.448738
+Inercia train: 484.421002
+Train/validacion/test: 360/120/120

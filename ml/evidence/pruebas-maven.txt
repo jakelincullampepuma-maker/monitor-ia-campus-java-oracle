@@ -1,0 +1,40 @@
+Registro final Windows, extracto saneado: .\mvnw.cmd -B -pl ml -am clean test
+25/11/2026, hora Perú.
+
+[INFO] Running pe.monitorcampus.contracts.ContractSafetyTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.072 s -- in pe.monitorcampus.contracts.ContractSafetyTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Running pe.monitorcampus.domain.AcademicAccessTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.100 s -- in pe.monitorcampus.domain.AcademicAccessTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Running pe.monitorcampus.ml.experiment.AcademicMlServiceTest
+I2 M7 TRIBUO VALIDATION | MAE=1.404304 RMSE=1.798072 R2=0.7900763117775688 ACC=0.816667 F1=0.864198 SIL=0.4652112270646962 | baseline persist MAE=1.637900 ACC=0.825000
+I2 M7 TRIBUO TEST | MAE=1.481595 RMSE=1.839320 R2=0.7650697835498266 ACC=0.841667 F1=0.893855 SIL=0.44434599195559826 | baseline persist MAE=1.570618 ACC=0.858333
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.934 s -- in pe.monitorcampus.ml.experiment.AcademicMlServiceTest
+[INFO] Running pe.monitorcampus.ml.experiment.AnomalyDetectorTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.241 s -- in pe.monitorcampus.ml.experiment.AnomalyDetectorTest
+[INFO] Running pe.monitorcampus.ml.experiment.ContentRecommenderTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.087 s -- in pe.monitorcampus.ml.experiment.ContentRecommenderTest
+[INFO] Running pe.monitorcampus.ml.experiment.DatasetStatisticsTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.101 s -- in pe.monitorcampus.ml.experiment.DatasetStatisticsTest
+[INFO] Running pe.monitorcampus.ml.experiment.KMeansTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.347 s -- in pe.monitorcampus.ml.experiment.KMeansTest
+[INFO] Running pe.monitorcampus.ml.experiment.LabReportTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.754 s -- in pe.monitorcampus.ml.experiment.LabReportTest
+[INFO] Running pe.monitorcampus.ml.experiment.SupervisedModelsTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.317 s -- in pe.monitorcampus.ml.experiment.SupervisedModelsTest
+[INFO] Running pe.monitorcampus.ml.experiment.TribuoModelsTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.102 s -- in pe.monitorcampus.ml.experiment.TribuoModelsTest
+[INFO] Running pe.monitorcampus.ml.TemporalEvaluationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in pe.monitorcampus.ml.TemporalEvaluationTest
+[INFO] Tests run: 61, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Monitor IA Campus ? Java / Oracle .................. SUCCESS [  1.751 s]
+[INFO] campus-contracts ................................... SUCCESS [  4.099 s]
+[INFO] campus-domain ...................................... SUCCESS [  1.833 s]
+[INFO] campus-application ................................. SUCCESS [  0.372 s]
+[INFO] campus-ml .......................................... SUCCESS [  7.889 s]
+[INFO] BUILD SUCCESS
+[INFO] Total time:  16.706 s
+[INFO] Finished at: 2026-11-25T23:28:05-05:00
+
+Total: 61 ML + 2 contracts + 6 domain = 69; cero fallos, errores y omisiones.

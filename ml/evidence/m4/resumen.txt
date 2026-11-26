@@ -1,0 +1,7 @@
+I2 | M4 | DATOS SINTETICOS
+TRAIN/VALIDATION/TEST: 360/120/120
+CV temporal: 3 folds
+Profundidad seleccionada: 1
+Umbral de demostración: 11.0
+MAE: 1.468874 | RMSE: 1.824214 | R2: 0.768913
+Accuracy: 0.841667 | F1: 0.893855
