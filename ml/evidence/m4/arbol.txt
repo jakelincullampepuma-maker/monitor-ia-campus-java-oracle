@@ -1,0 +1,4 @@
+Si promedio_notas <= 9.696850
+  Hoja: n=89; positivos=14; frecuencia=0.1573
+Si no:
+  Hoja: n=271; positivos=243; frecuencia=0.8967

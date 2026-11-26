@@ -1,0 +1,241 @@
+particion,id,asistencia,tardanzas,nota_actual,inyectada,regla,distancia,puntuacion,estado,motivo_regla,motivo_distancia
+VALIDATION,SYN-0361,0.2000,0.0500,19.5000,true,true,true,3.983007,REVISION_HUMANA,asistencia_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0362,0.5528,0.0587,9.1820,false,false,false,1.698511,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0363,1.0000,0.1798,15.3006,false,false,false,1.352223,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0364,0.8172,0.0959,17.2329,false,false,false,0.513308,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0365,0.7363,0.2075,7.7746,false,false,false,1.080113,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0366,0.9800,0.8500,19.0000,true,true,true,6.874449,REVISION_HUMANA,tardanzas_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0367,0.7813,0.0774,11.0411,false,false,false,1.231060,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0368,0.8292,0.1080,11.8662,false,false,false,0.977861,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0369,0.5691,0.3929,9.8920,false,false,false,1.548562,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0370,0.5737,0.0513,14.5538,false,false,false,1.699391,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0371,0.9800,0.0100,1.5000,true,false,true,3.913547,REVISION_HUMANA,,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0372,0.4861,0.2558,9.0098,false,false,false,0.727409,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0373,0.8037,0.0710,10.4280,false,false,false,1.365789,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0374,0.7747,0.1760,13.0887,false,false,false,1.135263,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0375,0.5515,0.2163,17.9986,false,false,true,2.224541,REVISION_HUMANA,,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0376,0.2000,0.0500,19.5000,true,true,true,3.983007,REVISION_HUMANA,asistencia_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0377,0.7911,0.2691,10.3032,false,false,false,1.299490,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0378,0.8906,0.1931,14.3590,false,false,false,1.113683,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0379,0.6217,0.2558,11.8720,false,false,false,0.629340,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0380,0.7904,0.0937,9.8293,false,false,false,1.532250,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0381,0.9800,0.8500,19.0000,true,true,true,6.874449,REVISION_HUMANA,tardanzas_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0382,0.8800,0.1607,10.8549,false,false,false,1.442664,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0383,0.5704,0.1872,11.8468,false,false,false,0.715911,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0384,0.6278,0.3486,7.1146,false,false,false,1.347084,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0385,0.3658,0.1572,7.1300,false,false,false,1.739994,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0386,0.9800,0.0100,1.5000,true,false,true,3.913547,REVISION_HUMANA,,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0387,0.7940,0.2897,15.9288,false,false,true,1.978810,REVISION_HUMANA,,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0388,0.7664,0.2959,13.6024,false,false,false,1.613917,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0389,0.8030,0.1172,17.0325,false,false,false,0.568984,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0390,0.6554,0.1930,9.4675,false,false,false,0.557295,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0391,0.2000,0.0500,19.5000,true,true,true,3.983007,REVISION_HUMANA,asistencia_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0392,0.7255,0.1662,14.5127,false,false,false,1.067594,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0393,0.7232,0.2875,8.9502,false,false,false,1.001451,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0394,1.0000,0.0000,20.0000,false,false,false,1.797678,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0395,0.7663,0.1092,12.4244,false,false,false,0.945771,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0396,0.9800,0.8500,19.0000,true,true,true,6.874449,REVISION_HUMANA,tardanzas_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0397,0.5051,0.2793,5.9706,false,false,false,1.245425,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0398,0.6881,0.2295,10.9666,false,false,false,0.679120,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0399,0.7152,0.1931,9.8213,false,false,false,0.858846,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0400,0.6123,0.1937,5.4514,false,false,false,1.232802,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0401,0.9800,0.0100,1.5000,true,false,true,3.913547,REVISION_HUMANA,,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0402,0.8676,0.0265,14.5506,false,false,false,0.648947,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0403,0.5207,0.3070,9.1813,false,false,false,0.857887,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0404,0.6923,0.2339,14.8829,false,false,false,1.504377,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0405,0.4708,0.3056,9.9207,false,false,false,1.031430,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0406,0.2000,0.0500,19.5000,true,true,true,3.983007,REVISION_HUMANA,asistencia_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0407,0.7528,0.1973,18.4444,false,false,false,1.442715,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0408,0.8891,0.0927,20.0000,false,false,false,1.274005,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0409,0.7347,0.0576,11.9222,false,false,false,1.172391,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0410,0.8454,0.1566,15.5375,false,false,false,0.676856,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0411,0.9800,0.8500,19.0000,true,true,true,6.874449,REVISION_HUMANA,tardanzas_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0412,0.6005,0.3593,8.9933,false,false,false,1.238789,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0413,0.6356,0.2721,5.4458,false,false,false,1.259321,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0414,0.5434,0.2072,6.8906,false,false,false,0.872055,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0415,0.6847,0.1404,8.1284,false,false,false,1.150556,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0416,0.9800,0.0100,1.5000,true,false,true,3.913547,REVISION_HUMANA,,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0417,0.4394,0.2279,9.9588,false,false,false,0.952844,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0418,0.9784,0.0000,15.6037,false,false,false,1.209144,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0419,0.7516,0.3250,9.3411,false,false,false,1.341372,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0420,0.8400,0.2530,13.5469,false,false,false,1.678779,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0421,0.2000,0.0500,19.5000,true,true,true,3.983007,REVISION_HUMANA,asistencia_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0422,0.8887,0.0000,14.4551,false,false,false,0.926734,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0423,0.5771,0.3034,9.5100,false,false,false,0.691344,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0424,0.5794,0.1063,9.1397,false,false,false,1.230172,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0425,0.6121,0.2107,12.5310,false,false,false,0.775252,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0426,0.9800,0.8500,19.0000,true,true,true,6.874449,REVISION_HUMANA,tardanzas_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0427,0.5488,0.3055,4.8026,false,false,false,1.537665,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0428,0.7916,0.0237,12.7918,false,false,false,0.972652,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0429,0.9324,0.0000,16.1630,false,false,false,1.038883,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0430,0.8283,0.1360,18.8213,false,false,false,1.033522,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0431,0.9800,0.0100,1.5000,true,false,true,3.913547,REVISION_HUMANA,,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0432,0.6478,0.3032,10.9779,false,false,false,0.827194,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0433,0.6476,0.0000,10.8568,false,false,true,1.898718,REVISION_HUMANA,,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0434,0.8746,0.0000,16.0463,false,false,false,0.879136,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0435,0.5191,0.2781,9.8201,false,false,false,0.630186,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0436,0.2000,0.0500,19.5000,true,true,true,3.983007,REVISION_HUMANA,asistencia_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0437,0.4819,0.2225,9.3582,false,false,false,0.702344,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0438,0.5079,0.2382,10.4611,false,false,false,0.555666,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0439,0.8152,0.0534,14.1433,false,false,false,0.488405,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0440,0.6013,0.3112,7.9156,false,false,false,0.911236,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0441,0.9800,0.8500,19.0000,true,true,true,6.874449,REVISION_HUMANA,tardanzas_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0442,0.9674,0.0338,19.9958,false,false,false,1.556849,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0443,0.8876,0.0042,19.1810,false,false,false,1.321420,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0444,0.8980,0.1152,15.7800,false,false,false,0.475430,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0445,0.6951,0.0146,17.2743,false,false,false,1.233924,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0446,0.9800,0.0100,1.5000,true,false,true,3.913547,REVISION_HUMANA,,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0447,0.8699,0.0000,18.5803,false,false,false,1.206193,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0448,0.6220,0.1337,10.4856,false,false,false,0.987537,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0449,0.8204,0.0633,19.7264,false,false,false,1.184843,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0450,0.4196,0.3178,13.6893,false,false,false,1.709039,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0451,0.2000,0.0500,19.5000,true,true,true,3.983007,REVISION_HUMANA,asistencia_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0452,0.7838,0.1287,12.6632,false,false,false,0.909271,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0453,0.8713,0.0607,15.2993,false,false,false,0.325053,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0454,0.3691,0.3137,6.8989,false,false,false,1.773420,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0455,0.8051,0.2075,6.2643,false,false,false,1.652562,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0456,0.9800,0.8500,19.0000,true,true,true,6.874449,REVISION_HUMANA,tardanzas_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0457,0.6606,0.2425,6.9674,false,false,false,0.878239,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0458,0.8362,0.0283,18.4234,false,false,false,0.983182,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0459,0.7791,0.1369,17.4746,false,false,false,0.822424,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0460,0.7755,0.1331,12.2470,false,false,false,1.038607,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0461,0.9800,0.0100,1.5000,true,false,true,3.913547,REVISION_HUMANA,,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0462,0.5589,0.1635,14.8001,false,false,false,1.514338,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0463,0.7249,0.2364,10.8626,false,false,false,0.879529,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0464,0.5707,0.2763,5.8303,false,false,false,1.153154,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0465,0.4829,0.3521,10.0276,false,false,false,1.336600,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0466,0.2000,0.0500,19.5000,true,true,true,3.983007,REVISION_HUMANA,asistencia_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0467,0.8503,0.0798,17.5937,false,false,false,0.593765,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0468,0.7122,0.0726,12.6466,false,false,false,1.089989,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0469,0.6691,0.0831,19.5256,false,false,false,1.526978,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0470,0.9605,0.0287,18.1548,false,false,false,1.197902,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0471,0.9800,0.8500,19.0000,true,true,true,6.874449,REVISION_HUMANA,tardanzas_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0472,0.6848,0.1266,14.4092,false,false,false,1.065813,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0473,0.5147,0.3573,8.8713,false,false,false,1.315904,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0474,0.5904,0.3062,9.6119,false,false,false,0.709647,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0475,0.8415,0.1032,15.1811,false,false,false,0.174157,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0476,0.9800,0.0100,1.5000,true,false,true,3.913547,REVISION_HUMANA,,Distancia al centroide supera P95 TRAIN
+VALIDATION,SYN-0477,0.8583,0.0813,17.3305,false,false,false,0.532225,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0478,0.5685,0.2883,14.1687,false,false,false,1.299815,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0479,0.8671,0.0000,15.8605,false,false,false,0.859810,SIN_ALERTA,,Dentro del umbral TRAIN
+VALIDATION,SYN-0480,0.7362,0.1432,12.2031,false,false,false,1.202877,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0481,0.2000,0.0500,19.5000,true,true,true,3.983007,REVISION_HUMANA,asistencia_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0482,0.7368,0.1845,10.0603,false,false,false,1.018879,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0483,0.6433,0.1151,11.1301,false,false,false,1.228722,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0484,0.7127,0.1414,11.1450,false,false,false,1.212713,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0485,1.0000,0.1090,16.3463,false,false,false,1.063565,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0486,0.9800,0.8500,19.0000,true,true,true,6.874449,REVISION_HUMANA,tardanzas_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0487,0.6279,0.1558,11.6970,false,false,false,0.926228,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0488,1.0000,0.0000,19.3842,false,false,false,1.688555,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0489,0.7528,0.0902,9.3276,false,false,false,1.703514,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0490,0.6024,0.2523,10.3424,false,false,false,0.248724,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0491,0.9800,0.0100,1.5000,true,false,true,3.913547,REVISION_HUMANA,,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0492,0.9414,0.0000,9.7244,false,false,true,1.857016,REVISION_HUMANA,,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0493,0.9038,0.0000,15.4940,false,false,false,0.927924,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0494,0.6389,0.0514,14.0853,false,false,false,1.336108,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0495,0.7980,0.0774,11.5445,false,false,false,1.073661,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0496,0.2000,0.0500,19.5000,true,true,true,3.983007,REVISION_HUMANA,asistencia_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0497,0.6119,0.0132,15.5497,false,false,false,1.577507,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0498,0.6276,0.3208,9.3513,false,false,false,0.885368,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0499,0.4909,0.2382,11.4487,false,false,false,0.772304,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0500,0.7741,0.1117,19.6441,false,false,false,1.228467,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0501,0.9800,0.8500,19.0000,true,true,true,6.874449,REVISION_HUMANA,tardanzas_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0502,0.8771,0.1138,18.0751,false,false,false,0.799565,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0503,0.7175,0.1427,10.1083,false,false,false,1.170688,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0504,0.6750,0.1836,15.3972,false,false,false,1.381018,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0505,0.4013,0.3460,7.3896,false,false,false,1.737918,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0506,0.9800,0.0100,1.5000,true,false,true,3.913547,REVISION_HUMANA,,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0507,0.8717,0.0766,13.1418,false,false,false,0.653382,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0508,0.7113,0.2080,8.5903,false,false,false,0.846889,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0509,0.7034,0.1806,16.7169,false,false,false,1.283458,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0510,0.8155,0.2620,19.1249,false,false,true,1.965686,REVISION_HUMANA,,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0511,0.2000,0.0500,19.5000,true,true,true,3.983007,REVISION_HUMANA,asistencia_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0512,0.8406,0.0110,20.0000,false,false,false,1.430142,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0513,0.9365,0.0000,14.9153,false,false,false,1.043022,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0514,0.4892,0.2160,5.1644,false,false,false,1.408736,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0515,0.4900,0.2076,6.4521,false,false,false,1.126368,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0516,0.9800,0.8500,19.0000,true,true,true,6.874449,REVISION_HUMANA,tardanzas_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0517,0.7423,0.1038,15.3163,false,false,false,0.620525,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0518,0.5218,0.1943,13.0857,false,false,false,1.052799,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0519,0.9038,0.1046,13.1212,false,false,false,0.761181,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0520,0.7842,0.1244,12.8289,false,false,false,0.853982,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0521,0.9800,0.0100,1.5000,true,false,true,3.913547,REVISION_HUMANA,,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0522,0.9491,0.0877,20.0000,false,false,false,1.413698,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0523,0.5600,0.3316,10.2342,false,false,false,0.979742,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0524,0.9622,0.0399,16.6524,false,false,false,0.954851,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0525,0.9394,0.0078,17.4375,false,false,false,1.126187,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0526,0.2000,0.0500,19.5000,true,true,true,3.983007,REVISION_HUMANA,asistencia_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0527,0.7348,0.1486,14.1550,false,false,false,0.941595,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0528,0.8272,0.1021,13.4065,false,false,false,0.564675,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0529,0.7438,0.2928,13.2459,false,false,false,1.447411,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0530,0.4834,0.3171,10.8167,false,false,false,1.092290,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0531,0.9800,0.8500,19.0000,true,true,true,6.874449,REVISION_HUMANA,tardanzas_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0532,0.7884,0.2531,13.6752,false,false,false,1.622144,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0533,0.6363,0.3855,6.3246,false,false,false,1.763642,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0534,0.5195,0.2338,13.9190,false,false,false,1.196538,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0535,0.6533,0.2948,8.9261,false,false,false,0.748240,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0536,0.9800,0.0100,1.5000,true,false,true,3.913547,REVISION_HUMANA,,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0537,0.6460,0.2595,13.8105,false,false,false,1.160091,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0538,0.8114,0.0144,15.3832,false,false,false,0.713018,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0539,0.6930,0.1933,14.8399,false,false,false,1.377813,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0540,0.5035,0.0491,11.2383,false,false,true,1.889398,REVISION_HUMANA,,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0541,0.2000,0.0500,19.5000,true,true,true,3.983007,REVISION_HUMANA,asistencia_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0542,0.6436,0.2404,13.8786,false,false,false,1.146495,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0543,0.4739,0.1896,9.3154,false,false,false,0.853684,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0544,0.7766,0.0251,18.0143,false,false,false,0.991488,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0545,0.4621,0.2350,12.4838,false,false,false,1.084992,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0546,0.9800,0.8500,19.0000,true,true,true,6.874449,REVISION_HUMANA,tardanzas_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0547,0.6127,0.4710,8.0088,false,true,true,2.346521,REVISION_HUMANA,tardanzas_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0548,0.8645,0.0169,15.1780,false,false,false,0.692410,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0549,0.6324,0.0812,15.5416,false,false,false,1.284327,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0550,0.5367,0.1510,5.1431,false,false,false,1.515929,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0551,0.9800,0.0100,1.5000,true,false,true,3.913547,REVISION_HUMANA,,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0552,0.8108,0.1121,11.9140,false,false,false,0.987692,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0553,0.7791,0.3481,13.0327,false,false,true,1.832302,REVISION_HUMANA,,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0554,0.8390,0.0893,13.8360,false,false,false,0.425606,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0555,0.6267,0.2684,10.6584,false,false,false,0.468813,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0556,0.2000,0.0500,19.5000,true,true,true,3.983007,REVISION_HUMANA,asistencia_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0557,0.6066,0.3141,10.5851,false,false,false,0.817332,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0558,0.9949,0.0000,16.8670,false,false,false,1.342585,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0559,0.8628,0.0000,16.5685,false,false,false,0.901063,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0560,0.7587,0.1216,18.8378,false,false,false,1.097591,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0561,0.9800,0.8500,19.0000,true,true,true,6.874449,REVISION_HUMANA,tardanzas_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0562,0.6409,0.1888,11.1990,false,false,false,0.643303,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0563,0.7128,0.0000,14.7343,false,false,false,1.155819,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0564,0.6746,0.1577,8.4671,false,false,false,0.955952,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0565,0.5954,0.2445,8.6279,false,false,false,0.334804,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0566,0.9800,0.0100,1.5000,true,false,true,3.913547,REVISION_HUMANA,,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0567,0.4256,0.2974,7.7071,false,false,false,1.333638,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0568,1.0000,0.0000,16.6557,false,false,false,1.350847,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0569,0.6582,0.2089,14.8722,false,false,false,1.444130,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0570,0.8430,0.0000,15.3651,false,false,false,0.832589,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0571,0.2000,0.0500,19.5000,true,true,true,3.983007,REVISION_HUMANA,asistencia_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0572,0.7487,0.2895,10.7258,false,false,false,1.149234,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0573,0.7651,0.1739,12.2724,false,false,false,1.275920,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0574,0.5359,0.2430,9.8162,false,false,false,0.362711,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0575,0.9156,0.0331,12.9378,false,false,false,0.970470,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0576,0.9800,0.8500,19.0000,true,true,true,6.874449,REVISION_HUMANA,tardanzas_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0577,0.8620,0.1621,16.7105,false,false,false,0.820096,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0578,0.5835,0.1619,12.5740,false,false,false,1.011413,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0579,1.0000,0.0182,18.7415,false,false,false,1.500658,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0580,0.7130,0.1652,9.9954,false,false,false,0.997761,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0581,0.9800,0.0100,1.5000,true,false,true,3.913547,REVISION_HUMANA,,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0582,0.9446,0.0421,19.0027,false,false,false,1.246555,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0583,0.7499,0.2547,10.0873,false,false,false,1.012317,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0584,0.5878,0.1757,10.2051,false,false,false,0.558947,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0585,0.8170,0.0000,18.6390,false,false,false,1.208115,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0586,0.2000,0.0500,19.5000,true,true,true,3.983007,REVISION_HUMANA,asistencia_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0587,0.7279,0.2346,6.9770,false,false,false,1.138299,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0588,0.4111,0.3512,11.1465,false,false,false,1.644387,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0589,0.6873,0.3314,12.8516,false,false,false,1.390305,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0590,0.5352,0.3369,7.3330,false,false,false,1.252630,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0591,0.9800,0.8500,19.0000,true,true,true,6.874449,REVISION_HUMANA,tardanzas_ratio fuera de banda Tukey,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0592,0.7899,0.2462,12.6063,false,false,false,1.454667,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0593,0.5640,0.3534,9.5067,false,false,false,1.177322,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0594,0.9815,0.0000,15.7753,false,false,false,1.225998,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0595,0.5875,0.3062,7.9453,false,false,false,0.865517,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0596,0.9800,0.0100,1.5000,true,false,true,3.913547,REVISION_HUMANA,,Distancia al centroide supera P95 TRAIN
+TEST,SYN-0597,0.6531,0.2959,6.8539,false,false,false,1.068733,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0598,0.9255,0.1147,13.6395,false,false,false,0.774449,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0599,0.8344,0.0754,15.0907,false,false,false,0.139708,SIN_ALERTA,,Dentro del umbral TRAIN
+TEST,SYN-0600,0.5298,0.0474,11.6114,false,false,true,1.887274,REVISION_HUMANA,,Distancia al centroide supera P95 TRAIN
