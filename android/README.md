@@ -25,3 +25,21 @@ Jesús debe instalar/configurar Android Studio compatible con AGP 8.13.2 y, con 
 El harness integration/contract-tests compila únicamente fuentes JVM puras y ejecuta el intercambio HTTP y los tests JUnit de esas clases, sin SDK. Eso no equivale a APK, D8/desugaring, lint, Activities, dispositivo ni pruebas de usuario. Las Activities nuevas quedan pendientes de esa validación Android completa.
 
 No conectar Oracle desde el dispositivo. El recorrido real depende de aprobar seguridad/SQL/contratos, activar I1 de forma revisada y validar las cuentas/vistas mediante ensayos autorizados.
+
+## Ensayo HTTP con el emulador — preparado, todavía sin APK
+
+El overlay `app/src/debug/res/xml/network_security_config.xml` ya permite HTTP solo para `10.0.2.2` y `127.0.0.1`; el recurso principal utilizado por release lo deniega. No fue necesario cambiar esa política. El harness comprueba ambos XML como archivos fuente; esto no sustituye la verificación del recurso combinado en un APK.
+
+Desde la raíz del worktree, después de compilar Vaadin production y sus test-classes, iniciar el fixture independiente **solo de tests**:
+
+```powershell
+& 'C:\ruta\jdk-21\bin\java.exe' '-Dloader.path=web/target/test-classes' '-Dloader.main=pe.monitorcampus.web.api.DemoAcademicServer' -cp web/target/campus-web-0.1.0-SNAPSHOT.jar org.springframework.boot.loader.launch.PropertiesLauncher 8080
+```
+
+Se escucha únicamente en `127.0.0.1:8080`; no se abre la LAN. El emulador lo alcanza por la URL debug existente `http://10.0.2.2:8080/`. No apuntar Android a la ruta Vaadin `/demo-academico` ni intentar activar el backend I1 cerrado. El fixture standalone responde a los contratos académicos, no al diagnóstico `/api/v1/status` productivo.
+
+Con SDK y APK debug compilados: abrir LoginActivity, dejar desmarcado el modo DEMO **local**, usar `synthetic.student` o `synthetic.teacher` y exclusivamente texto sintético (por ejemplo `synthetic`). La respuesta HTTP lleva `X-Campus-Test-Source: DEMO`; las pantallas deben mostrar DEMO HTTP. `wrong` provoca 401. Verificar cursos, paginación, notas nulas, estados TARDE/TARDANZA, cierre de sesión y pérdida de red sin fallback. El destino docente de fixture es curso 11/estudiante 71; otro destino debe denegarse por el servidor. Cerrar la JVM del fixture al terminar.
+
+Un dispositivo físico no usa `10.0.2.2`: necesita una configuración debug revisada para loopback y `adb reverse`, o HTTPS. Esa variante todavía no está configurada; no habilitar HTTP remoto de forma general.
+
+El comando `integration/check-android-fixtures.ps1 -JavaHome C:\ruta\jdk-21` comprueba el arranque real de este servidor, login, página de cursos, notas, asistencia y denegación cruzada. Finaliza su JVM automáticamente. **No ejecuta Activities, emulador, APK, D8 ni lint**; esos ensayos siguen bloqueados por el SDK ausente.

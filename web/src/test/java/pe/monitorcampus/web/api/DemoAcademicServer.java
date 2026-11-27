@@ -20,8 +20,9 @@ public final class DemoAcademicServer implements AutoCloseable {
     public volatile String nextBody;
     public volatile String lastIdentifier,lastPassword;
     public volatile long nextDelayMillis;
-    public DemoAcademicServer() throws java.io.IOException {
-        server=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
+    public DemoAcademicServer() throws java.io.IOException { this(0); }
+    public DemoAcademicServer(int port) throws java.io.IOException {
+        server=HttpServer.create(new InetSocketAddress("127.0.0.1",port),0);
         server.createContext("/",exchange->{
             try {
                 String path=exchange.getRequestURI().getPath();paths.add(path);
@@ -75,6 +76,7 @@ public final class DemoAcademicServer implements AutoCloseable {
                 exchange.getResponseHeaders().set("X-Campus-Test-Source","DEMO");exchange.getResponseHeaders().set("Cache-Control","no-store");
                 if(status==429)exchange.getResponseHeaders().set("Retry-After","3");
                 if(status==302)exchange.getResponseHeaders().set("Location","https://example.invalid/");
+                if(Boolean.getBoolean("campus.demo.trace-paths"))System.out.println("CAMPUS_DEMO_HTTP "+exchange.getRequestMethod()+" "+path+" "+status);
                 exchange.sendResponseHeaders(status,bytes.length);
                 try(var output=exchange.getResponseBody()){output.write(bytes);}
             } catch(Exception invalid){try{exchange.sendResponseHeaders(400,-1);}catch(Exception ignored){}}
@@ -91,5 +93,15 @@ public final class DemoAcademicServer implements AutoCloseable {
     public String origin(){return "http://127.0.0.1:"+server.getAddress().getPort()+"/";}
     public AcademicApiClient client(){return new AcademicApiClient(new UrlConnectionAcademicTransport(origin(),UrlConnectionAcademicTransport.Mode.LOCAL_TEST_ONLY),new AcademicSession());}
     public I1AcademicHttpClient webClient(){return new I1AcademicHttpClient(client());}
+    /** Standalone loopback fixture endpoint for emulator/adb reverse. TEST classpath only. */
+    public static void main(String[] args)throws Exception {
+        int port=args.length==0?8080:Integer.parseInt(args[0]);
+        if(args.length>1 || port<1 || port>65535)throw new IllegalArgumentException("Supply one local test port");
+        try(var fixture=new DemoAcademicServer(port)){
+            Runtime.getRuntime().addShutdownHook(new Thread(fixture::close));
+            System.out.println("CAMPUS_DEMO_ONLY "+fixture.origin()+" - SYNTHETIC FIXTURES ONLY; NEVER USE REAL CREDENTIALS");
+            Thread.currentThread().join();
+        }
+    }
     @Override public void close(){server.stop(0);fixtureTokens.clear();lastPassword=null;}
 }

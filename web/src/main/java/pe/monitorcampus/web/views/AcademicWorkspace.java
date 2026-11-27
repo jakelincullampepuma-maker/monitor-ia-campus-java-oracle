@@ -3,7 +3,10 @@ package pe.monitorcampus.web.views;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.textfield.PasswordField;
 import pe.monitorcampus.web.api.*;
@@ -11,6 +14,7 @@ import pe.monitorcampus.client.AcademicFailure;
 import pe.monitorcampus.contracts.LoginRequest;
 
 /** Prepared UI component, deliberately NO @Route or bean. Only test applications mount it today. */
+@StyleSheet("/academic-workspace.css")
 public final class AcademicWorkspace extends Div {
     private final WebAcademicSession session;
     private final boolean testBackend;
@@ -18,25 +22,51 @@ public final class AcademicWorkspace extends Div {
     private final PasswordField password=new PasswordField("Contraseña");
     private final Paragraph message=new Paragraph();
     private final Div results=new Div();
+    private final Div credentials=new Div();
+    private final H2 section=new H2("Acceso de prueba");
     private final TextField student=new TextField("USUARIOS.ID del estudiante destino (permiso validado por servidor)");
     private Long cursor;
     private Runnable nextAction=()->{};
     private final Button login=new Button("Ingresar",event->login());
-    private final Button more=new Button("Siguiente pagina",event->nextAction.run());
+    private final Button coursesButton=new Button("Mis cursos",event->courses(0));
+    private final Button logoutButton=new Button("Cerrar sesión",event->logout());
+    private final Button more=new Button("Siguiente página",event->nextAction.run());
     public AcademicWorkspace(WebAcademicSession session,boolean testBackend) {
         this.session=session;
         this.testBackend=testBackend;
-        add(new H2("Consulta academica"),new Paragraph(testBackend?"DEMO · SERVIDOR EXCLUSIVO DE PRUEBAS · DATOS SINTETICOS":"Integracion academica preparada"),
-            identifier,password,login,new Button("Mis cursos",event->courses(0)),new Button("Cerrar sesion",event->{session.logout();results.removeAll();student.clear();more.setEnabled(false);}),student,message,results,more);
+        setClassName("academic-workspace");
+        var heading=new H2("Tu espacio académico");
+        var badge=new Span(testBackend?"DEMO HTTP · SOLO DATOS SINTÉTICOS":"Integración académica preparada");
+        badge.setClassName("academic-source");badge.setId("academic-source");
+        var hero=new Div(badge,heading,new Paragraph(testBackend
+            ?"Consulta cursos, notas y asistencia del servidor de fixtures. No uses contraseñas reales. No hay conexión con Oracle."
+            :"Consultas sujetas a la identidad y los permisos verificados por el servidor."));
+        hero.setClassName("academic-hero");
+        identifier.setLabel("Usuario académico");identifier.setAutocomplete(com.vaadin.flow.component.textfield.Autocomplete.OFF);
+        password.setAutocomplete(com.vaadin.flow.component.textfield.Autocomplete.OFF);
+        credentials.add(new H3("Acceso de prueba"),new Paragraph(testBackend
+            ?"Usa synthetic.student o synthetic.teacher y texto de prueba. Este acceso DEMO no es un login productivo."
+            :"Introduce tus credenciales únicamente en un entorno autorizado."));
+        var form=new Div(identifier,password,login);form.setClassName("academic-form");credentials.add(form);
+        credentials.setClassName("academic-card academic-credentials");
+        var actions=new Div(coursesButton,logoutButton);actions.setClassName("academic-actions");
+        coursesButton.setId("academic-courses");logoutButton.setId("academic-logout");
+        coursesButton.setEnabled(false);logoutButton.setEnabled(false);
+        message.setId("academic-message");message.getElement().setAttribute("role","status");
+        message.getElement().setAttribute("aria-live","polite");
+        message.setText("Inicia una sesión de prueba para consultar los datos autorizados.");
+        var panel=new Div(section,actions,student,message,results,more);panel.setClassName("academic-card academic-panel");
+        add(hero,credentials,panel);
         student.setVisible(false);student.setId("academic-student-target");
         identifier.setId("academic-identifier");password.setId("academic-password");login.setId("academic-login");
-        results.setId("academic-results");more.setId("academic-more");more.setEnabled(false);
+        results.setId("academic-results");results.setClassName("academic-results");more.setId("academic-more");more.setEnabled(false);
     }
     private void login() {
         try {
             session.login(new LoginRequest(identifier.getValue(),password.getValue(),false));
             if(session.client().isDemoSource()!=testBackend){session.logout();throw new AcademicFailure(503);}
             student.setVisible("profesor".equals(session.client().roleForDisplay()));
+            credentials.setVisible(false);coursesButton.setEnabled(true);logoutButton.setEnabled(true);
             courses(0);
         }
         catch(AcademicFailure failure){failed(failure);}finally{password.clear();}
@@ -44,10 +74,14 @@ public final class AcademicWorkspace extends Div {
     public void courses(long after) {
         try {
             var page=session.client().myCourses(new AcademicBackend.PageRequest(20,after,null));
+            section.setText("Mis cursos");
             results.removeAll();message.setText(page.items().isEmpty()?"Sin cursos autorizados.":"Cursos autorizados");
             for(var course:page.items()) {
-                var row=new Div(new Paragraph(course.codigo()+" · "+course.nombre()+" · "+(course.activo()?"Activo":"Inactivo")));
-                row.add(new Button("Notas",event->selected(course.id(),true)),new Button("Asistencia",event->selected(course.id(),false)));results.add(row);
+                var row=new Div(new Span(course.codigo()),new H3(course.nombre()),new Paragraph("ID "+course.id()+" · "+(course.activo()?"Activo":"Inactivo")));
+                row.setClassName("academic-course");row.setId("academic-course-"+course.id());
+                var grades=new Button("Notas",event->selected(course.id(),true));grades.setAriaLabel("Notas de "+course.codigo());
+                var attendance=new Button("Asistencia",event->selected(course.id(),false));attendance.setAriaLabel("Asistencia de "+course.codigo());
+                var links=new Div(grades,attendance);links.setClassName("academic-actions");row.add(links);results.add(row);
             }
             cursor=page.nextAfterId();more.setEnabled(page.hasNext());
             nextAction=()->courses(cursor==null?0:cursor);
@@ -88,13 +122,32 @@ public final class AcademicWorkspace extends Div {
         }catch(AcademicFailure failure){failed(failure);}
     }
     private void showGrades(AcademicRecordsBackend.Page<AcademicRecordsBackend.Grade> page) {
+        section.setText("Notas publicadas");
         results.removeAll();message.setText("Notas publicadas autorizadas");
-        page.items().forEach(item->results.add(new Paragraph("Evaluacion "+item.evaluacionId()+": "+(item.nota()==null?"Sin nota":item.nota().toPlainString()))));
+        if(page.items().isEmpty())results.add(new Paragraph("No hay notas publicadas para esta consulta."));
+        page.items().forEach(item->{var row=new Div(new H3("Evaluación "+item.evaluacionId()),new Paragraph(item.nota()==null?"Sin nota":item.nota().toPlainString()));row.setClassName("academic-record");results.add(row);});
     }
     private void showAttendance(AcademicRecordsBackend.Page<AcademicRecordsBackend.Attendance> page) {
+        section.setText("Asistencia");
         results.removeAll();message.setText("Asistencia autorizada");
-        page.items().forEach(item->results.add(new Paragraph("Sesion "+item.sesionId()+": "+item.estado())));
+        if(page.items().isEmpty())results.add(new Paragraph("No hay registros de asistencia para esta consulta."));
+        page.items().forEach(item->{var row=new Div(new H3("Sesión "+item.sesionId()),new Paragraph(item.estado().name()));row.setClassName("academic-record");results.add(row);});
     }
     private static AcademicBackend.PageRequest page(long after){return new AcademicBackend.PageRequest(20,after,null);}
-    private void failed(AcademicFailure failure){results.removeAll();more.setEnabled(false);message.setText(failure.getMessage());}
+    private void failed(AcademicFailure failure){
+        results.removeAll();more.setEnabled(false);message.setText(failure.getMessage());
+        if(!active()){
+            credentials.setVisible(true);student.clear();student.setVisible(false);
+            coursesButton.setEnabled(false);logoutButton.setEnabled(false);section.setText("Acceso de prueba");
+        }
+    }
+    private boolean active(){
+        // Passivation deliberately removes the client/token; rendering an error must also fail closed.
+        try{return session.client().active();}catch(AcademicFailure unavailable){return false;}
+    }
+    private void logout(){
+        session.logout();results.removeAll();identifier.clear();password.clear();student.clear();student.setVisible(false);
+        credentials.setVisible(true);coursesButton.setEnabled(false);logoutButton.setEnabled(false);more.setEnabled(false);
+        nextAction=()->{};cursor=null;section.setText("Acceso de prueba");message.setText("Sesión cerrada. Los datos de la consulta se han retirado.");
+    }
 }

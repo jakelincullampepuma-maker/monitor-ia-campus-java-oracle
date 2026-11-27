@@ -3,6 +3,7 @@ package pe.monitorcampus.web.api;
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.annotation.*;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.router.Route;
 import pe.monitorcampus.web.WebApplication;
 import pe.monitorcampus.web.views.AcademicWorkspace;
@@ -31,6 +32,10 @@ public final class DemoWebApplication {
     @Route("demo-academico")
     @Profile("http-contract-demo")
     public static class DemoAcademicRoute extends Div {
-        public DemoAcademicRoute(DemoAcademicServer server){add(new AcademicWorkspace(WebAcademicSession.current(server::webClient),true));}
+        public DemoAcademicRoute(DemoAcademicServer server){
+            var nav=new Div(new Anchor("/","Login visual · DEMO local"),new Anchor("/preview/student/inicio","Dashboard Figma · DEMO local"));
+            nav.setClassName("academic-demo-nav");
+            add(nav,new AcademicWorkspace(WebAcademicSession.current(server::webClient),true));
+        }
     }
 }

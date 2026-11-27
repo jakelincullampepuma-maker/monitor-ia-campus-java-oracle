@@ -1,0 +1,25 @@
+.academic-workspace{box-sizing:border-box;max-width:1200px;margin:0 auto;padding:32px 24px 64px;color:#17243b;font-family:Inter,Arial,sans-serif;line-height:1.5}
+.academic-workspace *{box-sizing:border-box}
+.academic-workspace h2{font-size:28px;font-weight:700;line-height:1.2;margin:0 0 16px}
+.academic-workspace h3{font-size:18px;font-weight:650;line-height:1.4;margin:0 0 12px}
+.academic-workspace p{margin:8px 0 16px;overflow-wrap:anywhere}
+.academic-hero{padding:32px;border-radius:20px;background:linear-gradient(120deg,#111e35,#233956);color:#fff;margin-bottom:24px}
+.academic-source{display:inline-block;padding:6px 12px;border:1px solid #93adca;border-radius:24px;font-size:12px;font-weight:700;letter-spacing:.07em;margin-bottom:20px;color:#e3efff}
+.academic-hero p{max-width:760px;color:#d3e1f3;margin-bottom:0}
+.academic-card{padding:28px;margin:24px 0;border:1px solid #dce3ed;border-radius:16px;background:#fff;box-shadow:0 4px 20px #13294a08}
+.academic-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:16px;align-items:end;max-width:900px}
+.academic-form vaadin-text-field,.academic-form vaadin-password-field{width:100%;min-width:0}
+.academic-workspace vaadin-button{max-width:100%;cursor:pointer}
+.academic-workspace vaadin-button[disabled]{cursor:default}
+.academic-form vaadin-button{background:#172f53;color:#fff;border-radius:8px;margin:0 0 4px;min-height:38px;padding-inline:22px}
+.academic-actions{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.academic-actions vaadin-button{margin:0;border:1px solid #cbd7e7;border-radius:8px;background:#f5f8fd;color:#193b69;padding-inline:16px}
+.academic-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;margin:20px 0}
+.academic-course,.academic-record{min-width:0;border:1px solid #dce3ed;border-radius:12px;padding:24px;background:#fbfcfe;overflow-wrap:anywhere}
+.academic-course>span{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;color:#375f8e;margin-bottom:12px}
+.academic-course p,#academic-message{color:#52637b;font-size:14px}
+.academic-record p{font-weight:650;color:#193b69;margin-bottom:0}
+#academic-student-target{display:block;width:100%;max-width:640px;margin:16px 0}
+.academic-demo-nav{display:flex;flex-wrap:wrap;gap:16px;max-width:1200px;margin:24px auto 0;padding:0 24px}
+.academic-demo-nav a{color:#193b69;text-decoration:underline;font-size:14px}
+@media(max-width:640px){.academic-workspace{padding:20px 16px 40px}.academic-workspace h2{font-size:24px}.academic-hero,.academic-card{padding:24px 20px}.academic-hero{border-radius:16px}.academic-form{grid-template-columns:minmax(0,1fr);gap:12px}.academic-form vaadin-button{width:100%;margin-top:8px}.academic-source{font-size:10px;letter-spacing:.035em}.academic-course,.academic-record{padding:20px}.academic-actions{gap:8px}.academic-demo-nav{padding:0 16px}.academic-results{gap:12px}}
