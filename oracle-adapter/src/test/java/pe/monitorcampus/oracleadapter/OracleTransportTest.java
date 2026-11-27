@@ -1,8 +1,14 @@
 package pe.monitorcampus.oracleadapter;
 import static org.junit.jupiter.api.Assertions.*;
+import com.zaxxer.hikari.HikariDataSource;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.KeyStore;
+import java.sql.Connection;
+import java.util.concurrent.atomic.AtomicInteger;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 class OracleTransportTest {
@@ -35,7 +41,48 @@ class OracleTransportTest {
         assertEquals("PKCS12", config.getDataSourceProperties().getProperty("javax.net.ssl.trustStoreType"));
         assertTrue(config.isReadOnly());
         assertEquals(3, config.getMaximumPoolSize());
+        assertNull(config.getConnectionInitSql(), "No SQL may initialize the session");
+        assertNull(config.getConnectionTestQuery(), "Use JDBC validation rather than a SQL hook");
+        assertEquals("5000", config.getDataSourceProperties().getProperty("oracle.net.CONNECT_TIMEOUT"));
         assertEquals("10000", config.getDataSourceProperties().getProperty("oracle.jdbc.ReadTimeout"));
+    }
+
+    @Test void poolStartsAndBorrowsWithoutIssuingSessionInitializationSql() throws Exception {
+        var config = OracleConfiguration.poolConfig(URL, "CAMPUS_APP", TEST_PASSWORD,
+            truststore(true).toString(), TEST_PASSWORD, "PKCS12");
+        var memory = new org.h2.jdbcx.JdbcDataSource();
+        memory.setURL("jdbc:h2:mem:no_session_initialization");
+        var opened = new AtomicInteger();
+        var sqlCalls = new AtomicInteger();
+        // Substitute only the physical transport. Hikari keeps the production pool policy;
+        // H2 is in memory, and every SQL-creating JDBC method fails this regression test.
+        var guarded = (DataSource) Proxy.newProxyInstance(DataSource.class.getClassLoader(),
+            new Class<?>[]{DataSource.class}, (proxy, method, args) -> {
+                try {
+                    Object result = method.invoke(memory, args);
+                    if (!(result instanceof Connection connection)) return result;
+                    opened.incrementAndGet();
+                    return Proxy.newProxyInstance(Connection.class.getClassLoader(),
+                        new Class<?>[]{Connection.class}, (connectionProxy, connectionMethod, connectionArgs) -> {
+                            switch (connectionMethod.getName()) {
+                                case "createStatement", "prepareStatement", "prepareCall" -> {
+                                    sqlCalls.incrementAndGet();
+                                    throw new java.sql.SQLException("Unexpected initialization SQL in offline pool test");
+                                }
+                                default -> {
+                                    try { return connectionMethod.invoke(connection, connectionArgs); }
+                                    catch (InvocationTargetException failure) { throw failure.getCause(); }
+                                }
+                            }
+                        });
+                } catch (InvocationTargetException failure) { throw failure.getCause(); }
+            });
+        config.setDataSource(guarded);
+        try (var pool = new HikariDataSource(config); var connection = pool.getConnection()) {
+            assertTrue(connection.isValid(1));
+            assertTrue(opened.get() > 0, "A physical in-memory connection was actually opened");
+        }
+        assertEquals(0, sqlCalls.get(), "Startup and borrow must not execute initialization SQL");
     }
 
     @Test void missingInvalidAndEmptyTruststoresFailBeforeOpeningAPool() throws Exception {

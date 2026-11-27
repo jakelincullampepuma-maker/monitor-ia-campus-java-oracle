@@ -108,7 +108,7 @@ Las reglas acotadas de `.gitattributes` conservan los bytes originales de esos d
 | Módulo | Revisión y resultado |
 |---|---|
 | backend | Conserva API de preparación y denyAll para el resto. La prueba comprueba ausencia tanto de DataSource como de CourseQueries sin perfil oracle. No se añadió endpoint académico. |
-| oracle-adapter | Nuevo JdbcCourseQueries implementa el puerto existente con NamedParameterJdbcTemplate, esquema cualificado MONITOR_IA_V2 y bind de identidad. OracleConfiguration publica el bean solo en perfil oracle, valida FREEPDB1/puerto, rechaza propietario/SYS/SYSTEM y configura zona de sesión -05:00. Se mantiene TCPS y verificación de identidad del servidor. |
+| oracle-adapter | Nuevo JdbcCourseQueries implementa el puerto existente con NamedParameterJdbcTemplate, esquema cualificado MONITOR_IA_V2 y bind de identidad. OracleConfiguration publica el bean solo en perfil oracle, valida FREEPDB1/puerto y rechaza propietario/SYS/SYSTEM. No configura SQL de inicialización ni cambia la zona de sesión. Se mantiene TCPS y verificación de identidad del servidor. |
 | application | CourseQueries ya proporciona el puerto y proyección de cuatro campos necesarios para esta lectura. No se cambiaron interfaces compartidas ni se creó un servicio de login ficticio. Futuros casos de uso deben recibir identidad autenticada del servidor y coordinar transacciones. |
 | domain | AcademicAccess compara IDs de usuario; no puede recibir directamente estudiantes.id. Revisado, sin cambiar su contrato. Antes de implementar notas, el servicio debe resolver estudiante.usuario_id y asignación del curso. No existe ese servicio todavía. |
 | contracts | CampusRole/login/status conservados; no se expone password_hash ni se cambia bytecode 17. La ampliación de Course/User/Grade necesita acuerdo de clientes. |
@@ -133,6 +133,22 @@ No hacen falta 38 entidades ORM para crear el esquema. La siguiente descomposici
 | alembic_version | Solo compatibilidad histórica del esquema | No ejecutar Alembic/Python ni usar su versión para migraciones Java |
 
 La persistencia futura de JSON, BLOB, horarios de 24:00, NULL y tipos con zona requiere codecs y pruebas específicas. Mantener claves compuestas como value objects y separar puertos de aplicación de detalles JDBC. No se han inventado pantallas, reglas de pesos, activaciones ni modelos de datos adicionales.
+
+## Zona horaria sin ALTER SESSION
+
+La rama de integración retira `connectionInitSql = ALTER SESSION SET TIME_ZONE = '-05:00'`. No introduce un setter Oracle, `ORA_SDTZ`, un logon trigger ni cambios de zona global de JVM como sustitución. La mínima conserva la lectura de SESSIONTIMEZONE, que Oracle puede devolver como offset o región; exige un valor disponible, no una zona fija. No se asume que SESSIONTIMEZONE coincida con DBTIMEZONE o con Lima. [Referencia SESSIONTIMEZONE](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/SESSIONTIMEZONE.html).
+
+Implicaciones para futuras lecturas, sin cambiar los tipos o datos reales:
+
+| Tipo Oracle | Tratamiento y límite |
+|---|---|
+| DATE / TIMESTAMP | No contienen zona; DATE también puede contener hora. No inferir un instante UTC ni aplicar -05:00 automáticamente. Usar la semántica de fecha/hora local acordada; LocalDate solo cuando la columna realmente representa una fecha sin hora. |
+| TIMESTAMP WITH TIME ZONE | Conservar el offset con OffsetDateTime; convertir a Instant solo cuando el contrato representa un instante. La proyección auth propuesta BLOQUEADA_HASTA ya utiliza esa lectura; no se valida su existencia aquí. |
+| TIMESTAMP WITH LOCAL TIME ZONE | Oracle lo normaliza a la zona de base y lo devuelve según la zona de sesión. No habilitar un nuevo lector de este tipo bajo la restricción actual sin revisar su política y ensayarlo expresamente. |
+
+Las diferencias de tipos proceden de la [referencia oficial de tipos](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/Data-Types.html). Para TIMESTAMP WITH LOCAL TIME ZONE, la [guía JDBC](https://docs.oracle.com/en/database/oracle/oracle-database/26/jjdbc/Oracle-extensions.html) indica inicializar `OracleConnection.setSessionTimeZone` antes de leerlo: ese método cambia la sesión y **no está autorizado como alternativa**. CURRENT_TIMESTAMP/LOCALTIMESTAMP dependen de la zona de sesión; no usarlos como prueba de que la sesión está en Lima. [CURRENT_TIMESTAMP](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CURRENT_TIMESTAMP.html).
+
+Los cursos actuales solo proyectan ID, CODIGO, NOMBRE y ACTIVO; la mínima lee identidad y transporte. Ninguno necesita conversiones temporales. La prueba offline inicia Hikari contra H2 en memoria con conexiones que rechazan creación de statements: comprueba que arranque y préstamo no soliciten SQL de inicialización. No acredita el tráfico interno del driver Oracle al autenticar; eso requiere el ensayo real autorizado. Los controles TCPS, DN matching, truststore, tiempos de espera y permisos permanecen iguales. No se habilitan rutas ni autenticación productivas.
 
 ## Verificación real de esta entrega
 

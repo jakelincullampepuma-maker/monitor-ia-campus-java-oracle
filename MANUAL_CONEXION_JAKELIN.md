@@ -92,7 +92,7 @@ Las contraseñas se introducen en prompts y no quedan como texto de comandos en 
 
 Antes de empezar, Jesús confirma endpoint TCPS activo en 2484, FREEPDB1 READY, certificado vigente con SAN del DNS acordado, CA pública entregada y cuenta CAMPUS_APP desbloqueada para el ensayo. El alcance privado debe permitir ese único puerto; si el firewall lo bloquea, el responsable autorizado debe resolverlo, sin abrir otros puertos ni rebajar TLS. No necesitas arrancar el backend ni Vaadin para ejecutar estas pruebas.
 
-**Mínima:** reutiliza `springJdbcSessionUsesExpectedPdbIdentityAndTls`, que solo consulta información de sesión en DUAL. No necesita vistas, usuarios académicos, DDL o DML. Comprueba el DataSource real de Spring, producto Oracle, FREEPDB1, identidad/esquema de aplicación, TCPS, TLS 1.2/1.3 y zona -05:00. La variable adicional y el perfil Maven son necesarios a la vez:
+**Mínima:** reutiliza `springJdbcSessionUsesExpectedPdbIdentityAndTls`, que solo consulta información de sesión en DUAL. No necesita vistas, usuarios académicos, DDL o DML. Comprueba el DataSource real de Spring, producto Oracle, FREEPDB1, identidad/esquema de aplicación, TCPS y TLS 1.2/1.3; observa SESSIONTIMEZONE sin exigir -05:00 ni cambiarla. La variable adicional y el perfil Maven son necesarios a la vez:
 
 ```powershell
 $env:ORACLE_RUN_READ_ONLY_CHECKS = 'true'
@@ -128,11 +128,11 @@ try {
 }
 ```
 
-No confundas el perfil **Maven** `oracle-readonly-it` con el perfil **Spring** `oracle`: la clase de integración activa este último. Arranca un contexto Spring de prueba sin servidor HTTP real y obtiene conexiones del DataSource Oracle de la aplicación. El pool inicializa la zona de sesión `-05:00`; no ejecuta scripts de instalación. El indicador JDBC de solo lectura es orientativo; los permisos Oracle son la barrera real.
+No confundas el perfil **Maven** `oracle-readonly-it` con el perfil **Spring** `oracle`: la clase de integración activa este último. Arranca un contexto Spring de prueba sin servidor HTTP real y obtiene conexiones del DataSource Oracle de la aplicación. El pool no configura SQL de inicialización ni fuerza una zona horaria: se retiró `ALTER SESSION SET TIME_ZONE`. No sustituirlo por `setSessionTimeZone`, `ORA_SDTZ` ni ajustes globales de zona de la JVM. No ejecuta scripts de instalación. El indicador JDBC de solo lectura es orientativo; los permisos Oracle son la barrera real. Las implicaciones temporales se documentan en [Oracle 26ai](docs/ORACLE_26AI_INTEGRACION.md#zona-horaria-sin-alter-session).
 
 Las cuatro pruebas de `OracleReadOnlyIT` comprueban:
 
-1. JDBC real, producto Oracle, PDB FREEPDB1, usuario/esquema de aplicación, protocolo `tcps`, TLS 1.2/1.3 y zona horaria.
+1. JDBC real, producto Oracle, PDB FREEPDB1, usuario/esquema de aplicación, protocolo `tcps`, TLS 1.2/1.3 y SESSIONTIMEZONE disponible, sin imponer un offset o región.
 2. Solo CREATE SESSION sin ADMIN OPTION; ausencia de roles/objetos propios/privilegios de esquema o columna; seis SELECT sin GRANT OPTION exclusivamente sobre las seis vistas; VALID/READ_ONLY=Y, columnas y orden exactos (3/2/2/4/2/2) y rechazo de PASSWORD_HASH y campos excluidos de perfiles/cursos/matrículas/asignaciones con ORA-00904. No intenta escrituras para probar READ ONLY.
 3. Consulta limitada sobre V_CURSOS_LECTURA: lista Java vacía en la base actualmente vacía; dentro de una transacción `READ ONLY` que termina con rollback. No inventa una identidad académica ni sustituye la autorización del puerto `CourseQueries`.
 4. SELECT denegado sobre las **38 tablas base**, incluidas USUARIOS, ESTUDIANTES, PROFESORES, CURSOS, MATRICULAS y ASIGNACIONES_PROFESOR, y sobre SYS.USER$, sin recuperar datos. Solo acepta ORA-00942/01031, no fallos de red como evidencia de denegación.

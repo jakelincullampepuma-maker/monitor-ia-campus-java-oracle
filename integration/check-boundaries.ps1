@@ -20,8 +20,18 @@ try {
         }
         Write-Output ($import.branch + ': ' + $paths.Count + ' archivos coinciden con el commit fijado')
     }
-    git.exe diff --quiet $manifest.base.commit -- backend api contracts database oracle-adapter domain
-    if ($LASTEXITCODE -ne 0) { throw 'Cambió una frontera protegida de I1' }
+    # Pin the three authorized I1 adaptations rather than exempting whole modules.
+    $i1Changes = @(git.exe diff --name-only $manifest.base.commit -- backend api contracts database oracle-adapter domain)
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect protected I1 boundaries' }
+    foreach ($path in $i1Changes) {
+        if ($path -notin @($manifest.i1Adaptations.path)) { throw ('Unexpected I1 change: ' + $path) }
+    }
+    foreach ($adaptation in $manifest.i1Adaptations) {
+        $actualBlob = git.exe hash-object -- $adaptation.path
+        if ($LASTEXITCODE -ne 0 -or $actualBlob -ne $adaptation.blob) {
+            throw ('I1 adaptation differs from the reviewed content: ' + $adaptation.path)
+        }
+    }
     if (@(git.exe ls-files --others --exclude-standard -- database).Count -gt 0) { throw 'SQL adicional no revisado' }
     [xml]$pom = Get-Content -Raw (Join-Path $repo 'pom.xml')
     if (@($pom.project.modules.module).Count -ne 9 -or @($pom.project.modules.module) -contains 'android' -or @($pom.project.modules.module) -notcontains 'academic-client') {
@@ -43,5 +53,6 @@ try {
     git.exe diff --check
     if ($LASTEXITCODE -ne 0) { throw 'Errores de whitespace' }
     Write-Output ('Adaptaciones Android declaradas: '+$manifest.adaptedPaths.Count)
-    Write-Output 'Backend/API/contratos/Oracle I1 intactos; Android separado; cliente Java 17; seguridad cerrada; sin adaptador Oracle en web/DL/ML.'
+    Write-Output ('Protected I1 boundaries verified; pinned adaptations: ' + @($manifest.i1Adaptations).Count)
+    Write-Output 'Android separado; cliente Java 17; seguridad cerrada; sin adaptador Oracle en web/DL/ML.'
 } finally { Pop-Location }

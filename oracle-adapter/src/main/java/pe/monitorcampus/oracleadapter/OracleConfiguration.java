@@ -53,7 +53,8 @@ public class OracleConfiguration {
         config.setMaximumPoolSize(3); config.setMinimumIdle(0); config.setConnectionTimeout(10000);
         // Advisory JDBC flag only. Oracle object grants enforce authorization.
         config.setReadOnly(true);
-        config.setConnectionInitSql("ALTER SESSION SET TIME_ZONE = '-05:00'");
+        // Preserve the session time zone supplied at logon: no initialization SQL
+        // or replacement time-zone setter. Current course reads have no temporal fields.
         config.setInitializationFailTimeout(1000);
         config.addDataSourceProperty("oracle.net.ssl_server_dn_match", "true");
         config.addDataSourceProperty("javax.net.ssl.trustStore", truststorePath);

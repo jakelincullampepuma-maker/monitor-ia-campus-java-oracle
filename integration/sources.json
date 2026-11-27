@@ -27,6 +27,11 @@
     "android/app/src/test/java/pe/monitorcampus/android/HybridRepositoryFallbackTest.java",
     "android/app/src/test/java/pe/monitorcampus/android/RemoteDataSourcePolicyTest.java"
   ],
+  "i1Adaptations": [
+    {"path": "oracle-adapter/src/main/java/pe/monitorcampus/oracleadapter/OracleConfiguration.java", "blob": "ee069f2d3c40b3876988145d382783b7ebd0ddce", "reason": "Remove ALTER SESSION initialization without a replacement session mutation"},
+    {"path": "oracle-adapter/src/test/java/pe/monitorcampus/oracleadapter/OracleTransportTest.java", "blob": "6cd0f4692f1644d020ae37fa3bb790bad71b5a3c", "reason": "Offline regression: Hikari startup/borrow issues no initialization SQL"},
+    {"path": "backend/src/test/java/pe/monitorcampus/backend/OracleReadOnlyIT.java", "blob": "74c7a5bcbbdef26636fd71adea311c08bbb6c24e", "reason": "Observe SESSIONTIMEZONE without enforcing a session change; preserve identity and TLS assertions"}
+  ],
   "resolved": ["web/pom.xml: vaadin-dev confined to development profile as proposed by I4; production profile preserved; shared Java 17 HTTP client added"],
   "safety": {"oracle": false, "productionAuthentication": false, "academicEndpoints": false, "optionalNativeModels": false}
 }

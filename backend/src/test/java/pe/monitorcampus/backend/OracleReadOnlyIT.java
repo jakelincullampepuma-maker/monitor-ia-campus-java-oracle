@@ -55,7 +55,10 @@ class OracleReadOnlyIT {
                 String tlsVersion = rs.getString(5);
                 assertTrue(tlsVersion != null && Set.of("1.2", "1.3", "TLSv1.2", "TLSv1.3", "TLS 1.2", "TLS 1.3").contains(tlsVersion),
                     () -> "TLS 1.2 or 1.3 required; Oracle TLS_VERSION=<" + tlsVersion + ">");
-                assertEquals("-05:00", rs.getString(6));
+                // Observe the existing offset/region; this read-only check must not set it.
+                String sessionTimeZone = rs.getString(6);
+                assertTrue(sessionTimeZone != null && !sessionTimeZone.isBlank(),
+                    "Oracle SESSIONTIMEZONE must be available without changing the session");
                 assertTrue(connection.getMetaData().getDatabaseProductName().contains("Oracle"));
             }
         }
